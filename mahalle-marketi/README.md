@@ -38,7 +38,7 @@ Kullanılabilir ürün, adet, tutar ve kupürlerle çözülebilen bir görev bul
 
 Oyun altı özgün sahne müziğini ve kısa efektleri Web Audio ile üretir. Müzik ilk etkileşimle açılır. Konuşmalar sırasında ses seviyesi azalır. Duraklatıldığında veya sekme arka plana geçtiğinde müzik durur.
 
-Annenin replikleri ve ürün listesi, Türkçe kadın sesi Emel ile hazırlanmış kayıtlardan oynatılır. Kayıtlar tek HTML dosyasına dahildir ve çevrimdışı çalışır. Kasiyer ve sesli ipuçları cihazdaki Türkçe konuşma sentezini kullanır. Konuşma balonları ve kısa ağız animasyonu sesi destekler. Oyun sessiz de tamamlanabilir. [Microsoft Türkçe sesleri](https://learn.microsoft.com/tr-tr/azure/ai-services/speech-service/language-support#text-to-speech)
+Anne ve alışveriş listesi Türkçe kadın sesi Emel ile, kasiyer ve sesli ipuçları Türkçe erkek sesi Fahrettin ile önceden kaydedilmiştir. Standart ödeme tutarları tam cümle olarak, diğer tutarlar kayıtlı Türkçe sayı parçalarıyla okunur. Tüm kayıtlar tek HTML dosyasına dahildir ve çevrimdışı çalışır. Konuşma balonları ve kısa ağız animasyonu sesi destekler. Oyun sessiz de tamamlanabilir. [Kasiyer ses modeli ve veri kaynağı](https://huggingface.co/rhasspy/piper-voices/blob/main/tr/tr_TR/fahrettin/medium/MODEL_CARD)
 
 Ayarlar ve karakter görünümü tarayıcının yerel depolamasında, tamamlanan görev sayısı, sonuçlar ve çıkartmalar aynı sekmenin oturum depolamasında tutulur. Çocuk adı istenmez. Oyun analiz veya öğrenci kaydı gönderen bir servis kullanmaz. Depolama kapalıysa açık sayfada oynamak mümkündür. Yeni bir sekme veya başka bir tarayıcı ayrı bir oturum açabilir.
 

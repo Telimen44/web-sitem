@@ -2,6 +2,7 @@ import { icon, titleURL, portraitURL, berryURL, noteArt } from "./art.ts";
 import { LEVELS, PRODUCT, lira } from "./catalog.ts";
 import { countOf, type Game, type Phase } from "./game.ts";
 import { isMotherPhase, motherDialogue } from "./mother-dialogue.ts";
+import { cashierDialogue } from "./cashier-dialogue.ts";
 import { amount, displayStacks } from "./money.ts";
 import type { Settings } from "./settings.ts";
 import { btn, iconButton, itemButton, mini, noteButton } from "./ui.ts";
@@ -14,17 +15,9 @@ export const stageNames: Record<Phase,string> = {
   return:"Eve doğru",deliver:"Evin mutfağı",praise:"Evde",win:"Görev tamamlandı"
 };
 export function dialogue(g: Game) {
-  const mother=motherDialogue(g.phase,g.q.lines);
-  if (mother) return mother.text;
-  switch (g.phase) {
-    case "shop": return "Listendeki ürünü bul. Önce ürüne, sonra sepete dokun.";
-    case "scan": return "Hoş geldin! Ürünlerini tek tek kasaya koyabilirsin.";
-    case "pay": return `Toplam ${lira(g.q.total)} tuttu. Ödeme yapabilir misin?`;
-    case "change": return "Sana ne kadar para üstü vermeliyim?";
-    case "review": return "İşte para üstün. Birlikte kontrol edelim mi?";
-    case "bag": return "Alışverişini tamamladın. Şimdi ürünlerini poşete koyabilirsin!";
-    default: return "";
-  }
+  const mother = motherDialogue(g.phase, g.q.lines);
+  if (mother) return { text: mother.text, clips: mother.clips.map(clip => `mother/${clip}`) };
+  return cashierDialogue(g.phase, g.q.total);
 }
 export function bar(s: Settings, game?: Game) {
   return `<div class="brand">${icon("store")}<span>Telimen <b>Eğitim</b></span></div>
@@ -52,7 +45,7 @@ function hintClass(g: Game, id: string, v: ViewState) {
 function bubble(g: Game) {
   const mother=isMotherPhase(g.phase);
   const items=g.phase==="home"?`<div class="ask-list">${g.q.lines.map(l=>mini(l.id,` ×${l.qty}`)).join("")}</div>`:"";
-  return `<div class="bubble ${mother?"":"cashier-bubble"}"><div class="speaker"><b>${mother?"Anne":"Kasiyer"}</b>${iconButton("replay","Konuşmayı yeniden dinle","sound")}</div><p>${dialogue(g)}</p>${items}</div>`;
+  return `<div class="bubble ${mother?"":"cashier-bubble"}"><div class="speaker"><b>${mother?"Anne":"Kasiyer"}</b>${iconButton("replay","Konuşmayı yeniden dinle","sound")}</div><p>${dialogue(g)?.text ?? ""}</p>${items}</div>`;
 }
 export function stage(g: Game, v: ViewState) {
   const p=g.phase;

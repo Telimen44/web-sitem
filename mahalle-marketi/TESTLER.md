@@ -1,5 +1,11 @@
 # Mahalle Marketi doğrulama notları
 
+## Ses güncellemesi · 30 Kasım 2026
+
+Tek HTML dosyası ağ kapalı Chromium oturumuna test tarafından sunuldu. Anne ve kasiyer kayıtları, ürün ipucu, ödeme tutarı, tekrar dinleme, sessize alma ve replik sonu denetlendi. Tarayıcının konuşma sentezine hiç erişilmediği doğrulandı.
+
+## Önceki sürümün testleri
+
 **23 Kasım 2026 · Windows · Node.js 24.11.1 · Playwright 1.58.2**
 
 ## Sayısal kontroller

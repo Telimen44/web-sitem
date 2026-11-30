@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { cashierDialogue } from "../src/cashier-dialogue.ts";
 
 export async function platformChecks(browser,base) {
   const page=await browser.newPage({viewport:{width:740,height:360}});
@@ -57,7 +58,7 @@ export async function platformChecks(browser,base) {
   console.log("OK Chromium: tam ekran, klavye, Web Audio, sekme duraklatma, kapalı depolama, 320 px ve kademeli ipucu");
 }
 
-export async function motherVoiceChecks(browser,fileURL) {
+export async function characterVoiceChecks(browser,fileURL) {
   // WebKit's offline emulation also blocks file: navigation on Windows.
   const context=await browser.newContext({offline:browser.browserType().name()!=="webkit"});
   await context.route(/^https?:/,route=>route.abort());
@@ -82,11 +83,10 @@ export async function motherVoiceChecks(browser,fileURL) {
       const stop=AudioBufferSourceNode.prototype.stop;
       AudioBufferSourceNode.prototype.stop=function(...args){window.recordedStops++;return stop.apply(this,args);};
     }
-    Object.defineProperty(window,"speechSynthesis",{configurable:true,value:{
-      getVoices:()=>[{name:"Microsoft Tolga",lang:"tr-TR",localService:true}],cancel(){},
-      speak(u){window.voiceEvents.push(u);u.onstart?.();}
+    Object.defineProperty(window,"speechSynthesis",{configurable:true,get(){
+      window.voiceEvents.push("browser speech requested");
+      throw new Error("The game must use its bundled recordings.");
     }});
-    Object.defineProperty(window,"SpeechSynthesisUtterance",{configurable:true,value:class{constructor(text){this.text=text;}}});
   });
   try {
     await voice.goto(fileURL);await click("start");
@@ -118,36 +118,40 @@ export async function motherVoiceChecks(browser,fileURL) {
     assert.equal(await voices(),0);
 
     await click("next");await advance(9000);
+    assert.equal((await state()).phase,"shop");
+    const beforeHint=await voice.evaluate(()=>window.recordedStarts.length);
+    await click("hint");await whenClips(beforeHint+1);
     for(const line of home.list) for(let i=0;i<line.qty;i++) {
       await click("item",line.id);await click("drop");
     }
+    const beforeScan=await voice.evaluate(()=>window.recordedStarts.length);
     await click("next");await advance(3000);
-    assert.ok(await voice.evaluate(()=>window.voiceEvents.at(-1).text.startsWith("Hoş geldin!")));
-    await voice.evaluate(()=>window.voiceEvents.at(-1).onend());
-    assert.equal((await state()).audio.talking,false);
-    await click("replay");
-    await voice.evaluate(()=>window.voiceEvents.at(-2).onend());
+    await whenClips(beforeScan+1);
+    assert.equal(await voice.locator(".bubble .speaker b").textContent(),"Kasiyer");
+    await click("replay");await whenClips(beforeScan+2);
     assert.equal((await state()).audio.talking,true);
-    await voice.evaluate(()=>window.voiceEvents.at(-1).onerror());
+    await click("mute");
     assert.equal((await state()).audio.talking,false);
+    await click("mute");
 
     for(const line of home.list) for(let i=0;i<line.qty;i++) {
       await click("item",line.id);await click("drop");
     }
-    await click("next");
+    const beforePayment=await voice.evaluate(()=>window.recordedStarts.length);
+    await click("next");await whenClips(beforePayment+cashierDialogue("pay",(await state()).total).clips.length);
     for(const piece of (await state()).wallet) await click("money",piece.uid);
     await click("confirm-pay");
     for(const line of home.list) for(let i=0;i<line.qty;i++) {
       await click("item",line.id);await click("drop");
     }
-    const beforeDelivery=await voices();
-    await click("next");await advance(6000);await whenClips(count*2+2);
+    const beforeDelivery=await voice.evaluate(()=>window.recordedStarts.length);
+    await click("next");await advance(6000);await whenClips(beforeDelivery+1);
     assert.equal((await state()).phase,"deliver");
-    await click("next");await whenClips(count*2+3);
+    await click("next");await whenClips(beforeDelivery+2);
     assert.equal((await state()).phase,"praise");
-    assert.equal(await voices(),beforeDelivery);
+    assert.equal(await voices(),0);
     await voice.waitForFunction(()=>!JSON.parse(window.render_game_to_text()).audio.talking);
     assert.deepEqual(errors,[]);
   } finally {await context.close();}
-  console.log("OK",browser.browserType().name(),"çevrimdışı anne kayıtları, yeniden dinleme, sessiz mod ve erkek cihaz sesi");
+  console.log("OK",browser.browserType().name(),"çevrimdışı anne ve kasiyer kayıtları, ipucu, ödeme tutarı, yeniden dinleme ve sessiz mod");
 }
