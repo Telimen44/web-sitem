@@ -3,1579 +3,278 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Telimen Eğitim | Özel Eğitim Platformu</title>
     <meta name="description" content="Özel eğitim materyalleri, akademik bilgiler ve eğitici oyunlar platformu.">
     <meta name="google-site-verification" content="BuqZ9JRIqJjKYABHIYjmkj_zY4O7qXhCTbS8M6a5qJk" />
 
-    <!-- Google Fonts - Nunito -->
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Nunito', sans-serif;
-        }
-
-        body {
-            background-color: #f8fafc;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Header */
-        .header {
-            padding: 20px 16px 10px;
-            text-align: center;
-        }
-
-        .header-brand {
-            display: flex;
-            justify-content: center;
-            margin-bottom: 0;
-        }
-
-        .header-logo {
-            display: block;
-            width: min(100%, 235px);
-            height: auto;
-        }
-
-        /* Games Grid */
-        .games-container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 16px 48px;
-        }
-
-        .worksheet-spotlight {
-            position: relative;
-            display: grid;
-            grid-template-columns: auto 1fr auto;
-            align-items: center;
-            gap: 18px;
-            padding: 20px 22px;
-            margin: 0 0 24px;
-            border-radius: 22px;
-            background: linear-gradient(130deg, #0f172a 0%, #1d4ed8 45%, #0ea5e9 100%);
-            color: #f8fafc;
-            text-decoration: none;
-            overflow: hidden;
-            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.24);
-            transition: transform 0.28s ease, box-shadow 0.28s ease;
-        }
-
-        .worksheet-spotlight:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 18px 42px rgba(15, 23, 42, 0.32);
-        }
-
-        .worksheet-spotlight::before {
-            content: '';
-            position: absolute;
-            width: 180px;
-            height: 180px;
-            top: -82px;
-            right: -36px;
-            border-radius: 50%;
-            background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 68%);
-            pointer-events: none;
-        }
-
-        .worksheet-icon {
-            width: 76px;
-            height: 76px;
-            border-radius: 20px;
-            background: rgba(255, 255, 255, 0.13);
-            border: 1px solid rgba(255, 255, 255, 0.34);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            position: relative;
-            backdrop-filter: blur(4px);
-            flex-shrink: 0;
-        }
-
-        .worksheet-icon svg {
-            width: 34px;
-            height: 34px;
-            stroke: #f8fafc;
-            fill: none;
-            stroke-width: 1.8;
-            stroke-linecap: round;
-            stroke-linejoin: round;
-            z-index: 1;
-        }
-
-        .worksheet-orbit {
-            position: absolute;
-            inset: 8px;
-            border: 1px dashed rgba(255, 255, 255, 0.55);
-            border-radius: 18px;
-            animation: worksheetOrbit 5.2s linear infinite;
-        }
-
-        .worksheet-orbit::after {
-            content: '';
-            position: absolute;
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #fde047;
-            top: -4px;
-            left: 50%;
-            transform: translateX(-50%);
-            box-shadow: 0 0 12px rgba(253, 224, 71, 0.85);
-        }
-
-        @keyframes worksheetOrbit {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        .worksheet-copy h2 {
-            font-size: 1.26rem;
-            font-weight: 900;
-            margin-bottom: 4px;
-            letter-spacing: 0.01em;
-        }
-
-        .worksheet-copy p {
-            font-size: 0.98rem;
-            line-height: 1.45;
-            color: rgba(248, 250, 252, 0.92);
-        }
-
-        .worksheet-cta {
-            border-radius: 999px;
-            background: #f8fafc;
-            color: #0f172a;
-            font-size: 0.95rem;
-            font-weight: 900;
-            padding: 11px 18px;
-            letter-spacing: 0.01em;
-            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.28);
-            white-space: nowrap;
-        }
-
-        .worksheet-spotlight:hover .worksheet-cta {
-            background: #fde68a;
-        }
-
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(1, 1fr);
-            gap: 20px;
-        }
-
-        @media (min-width: 640px) {
-            .games-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .games-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-
-            .header-logo {
-                width: min(100%, 270px);
-            }
-        }
-
-        @media (min-width: 1280px) {
-            .games-grid {
-                grid-template-columns: repeat(4, 1fr);
-            }
-        }
-
-        @media (max-width: 900px) {
-            .worksheet-spotlight {
-                grid-template-columns: auto 1fr;
-                gap: 14px;
-                padding: 16px;
-            }
-
-            .worksheet-cta {
-                grid-column: 1 / -1;
-                justify-self: start;
-            }
-        }
-
-        @media (max-width: 560px) {
-            .worksheet-icon {
-                width: 66px;
-                height: 66px;
-                border-radius: 16px;
-            }
-
-            .worksheet-copy h2 {
-                font-size: 1.08rem;
-            }
-
-            .worksheet-copy p {
-                font-size: 0.9rem;
-            }
-        }
-
-        /* Game Card */
-        .game-card {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 24px;
-            border-radius: 24px;
-            min-height: 260px;
-            text-decoration: none;
-            color: white;
-            position: relative;
-            overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-        }
-
-        .game-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-        }
-
-        .game-card.locked {
-            filter: grayscale(1);
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .game-card::before,
-        .game-card::after {
-            content: '';
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .game-card::before {
-            width: 100px;
-            height: 100px;
-            top: -50px;
-            right: -25px;
-        }
-
-        .game-card::after {
-            width: 80px;
-            height: 80px;
-            bottom: -40px;
-            left: -20px;
-        }
-
-        .game-card .icon-wrapper {
-            background: rgba(255, 255, 255, 0.2);
-            backdrop-filter: blur(4px);
-            padding: 20px;
-            border-radius: 16px;
-            margin-bottom: 16px;
-            transition: transform 0.3s ease;
-        }
-
-        .game-card:hover .icon-wrapper {
-            transform: scale(1.1);
-        }
-
-        .game-card .icon-wrapper svg {
-            width: 48px;
-            height: 48px;
-            stroke: white;
-            stroke-width: 1.5;
-            fill: none;
-        }
-
-        .game-card h3 {
-            font-size: 1.25rem;
-            font-weight: 800;
-            text-align: center;
-            margin-bottom: 8px;
-            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-        }
-
-        .game-card p {
-            font-size: 0.9rem;
-            text-align: center;
-            opacity: 0.9;
-            max-width: 200px;
-            line-height: 1.5;
-        }
-
-        .game-card .play-btn {
-            margin-top: 16px;
-            background: white;
-            color: #4b5563;
-            padding: 12px 28px;
-            border-radius: 50px;
-            font-weight: 800;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .game-card:hover .play-btn {
-            transform: translateY(-2px) scale(1.05);
-            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
-            color: #111827;
-        }
-
-        .game-card .lock-badge {
-            position: absolute;
-            top: 12px;
-            right: 12px;
-            background: rgba(255, 255, 255, 0.2);
-            padding: 8px;
-            border-radius: 50%;
-        }
-
-        /* Gradients */
-        .grad-purple {
-            background: linear-gradient(135deg, #a855f7, #ec4899);
-        }
-
-        .grad-orange {
-            background: linear-gradient(135deg, #f97316, #ef4444);
-        }
-
-        .grad-blue {
-            background: linear-gradient(135deg, #60a5fa, #06b6d4);
-        }
-
-        .grad-red {
-            background: linear-gradient(135deg, #ef4444, #f43f5e);
-        }
-
-        .grad-green {
-            background: linear-gradient(135deg, #34d399, #16a34a);
-        }
-
-        .grad-indigo {
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-        }
-
-        .grad-gray {
-            background: linear-gradient(135deg, #9ca3af, #6b7280);
-        }
-
-        .grad-cyan {
-            background: linear-gradient(135deg, #22d3ee, #0ea5e9);
-        }
-
-        .grad-amber {
-            background: linear-gradient(135deg, #f59e0b, #d97706);
-        }
-
-        .grad-teal {
-            background: linear-gradient(135deg, #14b8a6, #0d9488);
-        }
-
-        /* Footer */
-        footer {
-            padding: 24px 16px;
-            text-align: center;
-            border-top: 1px solid #e2e8f0;
-            background: white;
-            margin-top: auto;
-        }
-
-        footer p {
-            color: #6b7280;
-            font-size: 0.875rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        /* Menu Button */
-        .menu-btn {
-            position: fixed;
-            top: 16px;
-            left: 16px;
-            background: white;
-            border: 1px solid #e9d5ff;
-            padding: 12px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-            cursor: pointer;
-            z-index: 100;
-            transition: all 0.3s ease;
-        }
-
-        .menu-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-        }
-
-        .menu-btn svg {
-            width: 28px;
-            height: 28px;
-            stroke: #9333ea;
-            fill: none;
-        }
-
-        /* Sidebar */
-        .sidebar-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(4px);
-            z-index: 200;
-            opacity: 0;
-            visibility: hidden;
-            transition: all 0.3s ease;
-        }
-
-        .sidebar-overlay.open {
-            opacity: 1;
-            visibility: visible;
-        }
-
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100%;
-            width: 300px;
-            background: rgba(15, 23, 42, 0.95);
-            backdrop-filter: blur(12px);
-            z-index: 300;
-            padding: 24px;
-            transform: translateX(-100%);
-            transition: transform 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .sidebar.open {
-            transform: translateX(0);
-        }
-
-        .sidebar-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        .sidebar-header h2 {
-            color: white;
-            font-size: 1.5rem;
-            font-weight: 700;
-        }
-
-        .sidebar-close {
-            background: transparent;
-            border: none;
-            padding: 8px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .sidebar-close:hover {
-            background: rgba(255, 255, 255, 0.1);
-        }
-
-        .sidebar-close svg {
-            width: 24px;
-            height: 24px;
-            stroke: white;
-            fill: none;
-        }
-
-        .sidebar-nav {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            flex: 1;
-        }
-
-        .sidebar-nav a {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            padding: 14px 16px;
-            border-radius: 12px;
-            color: #cbd5e1;
-            text-decoration: none;
-            font-size: 1rem;
-            font-weight: 500;
-            transition: all 0.2s;
-        }
-
-        .sidebar-nav a:hover {
-            background: rgba(255, 255, 255, 0.05);
-            color: white;
-        }
-
-        .sidebar-nav a.active {
-            background: #9333ea;
-            color: white;
-            font-weight: 700;
-        }
-
-        .sidebar-nav a svg {
-            width: 24px;
-            height: 24px;
-            stroke: currentColor;
-            fill: none;
-        }
-
-        /* Profile Card */
-        .profile-card {
-            margin-top: auto;
-            padding-top: 16px;
-            border-top: 1px solid rgba(255, 255, 255, 0.05);
-        }
-
-        .profile-inner {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 12px;
-            padding: 16px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .profile-avatar {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #6366f1, #a855f7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 700;
-            font-size: 0.875rem;
-        }
-
-        .profile-info h4 {
-            color: white;
-            font-size: 0.875rem;
-            font-weight: 700;
-        }
-
-        .profile-info p {
-            color: #a5b4fc;
-            font-size: 0.7rem;
-        }
-
-        .profile-quote {
-            text-align: center;
-            margin-top: 12px;
-            color: #94a3b8;
-            font-size: 0.65rem;
-            font-style: italic;
-        }
-
-        /* Content Sections */
-        .content-section {
-            display: none;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px 16px 48px;
-        }
-
-        .content-section.active {
-            display: block;
-        }
-
-        .content-header {
-            text-align: center;
-            margin-bottom: 32px;
-        }
-
-        .content-header h1 {
-            font-size: 2rem;
-            font-weight: 800;
-            background: linear-gradient(to right, #9333ea, #ec4899);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            margin-bottom: 8px;
-        }
-
-        .content-header p {
-            color: #6b7280;
-            font-size: 1rem;
-        }
-
-        .content-card {
-            background: white;
-            border-radius: 20px;
-            padding: 24px;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            border-left: 4px solid #9333ea;
-        }
-
-        .content-card h2 {
-            font-size: 1.25rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .content-card h2 .icon {
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-        }
-
-        .content-card p,
-        .content-card li {
-            color: #4b5563;
-            line-height: 1.7;
-            font-size: 1rem;
-        }
-
-        .content-card ul {
-            list-style: none;
-            padding-left: 0;
-            margin-top: 12px;
-        }
-
-        .content-card li {
-            padding: 8px 0;
-            padding-left: 28px;
-            position: relative;
-        }
-
-        .content-card li::before {
-            content: '✓';
-            position: absolute;
-            left: 0;
-            color: #10b981;
-            font-weight: bold;
-        }
-
-        .back-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-            padding: 12px 24px;
-            border-radius: 50px;
-            font-weight: 700;
-            text-decoration: none;
-            margin-bottom: 24px;
-            transition: all 0.3s;
-            cursor: pointer;
-            border: none;
-            font-size: 1rem;
-        }
-
-        .back-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(147, 51, 234, 0.3);
-        }
-
-        @media (min-width: 1024px) {
-            .content-header h1 {
-                font-size: 2.5rem;
-            }
-        }
-
-        /* Materials Section Styles */
-        .materials-categories {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 24px;
-            justify-content: center;
-        }
-
-        .category-tab {
-            padding: 12px 24px;
-            border-radius: 50px;
-            border: none;
-            font-weight: 700;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            background: white;
-            color: #6b7280;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-        }
-
-        .category-tab:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        .category-tab.active {
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-        }
-
-        .materials-grid {
-            display: grid;
-            grid-template-columns: repeat(1, 1fr);
-            gap: 20px;
-        }
-
-        @media (min-width: 640px) {
-            .materials-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-
-        @media (min-width: 1024px) {
-            .materials-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-        }
-
-        .material-card {
-            background: white;
-            border-radius: 20px;
-            padding: 24px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-        }
-
-        .material-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-        }
-
-        .material-icon {
-            width: 70px;
-            height: 70px;
-            border-radius: 16px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 16px;
-            font-size: 2rem;
-        }
-
-        .material-icon.pdf {
-            background: linear-gradient(135deg, #ef4444, #dc2626);
-        }
-
-        .material-icon.ppt {
-            background: linear-gradient(135deg, #f97316, #ea580c);
-        }
-
-        .material-icon.activity {
-            background: linear-gradient(135deg, #10b981, #059669);
-        }
-
-        .material-icon.doc {
-            background: linear-gradient(135deg, #3b82f6, #2563eb);
-        }
-
-        .material-card h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            color: #1f2937;
-            margin-bottom: 8px;
-        }
-
-        .material-card p {
-            font-size: 0.9rem;
-            color: #6b7280;
-            margin-bottom: 16px;
-            line-height: 1.5;
-        }
-
-        .material-card .material-tag {
-            font-size: 0.75rem;
-            padding: 4px 12px;
-            border-radius: 20px;
-            background: #f3f4f6;
-            color: #6b7280;
-            margin-bottom: 12px;
-        }
-
-        .download-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 50px;
-            background: linear-gradient(135deg, #9333ea, #ec4899);
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-            border: none;
-            cursor: pointer;
-        }
-
-        .download-btn:hover {
-            transform: scale(1.05);
-            box-shadow: 0 6px 20px rgba(147, 51, 234, 0.4);
-        }
-
-        .download-btn svg {
-            width: 18px;
-            height: 18px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: #9ca3af;
-        }
-
-        .empty-state .empty-icon {
-            font-size: 4rem;
-            margin-bottom: 16px;
-        }
-
-        .empty-state h3 {
-            font-size: 1.25rem;
-            color: #6b7280;
-            margin-bottom: 8px;
-        }
-
-
-        .empty-state p {
-            font-size: 1rem;
-        }
-
-        /* Solar System Icon Button */
-        .solar-system-btn {
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            width: 56px;
-            height: 56px;
-            background: linear-gradient(135deg, #1e1b4b, #312e81);
-            border: 2px solid rgba(255, 200, 100, 0.3);
-            border-radius: 50%;
-            cursor: pointer;
-            z-index: 100;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            box-shadow:
-                0 4px 20px rgba(99, 102, 241, 0.3),
-                inset 0 0 20px rgba(255, 200, 100, 0.1);
-            overflow: hidden;
-            text-decoration: none;
-        }
-
-        .solar-system-btn::before {
-            content: '';
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 200, 100, 0.2), transparent 60%);
-            border-radius: 50%;
-        }
-
-        .solar-system-btn:hover {
-            transform: scale(1.15);
-            box-shadow:
-                0 8px 30px rgba(251, 191, 36, 0.4),
-                0 0 40px rgba(251, 191, 36, 0.3),
-                inset 0 0 30px rgba(255, 200, 100, 0.2);
-            border-color: rgba(251, 191, 36, 0.6);
-        }
-
-        .solar-system-btn:active {
-            transform: scale(1.05);
-        }
-
-        /* Sun in center */
-        .solar-icon-sun {
-            width: 16px;
-            height: 16px;
-            background: radial-gradient(circle, #ffd93d, #ff9500);
-            border-radius: 50%;
-            box-shadow: 0 0 12px #ffa500, 0 0 24px rgba(255, 165, 0, 0.5);
-            position: absolute;
-            z-index: 2;
-            animation: sunPulse 2s ease-in-out infinite;
-        }
-
-        @keyframes sunPulse {
-
-            0%,
-            100% {
-                transform: scale(1);
-                box-shadow: 0 0 12px #ffa500, 0 0 24px rgba(255, 165, 0, 0.5);
-            }
-
-            50% {
-                transform: scale(1.1);
-                box-shadow: 0 0 18px #ffa500, 0 0 36px rgba(255, 165, 0, 0.6);
-            }
-        }
-
-        /* Orbiting planets container */
-        .solar-icon-orbits {
-            position: absolute;
-            width: 40px;
-            height: 40px;
-            animation: orbitRotate 8s linear infinite;
-        }
-
-        .solar-system-btn:hover .solar-icon-orbits {
-            animation-duration: 3s;
-        }
-
-        @keyframes orbitRotate {
-            from {
-                transform: rotate(0deg);
-            }
-
-            to {
-                transform: rotate(360deg);
-            }
-        }
-
-        /* Planet 1 - Blue (Earth) */
-        .solar-planet-1 {
-            position: absolute;
-            width: 6px;
-            height: 6px;
-            background: linear-gradient(135deg, #60a5fa, #3b82f6);
-            border-radius: 50%;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            box-shadow: 0 0 4px rgba(96, 165, 250, 0.6);
-        }
-
-        /* Planet 2 - Orange (Mars) */
-        .solar-planet-2 {
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            background: linear-gradient(135deg, #f97316, #ea580c);
-            border-radius: 50%;
-            bottom: 2px;
-            left: 2px;
-            box-shadow: 0 0 4px rgba(249, 115, 22, 0.6);
-        }
-
-        /* Planet 3 - Yellow (Saturn) with ring */
-        .solar-planet-3 {
-            position: absolute;
-            width: 7px;
-            height: 7px;
-            background: linear-gradient(135deg, #fbbf24, #d97706);
-            border-radius: 50%;
-            bottom: 4px;
-            right: 0;
-            box-shadow: 0 0 4px rgba(251, 191, 36, 0.6);
-        }
-
-        .solar-planet-3::after {
-            content: '';
-            position: absolute;
-            width: 12px;
-            height: 3px;
-            border: 1px solid rgba(251, 191, 36, 0.6);
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) rotate(-20deg);
-        }
-
-        /* Orbit rings */
-        .solar-orbit-ring {
-            position: absolute;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 50%;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-        }
-
-        .solar-orbit-ring.ring-1 {
-            width: 26px;
-            height: 26px;
-        }
-
-        .solar-orbit-ring.ring-2 {
-            width: 36px;
-            height: 36px;
-        }
-
-        .solar-system-btn:hover .solar-orbit-ring {
-            border-color: rgba(255, 255, 255, 0.3);
-        }
-
-        /* Tooltip */
-        .solar-system-btn .tooltip {
-            position: absolute;
-            top: calc(100% + 10px);
-            right: 0;
-            background: rgba(30, 27, 75, 0.95);
-            color: white;
-            padding: 8px 16px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            white-space: nowrap;
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-10px);
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
-            pointer-events: none;
-        }
-
-        .solar-system-btn .tooltip::before {
-            content: '';
-            position: absolute;
-            top: -6px;
-            right: 20px;
-            border-left: 6px solid transparent;
-            border-right: 6px solid transparent;
-            border-bottom: 6px solid rgba(30, 27, 75, 0.95);
-        }
-
-        .solar-system-btn:hover .tooltip {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
-        }
-
-        /* Sparkle effect on hover */
-        .solar-sparkle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: white;
-            border-radius: 50%;
-            opacity: 0;
-        }
-
-        .solar-system-btn:hover .solar-sparkle {
-            animation: sparkle 0.8s ease-out forwards;
-        }
-
-        .solar-sparkle:nth-child(1) {
-            top: 5px;
-            left: 10px;
-            animation-delay: 0s;
-        }
-
-        .solar-sparkle:nth-child(2) {
-            top: 8px;
-            right: 8px;
-            animation-delay: 0.1s;
-        }
-
-        .solar-sparkle:nth-child(3) {
-            bottom: 10px;
-            left: 6px;
-            animation-delay: 0.2s;
-        }
-
-        .solar-sparkle:nth-child(4) {
-            bottom: 6px;
-            right: 12px;
-            animation-delay: 0.15s;
-        }
-
-        @keyframes sparkle {
-            0% {
-                transform: scale(0);
-                opacity: 0;
-            }
-
-            50% {
-                transform: scale(1.5);
-                opacity: 1;
-            }
-
-            100% {
-                transform: scale(0) translateY(-10px);
-                opacity: 0;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="css/oyun-vitrini.css">
+    <script defer src="js/oyun-vitrini.js"></script>
 </head>
-
 <body>
-    <!-- Menu Button -->
-    <button class="menu-btn" onclick="toggleSidebar()">
-        <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-            <line x1="4" x2="20" y1="12" y2="12"></line>
-            <line x1="4" x2="20" y1="6" y2="6"></line>
-            <line x1="4" x2="20" y1="18" y2="18"></line>
-        </svg>
-    </button>
 
-    <!-- Solar System Button -->
-    <a href="gunes-sistemi.html" class="solar-system-btn" title="Güneş Sistemi Simülasyonu">
-        <!-- Sparkle effects -->
-        <span class="solar-sparkle"></span>
-        <span class="solar-sparkle"></span>
-        <span class="solar-sparkle"></span>
-        <span class="solar-sparkle"></span>
-
-        <!-- Orbit rings -->
-        <div class="solar-orbit-ring ring-1"></div>
-        <div class="solar-orbit-ring ring-2"></div>
-
-        <!-- Sun -->
-        <div class="solar-icon-sun"></div>
-
-        <!-- Orbiting planets -->
-        <div class="solar-icon-orbits">
-            <div class="solar-planet-1"></div>
-            <div class="solar-planet-2"></div>
-            <div class="solar-planet-3"></div>
-        </div>
-
-        <!-- Tooltip -->
-        <span class="tooltip">🪐 Güneş Sistemi</span>
+<header class="top" id="oyunlar">
+  <div class="head shell">
+    <a class="brand" href="#oyunlar">
+      <img src="assets/images/oyun-vitrini-logo.webp" alt="" width="54" height="54">
+      <span><strong>Telimen Eğitim</strong><small>Özel Eğitim ve Oyun</small></span>
     </a>
-
-    <!-- Sidebar Overlay -->
-    <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
-
-    <!-- Sidebar -->
-    <nav class="sidebar">
-        <div class="sidebar-header">
-            <h2>Menü</h2>
-            <button class="sidebar-close" onclick="toggleSidebar()">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-                    <path d="M18 6 6 18"></path>
-                    <path d="M6 6 18 18"></path>
-                </svg>
-            </button>
-        </div>
-        <div class="sidebar-nav">
-            <a href="#" class="active">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-                    <line x1="6" x2="10" y1="12" y2="12"></line>
-                    <line x1="8" x2="8" y1="10" y2="14"></line>
-                    <line x1="15" x2="15.01" y1="13" y2="13"></line>
-                    <line x1="18" x2="18.01" y1="11" y2="11"></line>
-                    <rect width="20" height="12" x="2" y="6" rx="2"></rect>
-                </svg>
-                <span>Oyunlar</span>
-            </a>
-            <a href="matematik-calisma-kagidi.html">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M6 3h9l3 3v15H6z"></path>
-                    <path d="M15 3v4h4"></path>
-                    <path d="M9 11h6"></path>
-                    <path d="M9 15h6"></path>
-                    <path d="M9 19h4"></path>
-                </svg>
-                <span>Matematik &Ccedil;al&#305;&#351;ma Ka&#287;&#305;d&#305;</span>
-            </a>
-            <a href="#special-ed">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-                    <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
-                </svg>
-                <span>Özel Eğitim Nedir?</span>
-            </a>
-            <a href="#disabilities">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-                    <path
-                        d="M19.439 7.85c-.049.322.059.648.289.878l1.568 1.568c.47.47.706 1.087.706 1.704s-.235 1.233-.706 1.704l-1.611 1.611a.98.98 0 0 1-.837.276c-.47-.07-.802-.452-.968-.904a2.4 2.4 0 0 0-4.536 0c-.166.452-.498.834-.968.904a.983.983 0 0 1-.837-.276L9.927 13.7a.98.98 0 0 1-.276-.837c.07-.47.452-.802.904-.968a2.4 2.4 0 0 0 0-4.536c-.452-.166-.834-.498-.904-.968a.983.983 0 0 1 .276-.837l1.611-1.611a2.41 2.41 0 0 1 1.704-.706c.617 0 1.233.235 1.704.706l1.568 1.568c.23.23.556.338.878.289.47-.07.802-.452.968-.904a2.4 2.4 0 0 1 4.536 0c.166.452.498.834.968.904Z">
-                    </path>
-                </svg>
-                <span>Yetersizlik Türleri</span>
-            </a>
-            <a href="#bep">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-                    <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                </svg>
-                <span>BEP Nedir?</span>
-            </a>
-            <a href="#rights">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round">
-                    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
-                    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"></path>
-                    <path d="M7 21h10"></path>
-                    <path d="M12 3v18"></path>
-                    <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path>
-                </svg>
-                <span>Yasal Haklar</span>
-            </a>
-            <a href="#materials">
-                <svg viewBox="0 0 24 24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path
-                        d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z">
-                    </path>
-                    <path d="M12 10v6"></path>
-                    <path d="m9 13 3-3 3 3"></path>
-                </svg>
-                <span>Materyaller</span>
-            </a>
-        </div>
-        <div class="profile-card">
-            <div class="profile-inner">
-                <div class="profile-avatar">AT</div>
-                <div class="profile-info">
-                    <h4>Ahmet Telimen</h4>
-                    <p>Özel Eğitim Öğretmeni</p>
-                </div>
-                <a href="mailto:ahmettelimen044@gmail.com"
-                    style="padding: 8px; background: rgba(255,255,255,0.05); border-radius: 50%; color: #94a3b8; transition: all 0.3s; text-decoration: none;"
-                    title="E-posta Gönder">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        stroke-linecap="round" stroke-linejoin="round">
-                        <path d="m22 2-7 20-4-9-9-4Z"></path>
-                        <path d="M22 2 11 13"></path>
-                    </svg>
-                </a>
-            </div>
-            <p class="profile-quote">"Şanlıurfa'dan özel çocuklarımıza sevgiyle..."</p>
-        </div>
+    <nav class="nav" aria-label="Ana menü">
+      <a href="#oyunlar" aria-current="page">Oyunlar</a>
+      <a href="#materials">Materyaller</a>
+      <a href="#special-ed">Özel eğitim</a>
+      <a href="matematik-calisma-kagidi.html">Çalışma kâğıdı</a>
+      <details class="nav-menu">
+        <summary>Diğer</summary>
+        <nav aria-label="Diğer bağlantılar">
+          <a href="#disabilities">Yetersizlik türleri</a>
+          <a href="#bep">BEP</a>
+          <a href="#rights">Yasal haklar</a>
+          <a href="gunes-sistemi.html">Güneş Sistemi</a>
+        </nav>
+      </details>
     </nav>
+    <details class="mobile-nav">
+      <summary>Menü</summary>
+      <nav aria-label="Mobil menü">
+        <a href="#oyunlar">Oyunlar</a>
+        <a href="#materials">Materyaller</a>
+        <a href="#special-ed">Özel eğitim</a>
+        <a href="matematik-calisma-kagidi.html">Çalışma kâğıdı</a>
+        <a href="#disabilities">Yetersizlik türleri</a>
+        <a href="#bep">BEP</a>
+        <a href="#rights">Yasal haklar</a>
+        <a href="gunes-sistemi.html">Güneş Sistemi</a>
+      </nav>
+    </details>
+  </div>
+</header>
 
-    <!-- Header -->
-    <header class="header">
-        <div class="header-brand">
-            <img class="header-logo" src="assets/images/telimenegitim-logo.png"
-                alt="Telimenegitim.com Özel Eğitim ve Oyun">
-        </div>
-    </header>
-
-    <!-- Games Grid -->
-    <main class="games-container">
-        <a class="worksheet-spotlight" href="matematik-calisma-kagidi.html" aria-label="Matematik Çalışma Kağıdı Oluşturucu">
-            <div class="worksheet-icon" aria-hidden="true">
-                <div class="worksheet-orbit"></div>
-                <svg viewBox="0 0 24 24">
-                    <rect x="5" y="3" width="14" height="18" rx="2"></rect>
-                    <path d="M8 8h8"></path>
-                    <path d="M8 12h3"></path>
-                    <path d="M13 12h3"></path>
-                    <path d="M8 16h3"></path>
-                    <path d="M13 16h3"></path>
-                </svg>
-            </div>
-            <div class="worksheet-copy">
-                <h2>Matematik Çalışma Kağıdı Oluşturucu</h2>
-                <p>Seviyeye ve konuya göre anında çalışma kağıdı üret, önizle ve tek dokunuşla yazdır.</p>
-            </div>
-            <span class="worksheet-cta">Aracı Aç</span>
-        </a>
-        <div class="games-grid">
-            <!-- Game 1: Okuma Serüveni -->
-            <a href="okuma-seruveni.html" class="game-card grad-teal">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
-                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
-                    </svg>
-                </div>
-                <h3>Okuma Serüveni</h3>
-                <p>Metinler oku, soruları yanıtla, kelime öğren!</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 2: Gör ve Seç -->
-            <a href="gor-ve-sec.html" class="game-card grad-purple">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M3 3l18 18"></path>
-                    </svg>
-                </div>
-                <h3>Gör ve Seç</h3>
-                <p>Okuma-yazma becerilerini geliştiren nesne-kelime eşleştirme oyunu.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 3: Anlam Köprüsü -->
-            <a href="anlam-koprusu.html" class="game-card grad-teal">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M5 7h6"></path>
-                        <path d="M13 17h6"></path>
-                        <path d="M8 7c4 0 4 10 8 10"></path>
-                        <circle cx="4" cy="7" r="1.6"></circle>
-                        <circle cx="20" cy="17" r="1.6"></circle>
-                    </svg>
-                </div>
-                <h3>Anlam Köprüsü</h3>
-                <p>Eş ve zıt anlamlı kelimeleri sürükle-eşleştir yöntemiyle bul.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 4: Sihirli Bardaklar -->
-            <a href="sihirli-bardaklar/index.html" class="game-card" style="background: linear-gradient(135deg, #7c3aed, #c026d3);">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M8 3h8l1 13H7z"></path>
-                        <path d="M7 16c0 2.2 2.24 4 5 4s5-1.8 5-4"></path>
-                        <circle cx="12" cy="10" r="2" fill="white" stroke="none"></circle>
-                    </svg>
-                </div>
-                <h3>Sihirli Bardaklar</h3>
-                <p>Topu takip et, doğru bardağı bul! 8 seviyeli dikkat oyunu.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-            <!-- Game 5: Eşini Bul -->
-            <a href="hayvan-eslestirme.html" class="game-card grad-indigo">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M12 5c.67 0 1.35.09 2 .26 1.78-2 5.03-2.84 6.42-2.26 1.4.58-.42 7-.42 7 .57 1.07 1 2.24 1 3.44C21 17.9 16.97 21 12 21s-9-3-9-7.56c0-1.25.5-2.4 1-3.44 0 0-1.89-6.42-.5-7 1.39-.58 4.72.23 6.5 2.23A9.04 9.04 0 0 1 12 5Z">
-                        </path>
-                        <path d="M8 14v.5"></path>
-                        <path d="M16 14v.5"></path>
-                        <path d="M11.25 16.25h1.5L12 17l-.75-.75Z"></path>
-                    </svg>
-                </div>
-                <h3>Eşini Bul</h3>
-                <p>Hayvanlar ve nesnelerle hafıza oyunu.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 6: Ritmik Sayma -->
-            <a href="ritmik-sayma.html" class="game-card grad-cyan">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 20V10"></path>
-                        <path d="M18 20V4"></path>
-                        <path d="M6 20v-4"></path>
-                    </svg>
-                </div>
-                <h3>Ritmik Sayma</h3>
-                <p>Ritmik saymayı eğlenceli bir şekilde öğren!</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 7: Matematik Defteri -->
-            <a href="matematik.html" class="game-card grad-amber">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="4" y="2" width="16" height="20" rx="2"></rect>
-                        <line x1="8" x2="16" y1="6" y2="6"></line>
-                        <line x1="12" x2="12" y1="10" y2="18"></line>
-                        <line x1="8" x2="16" y1="14" y2="14"></line>
-                    </svg>
-                </div>
-                <h3>Matematik Defteri</h3>
-                <p>El yazısıyla toplama, çıkarma ve çarpma.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 8: Şekilleri Tanıyalım -->
-            <a href="oyun.html" class="game-card grad-purple">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path
-                            d="M8.3 10a.7.7 0 0 1-.626-1.079L11.4 3a.7.7 0 0 1 1.198-.043L16.3 8.9a.7.7 0 0 1-.572 1.1Z">
-                        </path>
-                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
-                        <circle cx="17.5" cy="17.5" r="3.5"></circle>
-                    </svg>
-                </div>
-                <h3>Şekilleri Tanıyalım</h3>
-                <p>Kare, Üçgen ve Daireleri eğlenceli yolla öğren!</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 9: Görsel Algı Dünyası -->
-            <a href="gorsel-algi-oyunu/index.html" class="game-card grad-orange">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-                        <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
-                </div>
-                <h3>Görsel Algı Dünyası</h3>
-                <p>Gölgeler, farklı olanı bulma ve örüntüler.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 10: Renkleri Bul -->
-            <a href="renkler.html" class="game-card grad-blue">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"></circle>
-                        <circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"></circle>
-                        <circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"></circle>
-                        <circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"></circle>
-                        <path
-                            d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.555C21.965 6.012 17.461 2 12 2z">
-                        </path>
-                    </svg>
-                </div>
-                <h3>Renkleri Bul</h3>
-                <p>Ana ve ara renkleri tanıma çalışması.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 11: Okuma Yazma -->
-            <a href="okuma-yazma.html" class="game-card grad-red">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
-                    </svg>
-                </div>
-                <h3>Okuma Yazma</h3>
-                <p>Kelime ve görsel eşleştirme etkinlikleri.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 12: Farklı Olanı Bul -->
-            <a href="farkli-olani-bul.html" class="game-card grad-green">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <path d="m21 21-4.3-4.3"></path>
-                    </svg>
-                </div>
-                <h3>Farklı Olanı Bul</h3>
-                <p>Gruplar arasındaki farklı nesneyi seç.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Game 13: Sayıları Karşılaştır -->
-            <a href="sayilari-karsilastir.html" class="game-card grad-indigo">
-                <div class="icon-wrapper">
-                    <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 14l8-4 8 4"></path>
-                        <path d="M4 10l8 4 8-4"></path>
-                    </svg>
-                </div>
-                <h3>Sayıları Karşılaştır</h3>
-                <p>Büyük, küçük veya eşit olanı bul! Sayısal algı oyunu.</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-
-            <!-- Ne Eksildi? -->
-            <a href="ne-eksildi/index.html" class="game-card" style="background:#194b3e">
-                <div class="icon-wrapper" aria-hidden="true">
-                    <span style="display:grid;place-items:center;width:48px;height:53px;border:2px dashed #ffdf89;border-radius:8px;color:#ffdf89;font:700 36px/1 Georgia,serif;transform:rotate(-9deg)">?</span>
-                </div>
-                <h3>Ne Eksildi?</h3>
-                <p>Nesneleri aklında tut, kaybolanı bul. Üç seviyeli görsel hafıza oyunu.</p>
-                <div class="play-btn">OYNA</div>
-            </a>
-
-            <!-- Mahalle Marketi -->
-            <a href="mahalle-marketi/dist/index.html" class="game-card" style="background: linear-gradient(135deg, #512e21, #86492b);">
-                <div class="icon-wrapper" aria-hidden="true">
-                    <img src="mahalle-marketi/art/portrait.png" alt="" width="60" height="60" style="image-rendering:pixelated">
-                </div>
-                <h3>Mahalle Marketi</h3>
-                <p>Alışveriş listeni tamamla, kasada ödeme yap ve para üstünü hesapla!</p>
-                <div class="play-btn">
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true">
-                        <path d="M8 5v14l11-7z" />
-                    </svg>
-                    OYNA
-                </div>
-            </a>
-        </div>
-    </main>
+<main class="shell games-container">
+  <div class="intro">
+    <h1>Özel eğitim oyunları</h1>
+    <p>Çalışmak istediğin beceriyi seç, oyunun içinde seni neyin beklediğini gör.</p>
+  </div>
+  <section class="hero" aria-labelledby="market-title">
+    <div class="hero-copy">
+      <span class="pill">Günlük yaşam</span>
+      <h2 id="market-title">Mahalle Marketi</h2>
+      <p>Listendeki ürünleri topla, kasada ödeme yap ve para üstünü hesapla.</p>
+      <strong>Para kullanma ve para üstü</strong>
+      <a class="cta" href="mahalle-marketi/dist/index.html" aria-label="Mahalle Marketi oyununu aç">Oyunu aç</a>
+    </div>
+    <div class="market-art">
+      <img src="mahalle-marketi/art/shop.webp" alt="Mahalle Marketi’nin ürün rafları ve kasası" width="1280" height="569" fetchpriority="high">
+      <div class="list" aria-hidden="true">
+        <strong>Alışveriş listesi</strong>
+        <span><i class="on"></i>Ekmek</span><span><i></i>Süt</span>
+      </div>
+    </div>
+  </section>
+  <section class="library" aria-labelledby="library-title">
+    <h2 id="library-title">Oyun kütüphanesi</h2>
+    <div class="filters" role="group" aria-label="Beceri alanına göre filtrele" hidden>
+        <button type="button" data-filter="all" aria-pressed="true" style="--tone:#20513d;--chip-ink:#ffffff">Tümü</button>
+        <button type="button" data-filter="read" aria-pressed="false" style="--tone:#efe3fc;--chip-ink:#50277e">Okuma ve dil</button>
+        <button type="button" data-filter="memory" aria-pressed="false" style="--tone:#dcf5ed;--chip-ink:#17574c">Dikkat ve hafıza</button>
+        <button type="button" data-filter="math" aria-pressed="false" style="--tone:#e3edff;--chip-ink:#234e91">Matematik</button>
+        <button type="button" data-filter="market" aria-pressed="false" style="--tone:#fbe8a6;--chip-ink:#624719">Günlük yaşam</button>
+    </div>
+    <div class="grid">
+        <article class="card category-read" data-category="read" data-preview-motion>
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">elma</b>
+            <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice correct"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86" loading="lazy"><span class="mark">✓</span></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/top.jpg" alt="" width="86" height="86" loading="lazy"></span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Okuma ve dil</p>
+            <h3>Gör ve Seç</h3>
+            <p>Gösterilen kelimeye uyan görseli seç.</p>
+            <div class="card-foot"><strong>Kelime ve görsel eşleştirme</strong><a href="gor-ve-sec.html" aria-label="Gör ve Seç oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-memory" data-category="memory" data-preview-motion>
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Hangi nesne kayboldu?</b>
+            <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/armut.jpg" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice missing"><b>?</b><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86" loading="lazy"></span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Dikkat ve hafıza</p>
+            <h3>Ne Eksildi?</h3>
+            <p>Nesnelere dikkatle bak, kaybolan nesneyi bul.</p>
+            <div class="card-foot"><strong>Görsel hafıza</strong><a href="ne-eksildi/index.html" aria-label="Ne Eksildi? oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-math" data-category="math" data-preview-motion>
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Sıradaki sayı kaç?</b>
+            <div class="preview-row"><span class="preview-number">5</span><span>→</span><span class="preview-number">10</span><span>→</span><span class="preview-number">15</span><span>→</span><span class="preview-number question">?</span></div>
+            <div class="preview-row preview-answers"><span class="preview-number">25</span><span class="preview-number">20</span><span class="preview-number">22</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Matematik</p>
+            <h3>Ritmik Sayma</h3>
+            <p>Sayı dizisinde boş kalan yeri tamamla.</p>
+            <div class="card-foot"><strong>Ritmik sayma</strong><a href="ritmik-sayma.html" aria-label="Ritmik Sayma oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-read" data-category="read">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Metni oku ve soruyu cevapla</b>
+            <div class="preview-paper"><strong>Kütüphane</strong>Selin, okul çıkışı her hafta kütüphaneye gider.<br><b>Selin nereye gider?</b></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Okuma ve dil</p>
+            <h3>Okuma Serüveni</h3>
+            <p>Kısa metinleri oku ve metinle ilgili soruları yanıtla.</p>
+            <div class="card-foot"><strong>Okuduğunu anlama</strong><a href="okuma-seruveni.html" aria-label="Okuma Serüveni oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-read" data-category="read">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Zıt anlamlı kelimeleri eşleştir</b>
+            <div class="preview-row"><span class="preview-word">Büyük</span><span class="preview-word">Küçük</span></div>
+            <div class="preview-row"><span class="preview-word">Sıcak</span><span class="preview-word">Soğuk</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Okuma ve dil</p>
+            <h3>Anlam Köprüsü</h3>
+            <p>Kelimeleri eş veya zıt anlamlarıyla eşleştir.</p>
+            <div class="card-foot"><strong>Kelime bilgisi</strong><a href="anlam-koprusu.html" aria-label="Anlam Köprüsü oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-memory" data-category="memory">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Top hangi bardağın altında?</b>
+            <div class="preview-row"><span class="preview-choice"><i class="preview-cup"></i></span><span class="preview-choice"><i class="preview-cup has-ball"></i><i class="preview-ball"></i></span><span class="preview-choice"><i class="preview-cup"></i></span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Dikkat ve hafıza</p>
+            <h3>Sihirli Bardaklar</h3>
+            <p>Bardakların hareketini takip edip topun yerini bul.</p>
+            <div class="card-foot"><strong>Görsel takip</strong><a href="sihirli-bardaklar/index.html" aria-label="Sihirli Bardaklar oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-memory" data-category="memory">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Aynı hayvanları eşleştir</b>
+            <div class="preview-row preview-pairs"><span class="preview-choice tile-emoji">🐶</span><span class="preview-choice tile-emoji covered">?</span><span class="preview-choice tile-emoji">🐶</span><span class="preview-choice tile-emoji covered">?</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Dikkat ve hafıza</p>
+            <h3>Eşini Bul</h3>
+            <p>Kartları çevirip aynı hayvanı veya nesneyi bul.</p>
+            <div class="card-foot"><strong>Görsel hafıza</strong><a href="hayvan-eslestirme.html" aria-label="Eşini Bul oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-math" data-category="math">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Sonucu el yazısıyla yaz</b>
+            <div class="preview-row"><span class="preview-number preview-digit">23 + 14 =</span><span class="preview-number preview-digit question">?</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Matematik</p>
+            <h3>Matematik Defteri</h3>
+            <p>Toplama, çıkarma ve çarpma sonuçlarını el yazısıyla yaz.</p>
+            <div class="card-foot"><strong>Temel işlemler</strong><a href="matematik.html" aria-label="Matematik Defteri oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-math" data-category="math">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Üçgeni bul</b>
+            <div class="preview-row"><span class="preview-choice"><i class="preview-shape square" style="--shape:#367ac9"></i></span><span class="preview-choice"><i class="preview-shape triangle" style="--shape:#f3be37"></i></span><span class="preview-choice"><i class="preview-shape circle" style="--shape:#d34549"></i></span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Matematik</p>
+            <h3>Şekilleri Tanıyalım</h3>
+            <p>Daire, kare ve üçgeni tanı, istenen şekli seç.</p>
+            <div class="card-foot"><strong>Geometrik şekilleri tanıma</strong><a href="oyun.html" aria-label="Şekilleri Tanıyalım oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-memory" data-category="memory">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Aslanı gölgesiyle eşleştir</b>
+            <div class="preview-row"><span class="preview-choice"><img src="gorsel-algi-oyunu/assets/lion.png" width="86" height="86" loading="lazy" alt=""></span><span class="preview-choice"><img src="gorsel-algi-oyunu/assets/lion.png" width="86" height="86" loading="lazy" alt="" style="filter:grayscale(1) brightness(.45)"></span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Dikkat ve hafıza</p>
+            <h3>Görsel Algı Dünyası</h3>
+            <p>Gölgeleri eşleştir, farklı olanı bul ve örüntüyü tamamla.</p>
+            <div class="card-foot"><strong>Görsel ayırt etme</strong><a href="gorsel-algi-oyunu/index.html" aria-label="Görsel Algı Dünyası oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-memory" data-category="memory">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Kırmızı olanı bul</b>
+            <div class="preview-row"><span class="preview-choice"><i class="preview-shape square" style="--shape:#367ac9"></i></span><span class="preview-choice"><i class="preview-shape circle" style="--shape:#d34549"></i></span><span class="preview-choice"><i class="preview-shape triangle" style="--shape:#f3be37"></i></span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Dikkat ve hafıza</p>
+            <h3>Renkleri Bul</h3>
+            <p>Duyduğun renkteki şekli seç.</p>
+            <div class="card-foot"><strong>Renkleri tanıma</strong><a href="renkler.html" aria-label="Renkleri Bul oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-read" data-category="read">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Görsele uyan kelimeyi seç</b>
+            <div class="preview-row"><span class="preview-choice compact"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86" loading="lazy"></span></div>
+            <div class="preview-row"><span class="preview-word">elma</span><span class="preview-word">armut</span><span class="preview-word">muz</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Okuma ve dil</p>
+            <h3>Okuma Yazma</h3>
+            <p>Kelimeyle ona uyan görseli eşleştir.</p>
+            <div class="card-foot"><strong>Kelime tanıma</strong><a href="okuma-yazma.html" aria-label="Okuma Yazma oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-memory" data-category="memory">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Hangisi diğerlerinden farklı?</b>
+            <div class="preview-row preview-pairs"><span class="preview-choice tile-emoji">🔑</span><span class="preview-choice tile-emoji">🔑</span><span class="preview-choice tile-emoji odd">🔑</span><span class="preview-choice tile-emoji">🔑</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Dikkat ve hafıza</p>
+            <h3>Farklı Olanı Bul</h3>
+            <p>Birbirine benzeyen görsellerden farklı olanı seç.</p>
+            <div class="card-foot"><strong>Görsel dikkat</strong><a href="farkli-olani-bul.html" aria-label="Farklı Olanı Bul oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-math" data-category="math">
+          <div class="game-art" aria-hidden="true">
+            <b class="preview-prompt">Hangisi daha büyük?</b>
+            <div class="preview-row"><span class="preview-number preview-digit">18</span><span class="preview-number question">?</span><span class="preview-number preview-digit">23</span></div>
+          </div>
+          <div class="card-copy">
+            <p class="category">Matematik</p>
+            <h3>Sayıları Karşılaştır</h3>
+            <p>Verilen sayıların hangisinin daha büyük, küçük veya eşit olduğunu bul.</p>
+            <div class="card-foot"><strong>Sayı karşılaştırma</strong><a href="sayilari-karsilastir.html" aria-label="Sayıları Karşılaştır oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+        <article class="card category-market" data-category="market">
+          <div class="game-art" aria-hidden="true">
+            <img src="mahalle-marketi/art/checkout.webp" width="1280" height="427" alt="" class="shop" loading="lazy">
+          </div>
+          <div class="card-copy">
+            <p class="category">Günlük yaşam</p>
+            <h3>Mahalle Marketi</h3>
+            <p>Listendeki ürünleri topla, kasada ödeme yap ve para üstünü hesapla.</p>
+            <div class="card-foot"><strong>Para kullanma ve para üstü</strong><a href="mahalle-marketi/dist/index.html" aria-label="Mahalle Marketi oyununu aç">Oyunu aç</a></div>
+          </div>
+        </article>
+    </div>
+  </section>
+  <nav class="site-tools" aria-label="Eğitim araçları">
+    <a href="matematik-calisma-kagidi.html">Matematik Çalışma Kâğıdı Oluşturucu</a>
+    <a href="gunes-sistemi.html">Güneş Sistemi Simülasyonu</a>
+    <a href="mailto:ahmettelimen044@gmail.com">Ahmet Telimen’e ulaş</a>
+  </nav>
+</main>
 
     <!-- Content Section: Özel Eğitim Nedir -->
     <section id="special-ed" class="content-section">
-        <button class="back-btn" onclick="showGames()">
-            ← Oyunlara Dön
-        </button>
+        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
         <div class="content-header">
             <h1>📚 Özel Eğitim Nedir?</h1>
             <p>Özel gereksinimli bireyler için tasarlanmış eğitim yaklaşımları</p>
@@ -1613,9 +312,7 @@
 
     <!-- Content Section: Yetersizlik Türleri -->
     <section id="disabilities" class="content-section">
-        <button class="back-btn" onclick="showGames()">
-            ← Oyunlara Dön
-        </button>
+        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
         <div class="content-header">
             <h1>🧩 Yetersizlik Türleri</h1>
             <p>Özel eğitim kapsamındaki yetersizlik grupları</p>
@@ -1659,9 +356,7 @@
 
     <!-- Content Section: BEP Nedir -->
     <section id="bep" class="content-section">
-        <button class="back-btn" onclick="showGames()">
-            ← Oyunlara Dön
-        </button>
+        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
         <div class="content-header">
             <h1>📋 BEP Nedir?</h1>
             <p>Bireyselleştirilmiş Eğitim Programı hakkında bilgiler</p>
@@ -1708,9 +403,7 @@
 
     <!-- Content Section: Yasal Haklar -->
     <section id="rights" class="content-section">
-        <button class="back-btn" onclick="showGames()">
-            ← Oyunlara Dön
-        </button>
+        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
         <div class="content-header">
             <h1>⚖️ Yasal Haklar</h1>
             <p>Özel gereksinimli bireylerin eğitim hakları</p>
@@ -1763,21 +456,19 @@
 
     <!-- Content Section: Materyaller -->
     <section id="materials" class="content-section">
-        <button class="back-btn" onclick="showGames()">
-            ← Oyunlara Dön
-        </button>
+        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
         <div class="content-header">
             <h1>📂 Materyaller</h1>
             <p>PDF'ler, sunular ve eğitim etkinlikleri</p>
         </div>
 
         <!-- Category Tabs -->
-        <div class="materials-categories">
-            <button class="category-tab active" onclick="filterMaterials('all')">📚 Tümü</button>
-            <button class="category-tab" onclick="filterMaterials('pdf')">📄 PDF</button>
-            <button class="category-tab" onclick="filterMaterials('ppt')">📊 Sunu</button>
-            <button class="category-tab" onclick="filterMaterials('activity')">🎯 Etkinlik</button>
-            <button class="category-tab" onclick="filterMaterials('doc')">📝 Döküman</button>
+        <div class="materials-categories" hidden>
+            <button class="category-tab" type="button" data-material-filter="all" aria-pressed="true">📚 Tümü</button>
+            <button class="category-tab" type="button" data-material-filter="pdf" aria-pressed="false">📄 PDF</button>
+            <button class="category-tab" type="button" data-material-filter="ppt" aria-pressed="false">📊 Sunu</button>
+            <button class="category-tab" type="button" data-material-filter="activity" aria-pressed="false">🎯 Etkinlik</button>
+            <button class="category-tab" type="button" data-material-filter="doc" aria-pressed="false">📝 Doküman</button>
         </div>
 
         <!-- Materials Grid -->
@@ -1807,115 +498,5 @@
         <p>👨‍🏫 Ahmet Öğretmen - Özel Eğitim Materyalleri © 2026</p>
     </footer>
 
-    <script>
-        function toggleSidebar() {
-            document.querySelector('.sidebar').classList.toggle('open');
-            document.querySelector('.sidebar-overlay').classList.toggle('open');
-        }
-
-        function showSection(sectionId) {
-            // Hide games section
-            document.querySelector('.header').style.display = 'none';
-            document.querySelector('.games-container').style.display = 'none';
-
-            // Hide all content sections
-            document.querySelectorAll('.content-section').forEach(section => {
-                section.classList.remove('active');
-            });
-
-            // Show targeted section
-            const targetSection = document.getElementById(sectionId);
-            if (targetSection) {
-                targetSection.classList.add('active');
-            }
-
-            // Close sidebar
-            document.querySelector('.sidebar').classList.remove('open');
-            document.querySelector('.sidebar-overlay').classList.remove('open');
-
-            // Update active menu item
-            document.querySelectorAll('.sidebar-nav a').forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === '#' + sectionId ||
-                    (sectionId === 'games' && link.getAttribute('href') === '#')) {
-                    link.classList.add('active');
-                }
-            });
-
-            // Scroll to top
-            window.scrollTo(0, 0);
-        }
-
-        function showGames() {
-            // Show games section
-            document.querySelector('.header').style.display = 'block';
-            document.querySelector('.games-container').style.display = 'block';
-
-            // Hide all content sections
-            document.querySelectorAll('.content-section').forEach(section => {
-                section.classList.remove('active');
-            });
-
-            // Update active menu item
-            document.querySelectorAll('.sidebar-nav a').forEach(link => {
-                link.classList.remove('active');
-            });
-            document.querySelector('.sidebar-nav a[href="#"]').classList.add('active');
-
-            // Update URL
-            history.pushState(null, '', window.location.pathname);
-
-            // Scroll to top
-            window.scrollTo(0, 0);
-        }
-
-        // Handle menu clicks
-        document.querySelectorAll('.sidebar-nav a').forEach(link => {
-            link.addEventListener('click', function (e) {
-                const href = this.getAttribute('href');
-
-                if (href === '#') {
-                    e.preventDefault();
-                    showGames();
-                } else if (href.startsWith('#')) {
-                    e.preventDefault();
-                    const sectionId = href.substring(1);
-                    showSection(sectionId);
-                }
-            });
-        });
-
-        // Handle hash on page load
-        window.addEventListener('DOMContentLoaded', function () {
-            const hash = window.location.hash.substring(1);
-            if (hash && document.getElementById(hash)) {
-                showSection(hash);
-            }
-        });
-
-        // Filter materials by category
-        function filterMaterials(category) {
-            const cards = document.querySelectorAll('.material-card');
-            const tabs = document.querySelectorAll('.category-tab');
-
-            // Update active tab
-            tabs.forEach(tab => {
-                tab.classList.remove('active');
-                if (tab.onclick.toString().includes(`'${category}'`)) {
-                    tab.classList.add('active');
-                }
-            });
-
-            // Filter cards
-            cards.forEach(card => {
-                if (category === 'all' || card.dataset.category === category) {
-                    card.style.display = 'flex';
-                } else {
-                    card.style.display = 'none';
-                }
-            });
-        }
-    </script>
 </body>
-
 </html>
