@@ -2,6 +2,7 @@ import "./style.css";
 import { icon, noteArt } from "./art.ts";
 import { LEVELS, PRODUCT, lira } from "./catalog.ts";
 import { Sound } from "./audio.ts";
+import { cashierClips, cashierFeedback, spokenAmount } from "./cashier-dialogue.ts";
 import { Game, countOf } from "./game.ts";
 import { amount } from "./money.ts";
 import { generate } from "./quest.ts";
@@ -11,7 +12,6 @@ import { bar, desk, dialogue, listHTML, menu, stage, stageNames, type ViewState 
 import { btn } from "./ui.ts";
 import { World } from "./world.ts";
 import { fitEmbed } from "./embed.ts";
-import { motherDialogue } from "./mother-dialogue.ts";
 
 const el = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 const root=el("#game"), toolbar=el("#bar"), overlay=el("#scene-ui"), controls=el("#desk"), links=el("#menu-links");
@@ -28,8 +28,8 @@ const active=()=>game?.s || settings;
 const musicFor=()=>!game?"menu":({home:"home",gift:"home",exit:"home",out:"street",shop:"shop",approach:"shop",scan:"till",
   pay:"till",change:"till",review:"till",bag:"shop",return:"street",deliver:"home",praise:"win",win:"win"}[game.phase]);
 function announce(text: string) { status.textContent=text; }
-function speakDialogue(g: Game, text=dialogue(g)) {
-  sound.speak(text,motherDialogue(g.phase,g.q.lines)?.clips);
+function speakDialogue(line: ReturnType<typeof dialogue>) {
+  if (line) sound.speak(line.text,line.clips);
 }
 function applyAppearance() {
   const s=active(); world.reduced=s.reduced||reducedQuery.matches;
@@ -74,9 +74,9 @@ function enter(feedback="") {
   if (game.phase==="win") record(history,game.report(),game.q.signature);
   render(); focusTask();
   if (!world.reduced && canvas.animate) canvas.animate([{opacity:.72},{opacity:1}],{duration:220,easing:"steps(5,end)"});
-  const words=dialogue(game);
-  announce([stageNames[game.phase],feedback,words].filter(Boolean).join(". "));
-  if (words) speakDialogue(game,words);
+  const line=dialogue(game);
+  announce([stageNames[game.phase],feedback,line?.text].filter(Boolean).join(". "));
+  speakDialogue(line);
 }
 function start() {
   try {
@@ -146,21 +146,30 @@ function tickHint() {
   if (!game) return;
   const g=game; g.hint(); sound.effect("hint");
   let msg="", key="", target="drop";
+  let clips: string[];
   if (["shop","scan","bag"].includes(g.phase)) {
     const source=g.phase==="shop"?g.q.lines.map(l=>l.id):g.phase==="scan"?g.basket:g.scanned;
     const used=g.phase==="shop"?g.basket:g.phase==="scan"?g.scanned:g.bagged;
     const item=source.find(id=>countOf(used,id)<(g.q.lines.find(l=>l.id===id)?.qty||0));
-    if (!item) { msg="Bütün ürünler tamam. Devam düğmesine dokun."; key="next"; }
-    else if (v.selected===item) { msg=g.phase==="shop"?"Şimdi sepete dokun.":g.phase==="scan"?"Şimdi okuyucuya dokun.":"Şimdi poşete dokun."; key="drop"; }
-    else { msg=`${PRODUCT[item].name} görseline bak. Önce onu seç.`; key=item; }
+    if (!item) {
+      msg="Bütün ürünler tamam. Devam düğmesine dokun."; key="next"; clips=["complete"];
+    } else if (v.selected===item) {
+      const [label, clip]=g.phase==="shop"?["sepete","basket"]:g.phase==="scan"?["okuyucuya","reader"]:["poşete","pouch"];
+      msg=`Şimdi ${label} dokun.`; key="drop"; clips=[clip];
+    } else {
+      msg=`${PRODUCT[item].name} görseline bak. Önce onu seç.`; key=item; clips=[`product-${item}`];
+    }
   } else if (g.phase==="review") {
-    msg=`${lira(amount(g.offer))} ile ${lira(g.q.total)} toplandığında ${lira(g.paid)} ediyor mu?`;
-    key=amount(g.offer)===g.changeDue?"offer-yes":"offer-no"; target=key;
+    const offered=amount(g.offer);
+    msg=`${lira(offered)} ile ${lira(g.q.total)} toplandığında ${lira(g.paid)} ediyor mu?`;
+    clips=[...spokenAmount(offered),"review-first",...spokenAmount(g.q.total),"review-second",...spokenAmount(g.paid),"review-end"];
+    key=offered===g.changeDue?"offer-yes":"offer-no"; target=key;
   } else {
     const uid=g.nextMoney(), paying=g.phase==="pay", pieces=paying?g.q.wallet:g.drawer;
     const note=pieces.find(n=>n.uid===uid), chosen=paying?g.paidIds:g.changeIds;
     key=uid|| (paying?"confirm-pay":"confirm-change"); target=paying?"confirm-pay":"confirm-change";
     msg=note?(chosen.has(note.uid)?`${lira(note.value)} değerindeki seçili parayı geri al.`:`${lira(note.value)} değerindeki parayı seçmeyi dene.`):"Seçtiğin tutarı onaylayabilirsin.";
+    clips=note?[...spokenAmount(note.value),chosen.has(note.uid)?"money-remove":"money-add"]:["money-confirm"];
   }
   v.hintKey=key; v.message=msg; render();
   if (g.hintStep>=2) controls.querySelector<HTMLElement>(`[data-id="${key}"],[data-action="${key}"]`)?.classList.add("hint-object");
@@ -169,14 +178,17 @@ function tickHint() {
       to=controls.querySelector<HTMLElement>(`[data-action="${target}"]`);
     if (from && to) fly(from.getBoundingClientRect(),to.getBoundingClientRect(),icon("hand"));
   }
-  announce(msg); sound.speak(msg);
+  announce(msg); sound.speak(msg,cashierClips(...clips));
 }
 function wrong(message: string) {
   if (!game) return;
   game.attempts++;
   if (game.s.autoHint && game.attempts>=game.s.tries) {
     tickHint(); v.message=message+" "+v.message;
-  } else { v.message=message; sound.speak(message); }
+  } else {
+    v.message=message;
+    sound.speak(message,cashierFeedback(message,game.q.total,game.paid));
+  }
   render(); announce(v.message);
 }
 function fly(from: DOMRect,to: DOMRect,html: string) {
@@ -238,7 +250,8 @@ function action(act: string, id: string, target: HTMLElement) {
   if (act==="save") { save();return; }
   if (act==="tab") { tab=Number(id);modalContent();dialog.querySelector<HTMLElement>('[aria-current="page"]')?.focus();return; }
   if (act==="try-sound" && draft) {
-    sound.settings=draft; sound.setPaused(false); sound.effect("yes"); sound.speak("Alışverişe hazır mısın?"); return;
+    sound.settings=draft; sound.setPaused(false); sound.effect("yes");
+    sound.speak("Alışverişe hazır mısın?",cashierClips("ready")); return;
   }
   if (act==="download") { download();return; }
   if (act==="menu") { closePanel();goMenu();return; }
@@ -252,7 +265,7 @@ function action(act: string, id: string, target: HTMLElement) {
   if (!game) return;
   const g=game;
   if (act==="next") advance();
-  if (act==="replay") speakDialogue(g);
+  if (act==="replay") speakDialogue(dialogue(g));
   if (act==="pin-list") { v.listOpen=!v.listOpen;render(); }
   if (act==="hint") tickHint();
   if (act==="item") {
