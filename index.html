@@ -8,8 +8,8 @@
     <meta name="description" content="Özel eğitim materyalleri, akademik bilgiler ve eğitici oyunlar platformu.">
     <meta name="google-site-verification" content="BuqZ9JRIqJjKYABHIYjmkj_zY4O7qXhCTbS8M6a5qJk" />
 
-    <link rel="stylesheet" href="css/oyun-vitrini.css?v=3">
-    <script defer src="js/oyun-vitrini.js"></script>
+    <link rel="stylesheet" href="css/oyun-vitrini.css?v=4">
+    <script defer src="js/oyun-vitrini.js?v=4"></script>
 </head>
 <body>
 
@@ -55,24 +55,80 @@
     <h1>Özel eğitim oyunları</h1>
     <p>Beceri alanını seç, oyunları keşfet.</p>
   </div>
-  <section class="hero" aria-labelledby="market-title">
-    <div class="hero-copy">
-      <span class="pill">Günlük yaşam</span>
-      <h2 id="market-title">Mahalle Marketi</h2>
-      <p>Listendeki ürünleri topla, kasada ödeme yap ve para üstünü hesapla.</p>
-      <div class="hero-action">
-        <strong>Para kullanma ve para üstü</strong>
-        <a class="cta" href="mahalle-marketi/dist/index.html" aria-label="Mahalle Marketi oyununu aç">Oyunu aç</a>
-      </div>
+  <section class="featured" aria-label="Oyun vitrini">
+    <div class="feature-stage">
+      <a class="hero category-market" href="mahalle-marketi/dist/index.html" data-slide aria-label="Mahalle Marketi oyununu aç">
+        <div class="hero-copy">
+          <span class="pill">Günlük yaşam</span>
+          <h2>Mahalle Marketi</h2>
+          <p>Listendeki ürünleri topla, kasada ödeme yap ve para üstünü hesapla.</p>
+          <div class="hero-action">
+            <strong>Para kullanma ve para üstü</strong>
+            <span class="cta">Oyunu aç</span>
+          </div>
+        </div>
+        <div class="market-art">
+          <img src="mahalle-marketi/art/shop.webp" alt="Mahalle Marketi’nin ürün rafları ve kasası" width="1280" height="569" fetchpriority="high">
+          <div class="list" aria-hidden="true">
+            <strong>Alışveriş listesi</strong>
+            <span><i class="on"></i>Ekmek</span><span><i></i>Süt</span>
+          </div>
+        </div>
+      </a>
+      <a class="hero category-read" href="gor-ve-sec.html" data-slide inert aria-label="Gör ve Seç oyununu aç">
+        <div class="hero-copy">
+          <span class="pill">Okuma ve dil</span>
+          <h2>Gör ve Seç</h2>
+          <p>Gösterilen kelimeye uyan görseli seç.</p>
+          <div class="hero-action">
+            <strong>Kelime ve görsel eşleştirme</strong>
+            <span class="cta">Oyunu aç</span>
+          </div>
+        </div>
+        <div class="game-art feature-art" aria-hidden="true">
+          <b class="preview-prompt">elma</b>
+          <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86"></span><span class="preview-choice correct"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86"><span class="mark">✓</span></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/top.jpg" alt="" width="86" height="86"></span></div>
+        </div>
+      </a>
+      <a class="hero category-memory" href="ne-eksildi/index.html" data-slide inert aria-label="Ne Eksildi? oyununu aç">
+        <div class="hero-copy">
+          <span class="pill">Dikkat ve hafıza</span>
+          <h2>Ne Eksildi?</h2>
+          <p>Nesnelere dikkatle bak, kaybolan nesneyi bul.</p>
+          <div class="hero-action">
+            <strong>Görsel hafıza</strong>
+            <span class="cta">Oyunu aç</span>
+          </div>
+        </div>
+        <div class="game-art feature-art" aria-hidden="true">
+          <b class="preview-prompt">Hangi nesne kayboldu?</b>
+          <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/armut.jpg" alt="" width="86" height="86"></span><span class="preview-choice missing"><b>?</b><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86"></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86"></span></div>
+        </div>
+      </a>
     </div>
-    <div class="market-art">
-      <img src="mahalle-marketi/art/shop.webp" alt="Mahalle Marketi’nin ürün rafları ve kasası" width="1280" height="569" fetchpriority="high">
-      <div class="list" aria-hidden="true">
-        <strong>Alışveriş listesi</strong>
-        <span><i class="on"></i>Ekmek</span><span><i></i>Süt</span>
+    <p class="feature-status" role="status"></p>
+    <div class="feature-controls" aria-label="Vitrin kontrolleri" role="group" hidden>
+      <button type="button" data-step="-1" aria-label="Önceki oyun"><span class="feature-chevron prev" aria-hidden="true"></span></button>
+      <div class="feature-dots">
+        <button type="button" data-slide-index="0" aria-label="Mahalle Marketi tanıtımını göster" aria-current="true"></button>
+        <button type="button" data-slide-index="1" aria-label="Gör ve Seç tanıtımını göster"></button>
+        <button type="button" data-slide-index="2" aria-label="Ne Eksildi? tanıtımını göster"></button>
       </div>
+      <button type="button" data-step="1" aria-label="Sonraki oyun"><span class="feature-chevron" aria-hidden="true"></span></button>
+      <button type="button" class="feature-playback" aria-label="Otomatik geçişi duraklat"></button>
     </div>
   </section>
+  <nav class="site-tools" aria-label="Eğitim araçları">
+    <a class="tool-link worksheet-tool" href="matematik-calisma-kagidi.html">
+      <span class="worksheet-icon" aria-hidden="true">7 + 5</span>
+      <span class="tool-copy"><strong>Matematik çalışma kâğıdı</strong><small>Seviyeyi ve konuyu seç, sayfanı yazdır.</small></span>
+      <span class="tool-action" aria-hidden="true">Oluştur</span>
+    </a>
+    <a class="tool-link solar-tool" href="gunes-sistemi.html">
+      <span class="solar-icon" aria-hidden="true"><i class="solar-sun"></i><i class="solar-orbit inner"></i><i class="solar-orbit outer"></i></span>
+      <span class="tool-copy"><strong>Güneş Sistemi</strong><small>Gezegenleri keşfet</small></span>
+    </a>
+  </nav>
   <section class="library" aria-labelledby="library-title">
     <h2 id="library-title">Oyun kütüphanesi</h2>
     <div class="filters" role="group" aria-label="Beceri alanına göre filtrele" hidden>
@@ -267,11 +323,6 @@
         </article>
     </div>
   </section>
-  <nav class="site-tools" aria-label="Eğitim araçları">
-    <a href="matematik-calisma-kagidi.html">Matematik Çalışma Kâğıdı Oluşturucu</a>
-    <a href="gunes-sistemi.html">Güneş Sistemi Simülasyonu</a>
-    <a href="mailto:ahmettelimen044@gmail.com">Ahmet Telimen’e ulaş</a>
-  </nav>
 </main>
 
     <!-- Content Section: Özel Eğitim Nedir -->
@@ -496,8 +547,11 @@
     </section>
 
     <!-- Footer -->
-    <footer>
-        <p>👨‍🏫 Ahmet Öğretmen - Özel Eğitim Materyalleri © 2026</p>
+    <footer class="site-footer">
+        <div class="shell footer-inner">
+            <a class="footer-brand" href="#oyunlar"><img src="assets/images/oyun-vitrini-logo.webp" alt="" width="38" height="38">Telimen Eğitim</a>
+            <a class="footer-contact" href="mailto:ahmettelimen044@gmail.com">İletişim · Ahmet Telimen</a>
+        </div>
     </footer>
 
 </body>
