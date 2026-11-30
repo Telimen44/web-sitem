@@ -77,9 +77,37 @@ updateCurrentPage();
 function setupFeaturedGames(featured) {
     const stage = featured.querySelector('.feature-stage');
     const status = featured.querySelector('.feature-status');
-    const slides = [...stage.querySelectorAll('[data-slide]')];
     const controls = featured.querySelector('.feature-controls');
-    const dots = [...controls.querySelectorAll('[data-slide-index]')];
+    const picker = controls.querySelector('.feature-picker');
+    const template = featured.querySelector('#feature-slide');
+    const firstSlide = stage.querySelector('[data-slide]');
+    const slides = [firstSlide];
+
+    for (const card of document.querySelectorAll('.library .card')) {
+        const link = card.querySelector('a');
+        if (link.href === firstSlide.href) continue;
+
+        const slide = template.content.firstElementChild.cloneNode(true);
+        const artwork = card.querySelector('.game-art').cloneNode(true);
+        const title = card.querySelector('h3').textContent;
+        slide.href = link.href;
+        slide.setAttribute('aria-label', link.getAttribute('aria-label'));
+        slide.classList.add(`category-${card.dataset.category}`);
+        slide.querySelector('.pill').textContent = card.querySelector('.category').textContent;
+        slide.querySelector('h2').textContent = title;
+        slide.querySelector('.hero-copy > p').textContent = card.querySelector('.card-copy > p:not(.category)').textContent;
+        slide.querySelector('strong').textContent = card.querySelector('.card-foot strong').textContent;
+        artwork.classList.add('feature-art');
+        slide.append(artwork);
+        slides.push(slide);
+    }
+
+    stage.append(...slides.slice(1));
+    for (const [index, slide] of slides.entries()) {
+        const name = slide.querySelector('h2').textContent;
+        picker.add(new Option(`${index + 1}. ${name}`, String(index)));
+    }
+
     const playback = controls.querySelector('.feature-playback');
     const interval = 4500;
     let selected = 0;
@@ -89,15 +117,15 @@ function setupFeaturedGames(featured) {
 
     function show(index) {
         slides[selected].setAttribute('inert', '');
-        dots[selected].removeAttribute('aria-current');
         selected = (index + slides.length) % slides.length;
         slides[selected].removeAttribute('inert');
-        dots[selected].setAttribute('aria-current', 'true');
+        picker.value = String(selected);
     }
 
     function schedule() {
         window.clearTimeout(timer);
-        if (!playing || document.hidden || mouseOver || stage.contains(document.activeElement)) return;
+        if (!playing || document.hidden || mouseOver
+            || stage.contains(document.activeElement) || document.activeElement === picker) return;
         timer = window.setTimeout(() => {
             show(selected + 1);
             schedule();
@@ -111,6 +139,15 @@ function setupFeaturedGames(featured) {
         schedule();
     }
 
+    function selectManually(index) {
+        show(index);
+        status.textContent = slides[selected].querySelector('h2').textContent;
+        setPlaying(false);
+    }
+
+    picker.addEventListener('change', () => selectManually(Number(picker.value)));
+    picker.addEventListener('focus', schedule);
+    picker.addEventListener('blur', () => window.setTimeout(schedule, 0));
     controls.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) return;
@@ -118,11 +155,7 @@ function setupFeaturedGames(featured) {
             setPlaying(!playing);
             return;
         }
-        show(button.hasAttribute('data-step')
-            ? selected + Number(button.dataset.step)
-            : Number(button.dataset.slideIndex));
-        status.textContent = slides[selected].querySelector('h2').textContent;
-        setPlaying(false);
+        selectManually(selected + Number(button.dataset.step));
     });
 
     stage.addEventListener('pointerenter', event => {
