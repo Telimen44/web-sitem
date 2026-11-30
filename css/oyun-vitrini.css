@@ -36,6 +36,7 @@ button {
 }
 
 .shell {
+    width: 100%;
     max-width: 1364px;
     margin-inline: auto;
     padding-inline: clamp(16px, 3vw, 40px);
@@ -57,6 +58,8 @@ button {
     display: flex;
     align-items: center;
     gap: 11px;
+    min-width: 0;
+    overflow-wrap: anywhere;
     line-height: 1.28;
 }
 
@@ -138,6 +141,15 @@ h1 {
     padding: 22px 18px 17px 19px;
 }
 
+.hero-action {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    gap: 8px;
+}
+
 .hero h2 {
     font-size: clamp(1.85rem,3.2vw,2.6875rem);
     margin: 14px 0 14px;
@@ -174,6 +186,8 @@ h1 {
     color: white;
     font-weight: 700;
     text-decoration: none;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .market-art {
@@ -296,6 +310,8 @@ h1 {
     border-radius: 22px;
     padding: 8px 17px;
     min-height: 43px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .filters button[data-filter="all"] {
@@ -323,6 +339,7 @@ h1 {
     background: var(--card);
     padding: 9px;
     min-width: 0;
+    overflow-wrap: anywhere;
     display: flex;
     flex-direction: column;
 }
@@ -355,6 +372,7 @@ h1 {
 .card-foot {
     display: flex;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0 8px;
     align-items: center;
     margin-top: auto;
@@ -364,7 +382,7 @@ h1 {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    white-space: nowrap;
+    max-width: 100%;
 }
 
 @media (max-width: 1050px) {
@@ -413,6 +431,8 @@ h1 {
     }
 
     .mobile-nav {
+        flex: none;
+        max-width: 45%;
         position: relative;
         display: block;
         z-index: 3;
@@ -424,6 +444,12 @@ h1 {
         padding: 10px 12px;
         min-height: 44px;
         font-weight: 700;
+        list-style: none;
+        overflow-wrap: anywhere;
+    }
+
+    .mobile-nav summary::-webkit-details-marker {
+        display: none;
     }
 
     .mobile-nav[open] nav {
@@ -480,9 +506,9 @@ h1 {
 
     .list {
         inset: 8px auto auto 8px;
-        width: 120px;
+        width: min(120px, calc(100% - 16px));
         padding: 3px 6px;
-        font-size: .75rem;
+        font-size: 12px;
     }
 
     .list strong {
@@ -496,20 +522,24 @@ h1 {
     }
 
     .hero-copy {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        column-gap: 8px;
+        min-width: 0;
+        overflow-wrap: anywhere;
         padding: 9px 7px 5px;
+    }
+
+    .hero-action {
+        flex: none;
+        flex-flow: row wrap;
+        align-items: center;
+    }
+
+    .hero-action strong {
+        flex: 1 1 8rem;
+        min-width: 0;
     }
 
     .hero-copy .pill {
         display: none;
-    }
-
-    .hero h2,
-    .hero p {
-        grid-column: 1 / -1;
     }
 
     .hero h2 {
@@ -532,7 +562,6 @@ h1 {
         min-height: 44px;
         margin-top: 0;
         padding-inline: 12px;
-        white-space: nowrap;
     }
 
     .library {
@@ -557,6 +586,11 @@ h1 {
 
     .grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .card-foot strong {
+        flex: 1 1 8rem;
+        min-width: 0;
     }
 }
 
@@ -614,6 +648,7 @@ body:has(.content-section:target) .games-container {
     justify-content: center;
     align-items: center;
     gap: clamp(3px, 0.8vw, 10px);
+    flex-wrap: wrap;
     width: 100%;
 }
 
@@ -627,7 +662,8 @@ body:has(.content-section:target) .games-container {
     position: relative;
     display: grid;
     width: clamp(48px,19vw,86px);
-    height: 86px;
+    max-width: 26%;
+    aspect-ratio: 1;
     place-items: center;
     color: var(--card-ink);
     background: #fff;
@@ -639,6 +675,8 @@ body:has(.content-section:target) .games-container {
 }
 
 .preview-choice img {
+    min-width: 0;
+    min-height: 0;
     width: 100%;
     height: 100%;
     object-fit: contain;
@@ -931,7 +969,7 @@ body:has(.content-section:target) .games-container {
 @media (max-width: 360px) {
     .filters {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr));
     }
 
     .filters button {
@@ -952,6 +990,68 @@ body:has(.content-section:target) .games-container {
     }
     .preview-digit {
         font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 280px) {
+    .head {
+        gap: 6px;
+        padding-block: 6px;
+    }
+
+    .brand {
+        gap: 6px;
+    }
+
+    .brand img {
+        width: 31px;
+        height: 31px;
+    }
+
+    .brand small {
+        display: none;
+    }
+
+    .mobile-nav summary {
+        padding-inline: 8px;
+    }
+
+    .hero-action .cta {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .filters {
+        display: flex;
+    }
+
+    .filters button {
+        padding-inline: 7px;
+    }
+
+    .card-foot {
+        display: block;
+    }
+
+    .card-foot a {
+        display: flex;
+        width: fit-content;
+    }
+
+    .game-art {
+        padding-inline: 5px;
+    }
+
+    .preview-number,
+    .preview-arrow {
+        font-size: .75rem;
+    }
+
+    .preview-word,
+    .preview-number {
+        max-width: 100%;
+        padding-inline: 4px;
+        text-align: center;
     }
 }
 
