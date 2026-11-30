@@ -8,8 +8,8 @@
     <meta name="description" content="Özel eğitim materyalleri, akademik bilgiler ve eğitici oyunlar platformu.">
     <meta name="google-site-verification" content="BuqZ9JRIqJjKYABHIYjmkj_zY4O7qXhCTbS8M6a5qJk" />
 
-    <link rel="stylesheet" href="css/oyun-vitrini.css?v=4">
-    <script defer src="js/oyun-vitrini.js?v=4"></script>
+    <link rel="stylesheet" href="css/oyun-vitrini.css?v=5">
+    <script defer src="js/oyun-vitrini.js?v=5"></script>
 </head>
 <body>
 
@@ -75,48 +75,27 @@
           </div>
         </div>
       </a>
-      <a class="hero category-read" href="gor-ve-sec.html" data-slide inert aria-label="Gör ve Seç oyununu aç">
-        <div class="hero-copy">
-          <span class="pill">Okuma ve dil</span>
-          <h2>Gör ve Seç</h2>
-          <p>Gösterilen kelimeye uyan görseli seç.</p>
-          <div class="hero-action">
-            <strong>Kelime ve görsel eşleştirme</strong>
-            <span class="cta">Oyunu aç</span>
-          </div>
-        </div>
-        <div class="game-art feature-art" aria-hidden="true">
-          <b class="preview-prompt">elma</b>
-          <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86"></span><span class="preview-choice correct"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86"><span class="mark">✓</span></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/top.jpg" alt="" width="86" height="86"></span></div>
-        </div>
-      </a>
-      <a class="hero category-memory" href="ne-eksildi/index.html" data-slide inert aria-label="Ne Eksildi? oyununu aç">
-        <div class="hero-copy">
-          <span class="pill">Dikkat ve hafıza</span>
-          <h2>Ne Eksildi?</h2>
-          <p>Nesnelere dikkatle bak, kaybolan nesneyi bul.</p>
-          <div class="hero-action">
-            <strong>Görsel hafıza</strong>
-            <span class="cta">Oyunu aç</span>
-          </div>
-        </div>
-        <div class="game-art feature-art" aria-hidden="true">
-          <b class="preview-prompt">Hangi nesne kayboldu?</b>
-          <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/armut.jpg" alt="" width="86" height="86"></span><span class="preview-choice missing"><b>?</b><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86"></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86"></span></div>
-        </div>
-      </a>
     </div>
     <p class="feature-status" role="status"></p>
     <div class="feature-controls" aria-label="Vitrin kontrolleri" role="group" hidden>
       <button type="button" data-step="-1" aria-label="Önceki oyun"><span class="feature-chevron prev" aria-hidden="true"></span></button>
-      <div class="feature-dots">
-        <button type="button" data-slide-index="0" aria-label="Mahalle Marketi tanıtımını göster" aria-current="true"></button>
-        <button type="button" data-slide-index="1" aria-label="Gör ve Seç tanıtımını göster"></button>
-        <button type="button" data-slide-index="2" aria-label="Ne Eksildi? tanıtımını göster"></button>
-      </div>
+      <select class="feature-picker" aria-label="Vitrindeki oyunu seç"></select>
       <button type="button" data-step="1" aria-label="Sonraki oyun"><span class="feature-chevron" aria-hidden="true"></span></button>
       <button type="button" class="feature-playback" aria-label="Otomatik geçişi duraklat"></button>
     </div>
+    <template id="feature-slide">
+      <a class="hero" data-slide inert>
+        <div class="hero-copy">
+          <span class="pill"></span>
+          <h2></h2>
+          <p></p>
+          <div class="hero-action">
+            <strong></strong>
+            <span class="cta">Oyunu aç</span>
+          </div>
+        </div>
+      </a>
+    </template>
   </section>
   <nav class="site-tools" aria-label="Eğitim araçları">
     <a class="tool-link worksheet-tool" href="matematik-calisma-kagidi.html">
