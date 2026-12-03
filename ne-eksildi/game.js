@@ -456,7 +456,7 @@
   function playVoice(clip, requested = false) {
     if (document.hidden || (!requested && (muted || elements["pause-dialog"].open))) return;
     stopVoice();
-    const version = ["menu", "incele", "bak", "sec"].includes(clip) ? "?v=2" : "";
+    const version = ["menu", "incele", "bak", "sec"].includes(clip) ? "?v=3" : "";
     voice.src = `ses/${clip}.wav${version}`;
     voice.play().catch(() => {});
   }
