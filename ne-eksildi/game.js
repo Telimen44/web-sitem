@@ -2,7 +2,7 @@
   const levels = {
     starter: { name: "Başlangıç", count: 3, seconds: 9, distractors: [0, 1] },
     steady: { name: "Orta", count: 4, seconds: 7, distractors: [1, 1] },
-    expert: { name: "Uzman", count: 6, seconds: 5, distractors: [1, 2] }
+    expert: { name: "Uzman", count: 6, seconds: 10, distractors: [1, 2] }
   };
 
   const themes = [
@@ -131,14 +131,22 @@
     elements["back-game"].hidden = view === "menu";
   }
 
+  function selectedLevel() {
+    return levels[document.querySelector("input[name=level]:checked").value];
+  }
+
+  function selectedStudySeconds() {
+    return Number(elements["study-time"].value) || selectedLevel().seconds;
+  }
+
   function start() {
-    const level = levels[document.querySelector("input[name=level]:checked").value];
+    const level = selectedLevel();
     stopVoice();
     sound.unlock();
     practiceRound = undefined;
     session = {
       level,
-      untimed: elements.untimed.checked,
+      studySeconds: selectedStudySeconds(),
       rounds: prepareRounds(level)
     };
     roundIndex = 0;
@@ -152,6 +160,7 @@
     sound.unlock();
     session = undefined;
     practiceRound = {
+      studySeconds: selectedStudySeconds(),
       theme: "Mutfak",
       missing: banana,
       initial: [apple, banana],
@@ -185,18 +194,13 @@
   function prepareStudy(round) {
     stopVoice();
     enterPhase("study", Infinity, true);
-    elements.continue.disabled = true;
-    elements.timer.hidden = true;
     const images = [...elements.tray.querySelectorAll("img")];
     Promise.allSettled(images.map(image => image.decode())).then(() => {
       if (phase !== "study" || round !== currentRound()) return;
-      elements.continue.disabled = false;
-      if (session && !session.untimed) {
-        remaining = session.level.seconds * 1000;
-        lastFrame = undefined;
-        elements.timer.hidden = false;
-        updateTimer();
-      }
+      remaining = studyDuration();
+      lastFrame = undefined;
+      elements.timer.hidden = false;
+      updateTimer();
       if (!practiceRound && !elements["pause-dialog"].open && !document.hidden) sound.play("study");
     });
   }
@@ -204,7 +208,8 @@
   function locationSlot() {
     const slot = document.createElement("div");
     slot.className = "location-slot";
-    slot.textContent = "Boş yuva";
+    slot.setAttribute("role", "img");
+    slot.setAttribute("aria-label", "Eksilen kartın yeri");
     return slot;
   }
 
@@ -248,13 +253,13 @@
   }
 
   const phaseText = {
-    study: ["Nesnelere dikkatle bak", "Birazdan bir tanesi kaybolacak."],
+    study: ["Nesnelere dikkatle bak", "Süre dolunca bir nesne eksilecek."],
     cover: ["Nesneler gizlendi", "Az önce gördüklerini hatırla."],
     guess: ["Hangi nesne eksildi?", ""],
     review: ["Nesne geri döndü", "Eksilen nesneyi ilk yerinde tekrar gör."]
   };
   const practiceInstructions = {
-    study: "Elma ve muza bak. Hazır olunca Hazırım’a dokun.",
+    study: "Elma ve muza bak. Süre dolunca bir nesne eksilecek.",
     cover: "Bir nesne kayboldu.",
     guess: "",
     review: ""
@@ -275,7 +280,7 @@
     elements["hint-box"].hidden = next !== "guess" || !round.hinted;
     elements.hint.hidden = next !== "guess" || round.hinted || Boolean(practiceRound);
     elements["show-answer"].hidden = true;
-    elements.timer.hidden = next !== "study" || !session || session.untimed;
+    elements.timer.hidden = next !== "study" || !Number.isFinite(remaining);
     elements.shutter.hidden = next !== "cover";
     elements.tray.style.visibility = next === "cover" ? "hidden" : "";
     elements.tray.setAttribute("aria-hidden", String(next === "cover"));
@@ -298,9 +303,8 @@
       elements.options.style.setProperty("--options", round.choices.length);
       elements.options.replaceChildren(...round.choices.map(item => objectCard(item, true)));
     }
-    elements.continue.hidden = next === "guess" || next === "cover";
+    elements.continue.hidden = next !== "review";
     if (next === "study") {
-      elements.continue.textContent = "Hazırım";
       if (!practiceRound) elements.feedback.textContent = strategies[roundIndex % strategies.length];
     } else if (next === "review") {
       if (practiceRound) elements.continue.textContent = "Oyuna başla";
@@ -323,15 +327,18 @@
     if (practiceRound) playVoice("sec");
   }
 
+  function studyDuration() {
+    return (session?.studySeconds ?? practiceRound.studySeconds) * 1000;
+  }
+
   function updateTimer() {
     if (elements.timer.hidden || !Number.isFinite(remaining)) return;
     elements["timer-text"].textContent = Math.ceil(remaining / 1000) + " sn";
-    elements["timer-fill"].style.transform = `scaleX(${remaining / (session.level.seconds * 1000)})`;
+    elements["timer-fill"].style.transform = `scaleX(${remaining / studyDuration()})`;
   }
 
   function tick(elapsed) {
     if (!(remaining > 0 && Number.isFinite(remaining)) || document.hidden || elements["pause-dialog"].open) return;
-    if (phase === "study" && !voice.paused && !voice.ended && voice.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) return;
     remaining = Math.max(0, remaining - elapsed);
     updateTimer();
     if (remaining) return;
@@ -404,8 +411,7 @@
     phase = "results";
     const counts = { first: 0, retry: 0, hint: 0, shown: 0 };
     session.rounds.forEach(round => counts[round.result]++);
-    const mode = session.untimed ? "Süresiz" : "Süreli";
-    elements["result-level"].textContent = `${session.level.name} · ${mode}`;
+    elements["result-level"].textContent = `${session.level.name} · ${session.studySeconds} sn inceleme`;
     elements.stats.replaceChildren(...Object.entries(statLabels).map(([key, label]) => {
       const group = document.createElement("div");
       const term = document.createElement("dt");
@@ -450,7 +456,7 @@
   function playVoice(clip, requested = false) {
     if (document.hidden || (!requested && (muted || elements["pause-dialog"].open))) return;
     stopVoice();
-    voice.src = `ses/${clip}.wav`;
+    voice.src = `ses/${clip}.wav?v=4`;
     voice.play().catch(() => {});
   }
 
@@ -481,6 +487,9 @@
   for (let index = 0; index < roundsPerSession; index++) {
     elements["round-track"].append(document.createElement("span"));
   }
+  document.querySelector(".levels").addEventListener("change", () => {
+    elements["default-time"].textContent = `Seviye süresi (${selectedLevel().seconds} sn)`;
+  });
   elements.start.addEventListener("click", start);
   elements["back-game"].addEventListener("click", showMenu);
   elements.practice.addEventListener("click", startPractice);
@@ -510,14 +519,12 @@
     lastFrame = undefined;
   });
   elements.continue.addEventListener("click", () => {
-    if (phase === "study") cover(true);
-    else if (phase === "review") {
-      if (practiceRound) start();
-      else if (roundIndex + 1 === roundsPerSession) finish();
-      else {
-        roundIndex++;
-        startRound();
-      }
+    if (phase !== "review") return;
+    if (practiceRound) start();
+    else if (roundIndex + 1 === roundsPerSession) finish();
+    else {
+      roundIndex++;
+      startRound();
     }
   });
   elements.mute.addEventListener("click", () => {
@@ -551,7 +558,7 @@
     round: session ? roundIndex + 1 : null,
     practice: Boolean(practiceRound),
     level: session?.level.name,
-    untimed: session?.untimed,
+    studySeconds: session?.studySeconds ?? practiceRound?.studySeconds,
     locationHint: true,
     remainingMs: Number.isFinite(remaining) ? Math.round(remaining) : null,
     paused: elements["pause-dialog"].open,
