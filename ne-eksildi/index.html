@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#f6f3e9">
   <title>Ne Eksildi? | Telimen Eğitim</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="game.css?v=2">
   <script src="sound.js" defer></script>
-  <script src="game.js" defer></script>
+  <script src="game.js?v=2" defer></script>
 </head>
 <body>
   <header class="topbar shell">
@@ -53,28 +53,36 @@
             <label class="level">
               <input type="radio" name="level" value="starter" checked>
               <span class="level-bars bars-one" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span><strong>Başlangıç</strong><small>3 nesne · 9 saniye</small></span>
+              <span><strong>Başlangıç</strong><small>3 nesne</small></span>
               <span class="choice-dot" aria-hidden="true"></span>
             </label>
             <label class="level">
               <input type="radio" name="level" value="steady">
               <span class="level-bars bars-two" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span><strong>Orta</strong><small>4 nesne · 7 saniye</small></span>
+              <span><strong>Orta</strong><small>4 nesne</small></span>
               <span class="choice-dot" aria-hidden="true"></span>
             </label>
             <label class="level">
               <input type="radio" name="level" value="expert">
               <span class="level-bars bars-three" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span><strong>Uzman</strong><small>6 nesne · 5 saniye</small></span>
+              <span><strong>Uzman</strong><small>6 nesne</small></span>
               <span class="choice-dot" aria-hidden="true"></span>
             </label>
           </fieldset>
 
-          <label class="pace">
-            <input id="untimed" type="checkbox" aria-describedby="pace-note">
-            <span class="switch" aria-hidden="true"></span>
-            <span><strong>Süresiz incele</strong><small id="pace-note">Hazır olduğunda nesneler kapanır.</small></span>
-          </label>
+          <div class="pace">
+            <label for="study-time">İnceleme süresi</label>
+            <select id="study-time">
+              <option id="default-time" value="">Seviye süresi (9 sn)</option>
+              <option value="5">5 saniye</option>
+              <option value="7">7 saniye</option>
+              <option value="9">9 saniye</option>
+              <option value="10">10 saniye</option>
+              <option value="15">15 saniye</option>
+              <option value="20">20 saniye</option>
+              <option value="30">30 saniye</option>
+            </select>
+          </div>
           <div class="menu-actions">
             <button class="quiet" id="practice" type="button">Deneme turu</button>
             <button class="primary start" id="start" type="button">Oyuna başla <span aria-hidden="true">→</span></button>
@@ -83,7 +91,7 @@
       </div>
       <ol class="how-to" aria-label="Nasıl oynanır?">
         <li><span aria-hidden="true">1</span><div><strong>Bak</strong><small>Nesneleri aklında tut.</small></div></li>
-        <li><span aria-hidden="true">2</span><div><strong>Hatırla</strong><small>Bir nesne kaybolacak.</small></div></li>
+        <li><span aria-hidden="true">2</span><div><strong>Hatırla</strong><small>Süre dolunca bir nesne eksilir.</small></div></li>
         <li><span aria-hidden="true">3</span><div><strong>Bul</strong><small>Eksileni seçeneklerden seç.</small></div></li>
       </ol>
     </section>
@@ -119,7 +127,7 @@
         </div>
         <div class="answer-area">
           <div id="answer-panel" class="answer-panel" hidden>
-            <h3 class="answer-heading" id="answer-label">Eksileni buradan seç</h3>
+            <h3 class="answer-heading" id="answer-label">Boş kutuya uyan kartı seç</h3>
             <div id="options" class="options" aria-labelledby="answer-label" role="group"></div>
           </div>
           <div class="board-footer">
