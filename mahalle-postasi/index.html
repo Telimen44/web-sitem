@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f3e9">
+  <meta name="description" content="Mahalle Postası’nda dinle, parmağınla yaz ve ilk paketini teslim et.">
+  <title>Mahalle Postası — Oku, Yaz, Teslim Et</title>
+  <link rel="icon" href="./art/postaci.webp" type="image/webp">
+  <link rel="stylesheet" href="./style.css?v=ogretmen-2">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="wordmark"><span class="brand-mark" data-icon="mail"></span><span>Mahalle Postası</span></div>
+      <div class="preferences" aria-label="Oyun ayarları">
+        <button type="button" id="motion" class="control" aria-pressed="false"></button>
+        <button type="button" id="mute" class="control" aria-pressed="false"></button>
+        <button type="button" id="effects" class="control" aria-pressed="false"></button>
+      </div>
+    </header>
+    <main id="game"></main>
+  </div>
+  <script type="module" src="./game.js?v=ogretmen-2"></script>
+</body>
+</html>
