@@ -1,18 +1,113 @@
 <!doctype html>
 <html lang="tr">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#174943"><title>Sayı Kasabası · Telimen Eğitim</title>
-<link rel="icon" href="./assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="./style.css">
-</head>
-<body><header><a class="brand" href="./" aria-label="Sayı Kasabası ana ekranı"><img src="./assets/mark.svg" alt="">Telimen <span>Eğitim</span></a><nav><button class="tool" id="volume" aria-label="Sesi kapat"></button><button class="tool" id="full" aria-label="Tam ekran"></button><span class="nav-rule"></span><button id="teacher" class="teacher"></button></nav></header>
-<main id="main"><section id="home" class="home">
-<div class="waterlines" aria-hidden="true"></div><div class="world"><img class="town" src="./assets/town.webp" alt="Kiremit çatılı evleri, meyve ağaçları, küçük iskelesi ve bahçesiyle Sayı Kasabası"><div id="water-fx" aria-hidden="true"></div><div class="map-pin"><i></i>Sayma Bahçesi</div></div>
-<div class="intro"><div class="chapter"><span class="chapter-line"></span> MATEMATİK MACERASI</div><h1>Sayı<span>Kasabası</span></h1><p class="tag">Keşfet, say, öğren!</p><p class="lead">Bahçıvan Ada’yla tanış, ilk meyveni topla ve kasabanın büyümesine yardım et.</p><button class="primary" id="play"></button></div>
-</section><section id="map"><div class="map-heading"><div><span class="section-label">KEŞİF ROTASI</span><h2>Kasaba haritası</h2></div><span class="map-key"><i></i> Açık bölge</span></div><div class="route"><button class="stop current" id="garden"><span class="medal garden-icon"></span><span><small>BÖLGE 01</small><b>Sayma Bahçesi</b></span><span class="route-arrow">›</span></button><div class="trail"></div><div class="stop locked"><span class="medal" id="pondIcon"></span><span><small>BÖLGE 02</small><b>Ördek Göleti</b></span><span class="lock"></span></div><div class="trail"></div><div class="stop locked"><span class="medal" id="workshopIcon"></span><span><small>BÖLGE 03</small><b>Rakam Atölyesi</b></span><span class="lock"></span></div></div></section></main>
-<section id="game" hidden><div class="garden-back"></div><div class="game-top"><button id="pause" class="tool"></button><span>Sayma Bahçesi</span><button id="listen" class="tool"></button></div>
-<div id="lesson"><div class="speech"><span>BAHÇIVAN ADA</span><h2 id="prompt"></h2><div id="feedback" aria-live="polite"></div></div>
-<div class="bench"><img class="ada" src="./assets/ada.webp" alt="Bahçıvan Ada"><div id="activity"></div></div>
-<div class="lesson-controls"><button class="secondary" id="help"></button><button class="primary" id="action"></button></div></div></section>
-<dialog id="dialog"><div class="dialog-inner"><button class="tool close" id="close" aria-label="Kapat"></button><div id="panel"></div></div></dialog>
-<div id="notice" role="status"></div><script type="module" src="./assets/game.js"></script></body></html>
+  <head>
+    <base href="/sayi-kasabasi/" />
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#174943" />
+    <title>Sayı Kasabası · Telimen Eğitim</title>
+    <link rel="icon" href="./assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="./" aria-label="Sayı Kasabası ana ekranı"
+        ><img src="./assets/mark.svg" alt="" />Telimen <span>Eğitim</span></a
+      >
+      <nav>
+        <button class="tool" id="volume" aria-label="Sesi kapat"></button
+        ><button class="tool" id="full" aria-label="Tam ekran"></button
+        ><span class="nav-rule"></span
+        ><button id="teacher" class="teacher"></button>
+      </nav>
+    </header>
+    <main id="main">
+      <section id="home" class="home">
+        <div class="waterlines" aria-hidden="true"></div>
+        <div class="world">
+          <img
+            class="town"
+            src="./assets/town.webp"
+            alt="Kiremit çatılı evleri, meyve ağaçları, küçük iskelesi ve bahçesiyle Sayı Kasabası"
+          />
+          <div id="water-fx" aria-hidden="true"></div>
+          <div class="map-pin"><i></i>Sayma Bahçesi</div>
+        </div>
+        <div class="intro">
+          <div class="chapter">
+            <span class="chapter-line"></span> MATEMATİK MACERASI
+          </div>
+          <h1>Sayı<span>Kasabası</span></h1>
+          <p class="tag">Keşfet, say, öğren!</p>
+          <p class="lead">
+            Bahçıvan Ada’yla tanış, ilk meyveni topla ve kasabanın büyümesine
+            yardım et.
+          </p>
+          <button class="primary" id="play"></button>
+        </div>
+      </section>
+      <section id="map">
+        <div class="map-heading">
+          <div>
+            <span class="section-label">KEŞİF ROTASI</span>
+            <h2>Kasaba haritası</h2>
+          </div>
+          <span class="map-key"><i></i> Açık bölge</span>
+        </div>
+        <div class="route">
+          <button class="stop current" id="garden">
+            <span class="medal garden-icon"></span
+            ><span><small>BÖLGE 01</small><b>Sayma Bahçesi</b></span
+            ><span class="route-arrow">›</span>
+          </button>
+          <div class="trail"></div>
+          <div class="stop locked">
+            <span class="medal" id="pondIcon"></span
+            ><span><small>BÖLGE 02</small><b>Ördek Göleti</b></span
+            ><span class="lock"></span>
+          </div>
+          <div class="trail"></div>
+          <div class="stop locked">
+            <span class="medal" id="workshopIcon"></span
+            ><span><small>BÖLGE 03</small><b>Rakam Atölyesi</b></span
+            ><span class="lock"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <section id="game" hidden>
+      <div class="garden-back"></div>
+      <div id="growth" aria-hidden="true"></div>
+      <div class="game-top">
+        <button id="pause" class="tool"></button><span>Sayma Bahçesi</span
+        ><button id="listen" class="tool"></button>
+      </div>
+      <div id="lesson">
+        <div class="speech">
+          <span>BAHÇIVAN ADA</span>
+          <h2 id="prompt"></h2>
+          <div id="feedback" aria-live="polite"></div>
+        </div>
+        <div class="bench">
+          <img class="ada" src="./assets/ada.webp" alt="Bahçıvan Ada" />
+          <div id="activity"></div>
+        </div>
+        <div class="lesson-controls">
+          <button class="secondary" id="help"></button
+          ><button class="primary" id="action"></button>
+        </div>
+      </div>
+    </section>
+    <dialog id="dialog">
+      <div class="dialog-inner">
+        <button class="tool close" id="close" aria-label="Kapat"></button>
+        <div id="panel"></div>
+      </div>
+    </dialog>
+    <div id="notice" role="status"></div>
+    <script type="module" src="./assets/game.js"></script>
+  </body>
+</html>

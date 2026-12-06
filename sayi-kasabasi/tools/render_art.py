@@ -144,12 +144,12 @@ def flower(x,y,z=.43,scale=1):
     rod((x,y,z),(x,y,z+.24*scale),.018*scale,'60884C')
     for a in range(5):ball((x+.052*scale*cos(a*2*pi/5),y+.052*scale*sin(a*2*pi/5),z+.245*scale),(.055*scale,.05*scale,.044*scale),'FFF0B2')
     ball((x,y,z+.27*scale),(.046*scale,)*3,'E8AB48')
-def path(points,width):
+def path(points,width,level=.437):
     vs=[]
     for i,p in enumerate(points):
         t=Vector(points[min(i+1,len(points)-1)])-Vector(points[max(i-1,0)])
         normal=Vector((-t.y,t.x)).normalized()*width
-        for sign in [-1,1]:vs.append((p[0]+sign*normal.x,p[1]+sign*normal.y,.437))
+        for sign in [-1,1]:vs.append((p[0]+sign*normal.x,p[1]+sign*normal.y,level))
     mesh('Sand path',vs,[(i,i+1,i+3,i+2) for i in range(0,len(vs)-2,2)],'DCC297')
 def light():
     bpy.ops.object.light_add(type='AREA',location=(-6,-8,15));l=bpy.context.object
@@ -170,7 +170,7 @@ def village():
     for i,(x,y) in enumerate(ring):
         if i%2==0:rock((x,y,-.37),(.42,.29,.46),random.choice(['A3987B','BAAA8A','B59F7D']),(0,.2,i))
     path([(-6,-1.8),(-4,-1.4),(-2,-1.7),(0,-1.5),(1,-.8),(2.4,-.6),(4.3,-1.5),(6,-2.5)],.48)
-    path([(-.1,-1.5),(-.8,0),(-.7,1.1),(.2,2.3),(1.6,3.6)],.39)
+    path([(-.1,-1.5),(-.8,0),(-.7,1.1),(.2,2.3),(1.6,3.6)],.39,.449)
     house(.7,2.05,.42,2.65,1.75,1.64,'B95C40','F2D29F')
     house(-2.2,2.25,.42,1.9,1.45,1.16,'507D75','F3D6A7')
     house(3.75,.65,.42,2.0,1.5,1.27,'B96546','E9BC80')
@@ -276,6 +276,7 @@ light()
 village()
 orchard_detail()
 render('town',(0,0,1.1),(9,-16,10.8),17.2,1440,960)
+if 'town-only' in __import__('sys').argv: __import__('sys').exit(0)
 clear()
 tree(0,0,1,True,z=0)
 render('tree',(0,0,1.55),(1,-7,2.0),3.65,520,580)
