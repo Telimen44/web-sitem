@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {device,paint} from './studio';
-import {toy,tabletop} from './toys';
+import {toy,tabletop,stand} from './toys';
 
 interface Actor {slot:HTMLElement;model:T.Group;kind:string;home:T.Vector3;scale:number;size:T.Vector3;center:T.Vector3}
 export interface Placed {color:string;shape:string;paint:string}
@@ -9,7 +9,7 @@ export class ToyTable {
   private renderer=device();
   private scene=new T.Scene();
   private camera=new T.OrthographicCamera();
-  private light=new T.DirectionalLight('#fffaf0',2.2);
+  private light=new T.DirectionalLight('#fffaf5',1.95);
   private bench=tabletop();
   private actors:Actor[]=[];
   private observer:ResizeObserver;
@@ -17,11 +17,15 @@ export class ToyTable {
   private motion?:{start:number;duration:number;update:(t:number)=>void};
   private ray=new T.Raycaster();
   private content:T.Group[]=[];
-  private live=false;
+  private live=false;private pedestal?:T.Group;
   constructor(private host:HTMLElement,private reduced:boolean,simple:boolean,private placed:Placed[]=[]){
     this.observer=new ResizeObserver(()=>this.layout());
     if(!this.renderer||simple){
       for(const el of host.querySelectorAll<HTMLElement>('.model'))paint(el,el.dataset.model!,el.dataset.paint!);
+      for(const p of placed){
+        const slot=host.querySelector<HTMLElement>('.choice[data-color="'+p.color+'"]');
+        if(slot){const mark=document.createElement('i');mark.className='basket-mark';mark.style.background=p.paint;slot.append(mark);}
+      }
       return;
     }
     this.live=true;
@@ -29,7 +33,7 @@ export class ToyTable {
     canvas.className='workbench';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
     host.classList.add('live');
     this.scene.add(this.bench,new T.HemisphereLight('#fffdf6','#ccd4ca',1.8),this.light);
-    this.light.position.set(-7,14,8);this.light.castShadow=true;
+    this.light.position.set(-7,14,8);this.light.castShadow=true;this.light.shadow.intensity=.65;
     Object.assign(this.light.shadow.camera,{left:-20,right:20,top:16,bottom:-16,near:.1,far:64});
     this.light.shadow.mapSize.set(1024,1024);this.light.shadow.bias=-.0004;this.light.shadow.normalBias=.022;
     this.camera.position.set(0,16,28);this.camera.lookAt(0,0,0);this.camera.near=.1;this.camera.far=80;
@@ -40,6 +44,7 @@ export class ToyTable {
       this.actors.push({slot,model,kind,home:new T.Vector3(),scale:1,size:bounds.getSize(new T.Vector3()),center:bounds.getCenter(new T.Vector3())});
       this.scene.add(model);
     }
+    if(host.querySelector('.reference,.source')){this.pedestal=stand();this.scene.add(this.pedestal);}
     this.observer.observe(host);this.layout();
   }
   get active(){return this.live;}
@@ -63,10 +68,14 @@ export class ToyTable {
       const r=a.slot.getBoundingClientRect();a.model.visible=!!r.width;
       if(!a.model.visible)continue;
       const projectedHeight=a.size.y*.868+a.size.z*.496;
-      a.scale=Math.min(r.width*units*.89/a.size.x,r.height*units*.91/projectedHeight);
+      a.scale=Math.min(r.width*units*.92/a.size.x,r.height*units*1.11/projectedHeight);
       a.model.scale.setScalar(a.scale);
       const center=this.point(r.x+r.width/2,r.y+r.height*.52,a.center.y*a.scale);
       a.home.set(center.x-a.center.x*a.scale,0,center.z-a.center.z*a.scale);
+      if(this.pedestal&&a.slot.parentElement?.matches('.source,.reference')){
+        const radius=Math.min(a.size.x*.65*a.scale,r.width*units*.46);
+        this.pedestal.position.copy(a.home);this.pedestal.scale.set(radius,1,radius*.83);a.home.y=.164;
+      }
       a.model.position.copy(a.home);
     }
     for(const model of this.content)this.scene.remove(model);

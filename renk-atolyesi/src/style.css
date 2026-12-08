@@ -1256,3 +1256,4 @@ td small {
 button:disabled{opacity:.52;cursor:default}.stage-control{margin:8px 0 16px}
 .explored:after{content:'✓';position:absolute;right:5%;bottom:7%;border-radius:50%;padding:2px 9px;background:#e2ecda;color:#375546}
 #feedback .text-button{display:inline-flex;text-decoration:underline}.learning-table{overflow:auto}
+.basket-mark{display:inline-block;width:15px;height:15px;position:relative;margin-top:-38%;border:1px solid #475b4980;border-radius:30%}

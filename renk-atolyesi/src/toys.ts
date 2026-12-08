@@ -166,11 +166,12 @@ function outline(
   return piece(p, g, c, 0, 0, -depth / 2);
 }
 function wheel(p: T.Group, x: number, z: number, r: number, paint: string) {
-  const sign = Math.sign(z);
-  cyl(p, paint, r, 0.19, x, r + 0.025, z, "z");
-  cyl(p, wood, r * 0.7, 0.2, x, r + 0.025, z + sign * 0.025, "z");
-  cyl(p, paint, r * 0.51, 0.08, x, r + 0.025, z + sign * 0.115, "z");
-  ball(p, cream, r * 0.45, r * 0.45, 0.095, x, r + 0.025, z + sign * 0.17);
+  const sign=Math.sign(z),wheel=new T.Group();
+  wheel.name='wheel';wheel.position.set(x,r+.025,z);p.add(wheel);
+  cyl(wheel,paint,r,.19,0,0,0,'z');cyl(wheel,wood,r*.7,.2,0,0,sign*.025,'z');
+  cyl(wheel,paint,r*.51,.08,0,0,sign*.115,'z');
+  ball(wheel,cream,r*.45,r*.45,.095,0,0,sign*.17);
+  ball(wheel,cream,r*.14,r*.14,.032,r*.36,0,sign*.16);
 }
 function star(p: T.Group, c: string) {
   const s = new T.Shape(),
@@ -486,12 +487,18 @@ export function workshop() {
 // Unit geometry is reused as the viewport changes; resize the group, not the cache.
 export function tabletop() {
   const table=new T.Group();
-  box(table,wood,10,.30,10,0,-.21,0,.13);
-  box(table,'#cfdbbd',9.82,.13,9.70,0,-.065,0,.06);
+  box(table,wood,10,.42,10,0,-.26,0,.20);
+  box(table,'#c9d8c5',9.65,.13,9.48,0,-.065,0,.065);
+  for(const x of [-4.91,4.91])for(const z of [-4.75,4.75])cyl(table,'#ad8756',.034,.024,x,-.04,z);
   return table;
 }
 export function disposeToys() {
   for(const g of geoCache.values()) g.dispose();
   for(const m of matCache.values()){m.map?.dispose();m.dispose();}
   geoCache.clear();matCache.clear();
+}
+
+export function stand(){
+  const base=new T.Group();
+  cyl(base,wood,1,.12,0,.068,0);cyl(base,cream,.98,.042,0,.143,0);return base;
 }

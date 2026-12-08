@@ -32,14 +32,16 @@ export class Narrator {
     if (!ctx || !clip) return Promise.resolve(undefined);
     let pending = this.buffers.get(id);
     if (!pending) {
-      pending = fetch(clip.file)
-        .then((r) => {
-          if (!r.ok) throw Error();
-          return r.arrayBuffer();
-        })
-        .then((data) => ctx.decodeAudioData(data))
-        .catch(() => undefined);
-      this.buffers.set(id, pending);
+      const controller=new AbortController();
+      let timer:ReturnType<typeof setTimeout>;
+      const deadline=new Promise<never>((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Ses zaman aşımı'));},2400);});
+      const clipData=fetch(clip.file,{signal:controller.signal}).then(r=>{
+        if(!r.ok)throw Error('Ses yüklenemedi');return r.arrayBuffer();
+      }).then(data=>ctx.decodeAudioData(data));
+      pending=Promise.race([clipData,deadline]).catch(()=>{
+        this.buffers.delete(id);return undefined;
+      }).finally(()=>clearTimeout(timer));
+      this.buffers.set(id,pending);
     }
     return pending;
   }
@@ -65,39 +67,28 @@ export class Narrator {
       s.buffer = buffer;
       s.connect(this.gain);
       this.current = s;
-      await new Promise<void>((resolve) => {
-        this.finish = resolve;
-        s.onended = () => {
-          s.disconnect();
-          if (this.current === s) {
-            this.current = undefined;
-            this.finish = undefined;
-          }
-          resolve();
+      return await new Promise<boolean|undefined>(resolve=>{
+        let settled=false;
+        const end=(heard:boolean|undefined)=>{
+          if(settled)return;settled=true;clearTimeout(timer);
+          s.onended=null;if(this.current===s){this.current=undefined;this.finish=undefined;}
+          try{s.stop();}catch{}s.disconnect();resolve(heard);
         };
-        s.start();
+        const timer=setTimeout(()=>end(false),Math.min(4600,buffer.duration*1000+800));
+        this.finish=()=>end(undefined);s.onended=()=>end(true);
+        try{s.start();}catch{end(false);}
       });
-      return true;
     }
-    const synth = window.speechSynthesis,
-      voice = synth?.getVoices().find((v) => /^tr(?:-|_|$)/i.test(v.lang));
-    if (voice) {
-      const msg = new SpeechSynthesisUtterance(voices[id].text);
-      msg.voice = voice;
-      msg.lang = "tr-TR";
-      msg.rate = 0.88;
-      msg.volume = this.level;
-      await new Promise<void>((resolve) => {
-        const timer = setTimeout(resolve, 4500);
-        const end = () => {
-          clearTimeout(timer);
-          resolve();
-        };
-        this.finish = end;
-        msg.onend = msg.onerror = end;
-        synth.speak(msg);
-      });return true;
-    }return false;
+    const synth=window.speechSynthesis,voice=synth?.getVoices().find(v=>/^tr(?:-|_|$)/i.test(v.lang));
+    if(!voice)return false;
+    const msg=new SpeechSynthesisUtterance(voices[id].text);msg.voice=voice;msg.lang='tr-TR';msg.rate=.88;msg.volume=this.level;
+    return await new Promise<boolean|undefined>(resolve=>{
+      let settled=false;
+      const end=(heard:boolean|undefined)=>{if(settled)return;settled=true;clearTimeout(timer);msg.onend=msg.onerror=null;
+        if(this.token===token)this.finish=undefined;if(heard===false)synth.cancel();resolve(heard);};
+      const timer=setTimeout(()=>end(false),4000);this.finish=()=>end(undefined);msg.onend=()=>end(true);msg.onerror=()=>end(false);
+      try{synth.speak(msg);}catch{end(false);}
+    });
   }
   chime() {
     const ctx = this.ctx;

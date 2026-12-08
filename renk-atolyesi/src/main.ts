@@ -28,11 +28,15 @@ let cfg = settings(),
   volumeBeforeMute = 80;
 const profiles=new Profiles();
 let last=profiles.data().last;
-let touched=new Set<number>(),nextTouch=0;
+let touched=new Set<number>(),nextTouch=0,awaitingPrompt=false,writtenOverride=false;
 let panel: HTMLDialogElement | undefined,
   celebration = 0;
 let table: import("./table").ToyTable | undefined;
-function clearTable(){table?.dispose();table=undefined;}
+function clearTable(){
+  if(drag){drag.ghost?.remove();if(drag.el.hasPointerCapture(drag.id))drag.el.releasePointerCapture(drag.id);drag=undefined;}
+  document.querySelectorAll('.falling-toy').forEach(el=>el.remove());
+  table?.dispose();table=undefined;
+}
 const art = (kind: string) => "./renk-atolyesi/art/" + kind + ".webp";
 const modeList = Object.keys(modes) as Mode[];
 const btn = (action: string, txt: string, cls = "", ico = "") =>
@@ -137,7 +141,7 @@ function start(mode: Mode) {
   cfg.mode = mode;
   save("settings", cfg);
   session = new Session(mode, { ...cfg, colors: [...cfg.colors] },profiles.data().skills);
-  stage = "game";
+  writtenOverride=false;stage = "game";
   audio.unlock();
   audio.volume(cfg.volume);
   audio.preload(["good", "great", "found", "bravo", "complete", "model"]);
@@ -193,7 +197,9 @@ async function paintAll() {
   try {
     const {ToyTable}=await import('./table');
     if(serial!==epoch)return;
-    table=new ToyTable(document.querySelector('.play-space')!,cfg.reduced,!!read('simple',false),session?.basketContents);
+    const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory??8;
+    const simple=!!read('simple',false)||memory<=2||(memory<=4&&navigator.hardwareConcurrency<=2);
+    table=new ToyTable(document.querySelector('.play-space')!,cfg.reduced,simple,session?.basketContents);
   } catch {
     /* Every target already contains its 2D representation. */
   }
@@ -204,7 +210,7 @@ function round() {
   epoch++;
   busy = false;
   selected = false;
-  touched=new Set();nextTouch=0;
+  touched=new Set();nextTouch=0;awaitingPrompt=false;
   let contents = "";
   if (s.mode === "match")
     contents = '<div class="reference">' + modelSlot(s.sample) + "</div>";
@@ -300,12 +306,15 @@ function stars(el: HTMLElement) {
 }
 async function speakPrompt(){
   const s=session;if(!s)return;const serial=epoch;
-  const oral=s.mode==='find'&&s.config.oralOnly;
+  const oral=s.mode==='find'&&s.config.oralOnly&&!writtenOverride;
+  awaitingPrompt=oral;
   if(oral)document.querySelector('#instruction')!.textContent='Yönergeyi dinle.';
   const heard=await audio.say(voiceId());
-  if(serial===epoch&&oral&&heard===false){
+  if(serial!==epoch||!oral||heard===undefined)return;
+  awaitingPrompt=!heard;
+  if(heard===false){
     document.querySelector('#instruction')!.textContent=prompt();
-    feedback('Ses kullanılamıyor. Yazılı yönerge gösteriliyor.');
+    feedback('Ses kullanılamıyor. ');document.querySelector('#feedback')!.insertAdjacentHTML('beforeend',btn('written','Yazılı yönergeyle devam et','text-button'));
   }
 }
 function explore(index:number){
@@ -322,7 +331,7 @@ function persist(){
   record.last=last;record.lastMode=session.mode;profiles.persist();
 }
 function advance(){
-  const s=session!;s.finish();persist();
+  const s=session!;
   if(s.complete){end(true);return;}s.next();round();
 }
 function end(complete = false) {
@@ -391,7 +400,7 @@ function dropIn(source: HTMLElement, dest: HTMLElement) {
 }
 async function answer(index: number) {
   const s = session;
-  if (!s || busy || panel) return;
+  if (!s || busy || panel || awaitingPrompt) return;
   const el = document.querySelector<HTMLElement>(
     '[data-choice="' + index + '"]',
   )!;
@@ -456,7 +465,8 @@ async function answer(index: number) {
       note.replaceChildren(document.createTextNode('Birlikte gösterelim. '));
       note.insertAdjacentHTML('beforeend',btn('skip','Başka denemeye geç','text-button'));
     }
-    if(s.wrong===1)void speakPrompt();
+    if(s.wrong===1){const turn=epoch;void audio.say('retry').then(heard=>{
+      if(epoch===turn&&s.wrong===1&&!busy&&!panel&&heard!==undefined)void speakPrompt();});}
     else void audio.say(model?'model':'hint');
     return;
   }
@@ -479,7 +489,7 @@ async function answer(index: number) {
       ],
       420,
     );
-  stars(el);
+  stars(el);s.finish();persist();
   await new Promise((r) => setTimeout(r, 185));
   if (serial !== epoch) return;
   await Promise.all([
@@ -888,8 +898,9 @@ app.addEventListener("click", async (e) => {
       if (!busy) void speakPrompt();
       break;
     case "end":
-      if (!busy) end();
+      end();
       break;
+    case 'written':writtenOverride=true;awaitingPrompt=false;feedback('');break;
     case "chip":explore(-1);break;
     case "skip":if(session&&!busy){session.skip();persist();if(session.complete)end(true);else round();}break;
     case "next":
@@ -917,7 +928,11 @@ window.addEventListener("studio-lost", () => {
       '"></i>';
   });
 });
-window.addEventListener("pagehide", () => audio.stop());
+window.addEventListener("pagehide",e=>{
+  audio.stop();epoch++;clearTable();
+  if(!e.persisted&&stage==='game')void import('./studio').then(m=>m.disposeStudio());
+});
+window.addEventListener('pageshow',e=>{if(e.persisted&&session)round();});
 audio.volume(cfg.volume);
 document.documentElement.classList.toggle("reduced", cfg.reduced);
 menu();

@@ -1,5 +1,5 @@
 import * as T from "three";
-import { toy, workshop } from "./toys";
+import { toy, workshop, disposeToys } from "./toys";
 let renderer: T.WebGLRenderer | undefined,
   unavailable = false;
 export function device() {
@@ -171,4 +171,9 @@ export function paint(
   canvas.height = art.height;
   canvas.getContext("2d")!.drawImage(art, 0, 0);
   slot.replaceChildren(canvas);
+}
+
+export function disposeStudio(){
+  cache.clear();fitCache.clear();floor.geometry.dispose();floor.material.dispose();key.shadow.dispose();
+  renderer?.dispose();renderer=undefined;disposeToys();
 }
