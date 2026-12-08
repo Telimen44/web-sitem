@@ -208,6 +208,20 @@
             padding: 20px;
         }
 
+        .back-btn {
+            align-self: flex-start;
+            margin-bottom: 16px;
+            padding: 10px 16px;
+            min-height: 44px;
+            border: none;
+            border-radius: 50px;
+            background: white;
+            color: #5f27cd;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
         .hud {
             background: rgba(255, 255, 255, 0.98);
             backdrop-filter: blur(10px);
@@ -1341,6 +1355,7 @@
 
         <!-- Oyun Alanı -->
         <div class="game-area" id="game-area">
+            <button class="back-btn" id="back-btn" type="button"><span aria-hidden="true">←</span> Geri Dön</button>
             <div class="hud">
                 <span>⏱️ <span id="timer">0:00</span></span>
                 <span>🎯 Hamle: <span id="moves">0</span></span>
@@ -1503,7 +1518,7 @@
             letters: [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'].map((letter, index) => ({
                 name: letter,
                 symbol: letter,
-                audio: `harf-${index + 1}`
+                audio: `harf-adi-${index + 1}`
             }))
         };
 
@@ -1561,6 +1576,7 @@
         let moves = 0;
         let time = 0;
         let timerInterval = null;
+        let roundId = 0;
 
         // ZAMANLAMA SABİTLERİ
         const WRONG_CARD_DISPLAY_TIME = 1500; // 1.5 saniye bekle (yanlış eşleşmede)
@@ -1573,6 +1589,7 @@
         const gameArea = document.getElementById('game-area');
         const winModal = document.getElementById('win-modal');
         const startBtn = document.getElementById('start-btn');
+        const backBtn = document.getElementById('back-btn');
         const replayBtn = document.getElementById('replay-btn');
 
         // ============================================
@@ -1619,6 +1636,7 @@
         updateOptions();
 
         startBtn.addEventListener('click', startGame);
+        backBtn.addEventListener('click', returnToSetup);
         replayBtn.addEventListener('click', () => location.reload());
 
         // ============================================
@@ -1648,6 +1666,8 @@
         function startGame() {
             configScreen.style.display = 'none';
             gameArea.style.display = 'flex';
+            backBtn.focus({ preventScroll: true });
+            window.scrollTo(0, 0);
 
             matchedPairs = 0;
             moves = 0;
@@ -1727,6 +1747,18 @@
             startTimer();
         }
 
+        function returnToSetup() {
+            roundId++;
+            clearInterval(timerInterval);
+            finishVoice?.();
+            resetBoard();
+            grid.replaceChildren();
+            gameArea.style.display = 'none';
+            configScreen.style.display = '';
+            startBtn.focus({ preventScroll: true });
+            window.scrollTo(0, 0);
+        }
+
         // ============================================
         // KART ÇEVİRME
         // ============================================
@@ -1763,9 +1795,12 @@
 
         async function disableCards() {
             lockBoard = true;
+            const currentRound = roundId;
 
             const voice = playVoice(firstCard.dataset.audio);
             await new Promise(resolve => setTimeout(resolve, 400));
+            if (currentRound !== roundId) return;
+
             firstCard.classList.add('matched');
             secondCard.classList.add('matched');
             matchedPairs++;
@@ -1773,22 +1808,27 @@
             const won = matchedPairs === selectedSize / 2;
             if (won) clearInterval(timerInterval);
             await voice;
+            if (currentRound !== roundId) return;
+
             resetBoard();
             if (won) endGame();
         }
 
         async function unflipCards() {
             lockBoard = true;
-            const voice = playVoice('tekrar-dene');
+            const currentRound = roundId;
 
             await new Promise(resolve => setTimeout(resolve, 300));
+            if (currentRound !== roundId) return;
+
             firstCard.classList.add('wrong');
             secondCard.classList.add('wrong');
 
             await new Promise(resolve => setTimeout(resolve, WRONG_CARD_DISPLAY_TIME));
+            if (currentRound !== roundId) return;
+
             firstCard.classList.remove('flipped', 'wrong');
             secondCard.classList.remove('flipped', 'wrong');
-            await voice;
             resetBoard();
         }
 
