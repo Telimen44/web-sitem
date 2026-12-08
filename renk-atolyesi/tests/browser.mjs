@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import {mkdir} from 'node:fs/promises';
-import path from 'node:path';
-import {fixture} from './fixture.mjs';
-const output=process.env.SCREENSHOTS;
-const {url,browser,server}=await fixture();
+import { mkdir } from "node:fs/promises";
+import path from "node:path";
+import { fixture } from "./fixture.mjs";
+const output = process.env.SCREENSHOTS;
+const { url, browser, server } = await fixture();
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
@@ -53,16 +53,28 @@ async function settings(values = {}, p = page) {
 }
 async function start(mode, p = page) {
   await p.locator('[data-mode="' + mode + '"]').click();
-  await p.locator(mode==="learn"?".lesson-color":".choice").first().waitFor();
+  await p
+    .locator(mode === "learn" ? ".lesson-color" : ".choice")
+    .first()
+    .waitFor();
 }
 async function target(p = page) {
   const ref = p.locator(".reference .model,.source .model");
   if (await ref.count())
     return p
       .locator(".choice")
-      .filter({has:p.locator('.model[data-color-id="'+await ref.getAttribute('data-color-id')+'"]')});
-  const words=(await p.locator("#instruction").innerText()).split(" ");
-  const color=words[0]==='Şimdi'?words[1][0].toLocaleUpperCase('tr')+words[1].slice(1):words[0];
+      .filter({
+        has: p.locator(
+          '.model[data-color-id="' +
+            (await ref.getAttribute("data-color-id")) +
+            '"]',
+        ),
+      });
+  const words = (await p.locator("#instruction").innerText()).split(" ");
+  const color =
+    words[0] === "Şimdi"
+      ? words[1][0].toLocaleUpperCase("tr") + words[1].slice(1)
+      : words[0];
   return p.getByRole("button", { name: color + " oyuncak", exact: true });
 }
 async function correct(p = page) {
@@ -85,7 +97,10 @@ async function home(p = page) {
   await action("menu", p).click();
 }
 const posted = () =>
-  page.evaluate(() => JSON.parse(localStorage.getItem("renk-atolyesi.v2.profile.guest")).last);
+  page.evaluate(
+    () =>
+      JSON.parse(localStorage.getItem("renk-atolyesi.v2.profile.guest")).last,
+  );
 try {
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
@@ -117,25 +132,47 @@ try {
     65,
   );
   await start("learn");
-  await page.waitForFunction(()=>window.__played>0);
-  const before=await page.evaluate(()=>window.__played);
-  await action("listen").click();await page.waitForFunction(n=>window.__played>n,before);
-  assert(await action("next").isDisabled());await action("chip").click();await action("next").click();
-  await page.waitForSelector(".workbench");assert(await action("next").isDisabled());
+  await page.waitForFunction(() => window.__played > 0);
+  const before = await page.evaluate(() => window.__played);
+  await action("listen").click();
+  await page.waitForFunction((n) => window.__played > n, before);
+  assert(await action("next").isDisabled());
+  await action("chip").click();
+  await action("next").click();
+  await page.waitForSelector(".workbench");
+  assert(await action("next").isDisabled());
   const colorCount = await page
     .locator(".choice")
     .evaluateAll((list) => new Set(list.map((x) => x.dataset.color)).size);
   assert.equal(colorCount, 1);
-  for(const obj of await page.locator(".choice").all())await obj.click();
-  await shot("02-ogren");await action("next").click();
-  await page.locator('.choice.hint').waitFor();await correct();
-  await page.waitForFunction(()=>!document.querySelector('.choice.hint')&&document.querySelector('.mode-tag')?.textContent==='Birlikte bul');
-  await correct();await page.locator('.mode-tag').filter({hasText:'Kendin bul'}).waitFor();
-  await wrong();await page.locator('.choice.hint').waitFor();
-  await action('settings').first().click();await page.locator('[name=step]').selectOption('3');await action('applyStep').click();
-  await correct();await page.locator('.mode-tag').filter({hasText:'Farklı oyuncaklarda bul'}).waitFor();
-  await correct();await page.locator('.report').waitFor();
-  assert.equal(Object.values(await posted()).reduce((sum,r)=>sum+r.seen,0),1);
+  for (const obj of await page.locator(".choice").all()) await obj.click();
+  await shot("02-ogren");
+  await action("next").click();
+  await page.locator(".choice.hint").waitFor();
+  await correct();
+  await page.waitForFunction(
+    () =>
+      !document.querySelector(".choice.hint") &&
+      document.querySelector(".mode-tag")?.textContent === "Birlikte bul",
+  );
+  await correct();
+  await page.locator(".mode-tag").filter({ hasText: "Kendin bul" }).waitFor();
+  await wrong();
+  await page.locator(".choice.hint").waitFor();
+  await action("settings").first().click();
+  await page.locator("[name=step]").selectOption("3");
+  await action("applyStep").click();
+  await correct();
+  await page
+    .locator(".mode-tag")
+    .filter({ hasText: "Farklı oyuncaklarda bul" })
+    .waitFor();
+  await correct();
+  await page.locator(".report").waitFor();
+  assert.equal(
+    Object.values(await posted()).reduce((sum, r) => sum + r.seen, 0),
+    1,
+  );
   assert(clips.size >= 4);
   await home();
   await settings({ count: 6, level: 1, window: 2, criterion: 2, volume: 0 });
@@ -150,11 +187,14 @@ try {
   const first = await page.locator("#instruction").innerText();
   await wrong();
   assert.equal(await page.locator(".hint").count(), 0);
-  await page.waitForTimeout(330);await wrong();
+  await page.waitForTimeout(330);
+  await wrong();
   assert.equal(await page.locator(".hint").count(), 1);
-  await page.waitForTimeout(330);await wrong();
+  await page.waitForTimeout(330);
+  await wrong();
   assert.equal(await page.locator(".modeled").count(), 1);
-  await shot("03-ipucu");await page.waitForTimeout(330);
+  await shot("03-ipucu");
+  await page.waitForTimeout(330);
   await correct();
   await turn(2);
   assert.equal(await page.locator("#instruction").innerText(), first);
@@ -164,8 +204,10 @@ try {
   await correct();
   await turn(4);
   assert.equal(await page.locator(".choice").count(), 2);
-  await wrong();await page.waitForTimeout(330);
-  await wrong();await page.waitForTimeout(330);
+  await wrong();
+  await page.waitForTimeout(330);
+  await wrong();
+  await page.waitForTimeout(330);
   await correct();
   await turn(5);
   assert.equal(await page.locator(".choice").count(), 2);
@@ -267,7 +309,12 @@ try {
   await turn(2);
   await action("end").click();
   await home();
-  await page.setViewportSize({width:844,height:390});await start("basket");await noOverflow();await shot('12-yatay');await action('end').click();await home();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await start("basket");
+  await noOverflow();
+  await shot("12-yatay");
+  await action("end").click();
+  await home();
   await page.setViewportSize({ width: 820, height: 1180 });
   await start("basket");
   await noOverflow();
@@ -303,10 +350,16 @@ try {
   assert.match(await touch.locator("#instruction").innerText(), /sepeti seç/);
   await (await target(touch)).tap();
   await touch.locator(".report").waitFor();
-  await home(touch);await settings({mode:'find',oral:1},touch);await start('find',touch);
-  await action('written',touch).waitFor();assert.match(await touch.locator('#instruction').innerText(),/olanı bul/);
-  await (await target(touch)).tap();assert.equal(await touch.locator('.report').count(),0);
-  await action('written',touch).tap();await (await target(touch)).tap();await touch.locator('.report').waitFor();
+  await home(touch);
+  await settings({ mode: "find", oral: 1 }, touch);
+  await start("find", touch);
+  await action("written", touch).waitFor();
+  assert.match(await touch.locator("#instruction").innerText(), /olanı bul/);
+  await (await target(touch)).tap();
+  assert.equal(await touch.locator(".report").count(), 0);
+  await action("written", touch).tap();
+  await (await target(touch)).tap();
+  await touch.locator(".report").waitFor();
   await touch.close();
   await page.getByRole("link", { name: "Telimen Eğitim" }).click();
   await page.waitForURL("**/index.html");
@@ -315,7 +368,7 @@ try {
   await page.locator(".hero").waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS: four modes, EMA playback and replay, hints, independent reassessment, level up/down, mouse drag and touch, storage, reports, fullscreen, 2D/silent fallback, navigation, mobile/tablet/board layouts.",
+    "PASS: four modes, five teaching stages, EMA playback and replay, hints, independent reassessment, per-colour scoring, mouse drag and touch, storage, reports, fullscreen, 2D/silent fallback, navigation, mobile/tablet/board layouts.",
   );
 } catch (error) {
   console.error(

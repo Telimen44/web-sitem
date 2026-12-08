@@ -7,7 +7,10 @@ import {
   Session,
   read,
   save,
-  pigment, stages, standing, type Step,
+  pigment,
+  stages,
+  standing,
+  type Step,
   type Mode,
   type Color,
   type Settings,
@@ -15,7 +18,7 @@ import {
   type Item,
 } from "./rules";
 import { Narrator, voices } from "./audio";
-import {Profiles} from "./profiles";
+import { Profiles } from "./profiles";
 import { icon } from "./icons";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const audio = new Narrator();
@@ -26,16 +29,25 @@ let cfg = settings(),
   selected = false,
   epoch = 0,
   volumeBeforeMute = 80;
-const profiles=new Profiles();
-let last=profiles.data().last;
-let touched=new Set<number>(),nextTouch=0,awaitingPrompt=false,writtenOverride=false;
+const profiles = new Profiles();
+let last = profiles.data().last;
+let touched = new Set<number>(),
+  nextTouch = 0,
+  awaitingPrompt = false,
+  writtenOverride = false;
 let panel: HTMLDialogElement | undefined,
   celebration = 0;
 let table: import("./table").ToyTable | undefined;
-function clearTable(){
-  if(drag){drag.ghost?.remove();if(drag.el.hasPointerCapture(drag.id))drag.el.releasePointerCapture(drag.id);drag=undefined;}
-  document.querySelectorAll('.falling-toy').forEach(el=>el.remove());
-  table?.dispose();table=undefined;
+function clearTable() {
+  if (drag) {
+    drag.ghost?.remove();
+    if (drag.el.hasPointerCapture(drag.id))
+      drag.el.releasePointerCapture(drag.id);
+    drag = undefined;
+  }
+  document.querySelectorAll(".falling-toy").forEach((el) => el.remove());
+  table?.dispose();
+  table = undefined;
 }
 const art = (kind: string) => "./renk-atolyesi/art/" + kind + ".webp";
 const modeList = Object.keys(modes) as Mode[];
@@ -140,8 +152,15 @@ function start(mode: Mode) {
   }
   cfg.mode = mode;
   save("settings", cfg);
-  session = new Session(mode, { ...cfg, colors: [...cfg.colors] },profiles.data().skills);
-  writtenOverride=false;stage = "game";window.scrollTo(0,0);
+  session = new Session(
+    mode,
+    { ...cfg, colors: [...cfg.colors] },
+    profiles.data().skills,
+  );
+  nextTouch = 0;
+  writtenOverride = false;
+  stage = "game";
+  window.scrollTo(0, 0);
   audio.unlock();
   audio.volume(cfg.volume);
   audio.preload(["good", "great", "found", "bravo", "complete", "model"]);
@@ -151,7 +170,7 @@ function voiceId() {
   const s = session!;
   switch (s.mode) {
     case "learn":
-      return (["intro-","all-","show-","show-","show-"][s.step])+s.target;
+      return ["intro-", "all-", "show-", "show-", "show-"][s.step] + s.target;
     case "find":
       return "find-" + s.target;
     case "match":
@@ -165,14 +184,16 @@ function prompt() {
 }
 function modelSlot(item: Item, kind: string = item.shape) {
   return (
-    '<span class="model" data-color-id="'+item.color+'" data-model="' +
+    '<span class="model" data-color-id="' +
+    item.color +
+    '" data-model="' +
     kind +
     '" data-paint="' +
     pigment(item) +
     '" data-shade="' +
     item.shade +
     '" aria-hidden="true"><i class="flat ' +
-    ("flat-"+kind) +
+    ("flat-" + kind) +
     '" style="--color:' +
     pigment(item) +
     '"></i></span>'
@@ -195,11 +216,20 @@ function itemButton(item: Item, index: number, kind: string = item.shape) {
 async function paintAll() {
   const serial = epoch;
   try {
-    const {ToyTable}=await import('./table');
-    if(serial!==epoch)return;
-    const memory=(navigator as Navigator & {deviceMemory?:number}).deviceMemory??8;
-    const simple=!!read('simple',false)||memory<=2||(memory<=4&&navigator.hardwareConcurrency<=2);
-    table=new ToyTable(document.querySelector('.play-space')!,cfg.reduced,simple,session?.basketContents);
+    const { ToyTable } = await import("./table");
+    if (serial !== epoch) return;
+    const memory =
+      (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    const simple =
+      !!read("simple", false) ||
+      memory <= 2 ||
+      (memory <= 4 && navigator.hardwareConcurrency <= 2);
+    table = new ToyTable(
+      document.querySelector(".play-space")!,
+      cfg.reduced,
+      simple,
+      session?.basketContents,
+    );
   } catch {
     /* Every target already contains its 2D representation. */
   }
@@ -210,7 +240,8 @@ function round() {
   epoch++;
   busy = false;
   selected = false;
-  touched=new Set();nextTouch=0;awaitingPrompt=false;
+  touched = new Set();
+  awaitingPrompt = false;
   let contents = "";
   if (s.mode === "match")
     contents = '<div class="reference">' + modelSlot(s.sample) + "</div>";
@@ -221,17 +252,26 @@ function round() {
       ' oyuncağı seç">' +
       modelSlot(s.sample) +
       "</button>";
-  if(s.mode==="learn"&&s.step===0)contents='<button data-action="chip" class="lesson-color" aria-label="'+name(s.target)+'" style="--color:'+colors[s.target][1]+'"></button>';
-  else contents +=
-    '<div class="choices" style="--n:' +
-    s.items.length +
-    '" data-size="' +
-    s.items.length +
-    '">' +
-    s.items
-      .map((i, n) => itemButton(i, n, s.mode === "basket" ? "basket" : i.shape))
-      .join("") +
-    "</div>";
+  if (s.mode === "learn" && s.step === 0)
+    contents =
+      '<button data-action="chip" class="lesson-color" aria-label="' +
+      name(s.target) +
+      '" style="--color:' +
+      colors[s.target][1] +
+      '"></button>';
+  else
+    contents +=
+      '<div class="choices" style="--n:' +
+      s.items.length +
+      '" data-size="' +
+      s.items.length +
+      '">' +
+      s.items
+        .map((i, n) =>
+          itemButton(i, n, s.mode === "basket" ? "basket" : i.shape),
+        )
+        .join("") +
+      "</div>";
   app.innerHTML =
     header() +
     '<main class="game"><div class="game-nav">' +
@@ -241,11 +281,19 @@ function round() {
     " " +
     (s.done + 1) +
     (s.config.count && s.done < s.config.count ? " / " + s.config.count : "") +
-    (s.config.count?'<progress aria-label="Oturum ilerlemesi" value="'+Math.min(s.done,s.config.count)+'" max="'+s.config.count+'"></progress>':'')+
+    (s.config.count
+      ? '<progress aria-label="Oturum ilerlemesi" value="' +
+        Math.min(s.done, s.config.count) +
+        '" max="' +
+        s.config.count +
+        '"></progress>'
+      : "") +
     '</div></div><section class="board ' +
     s.mode +
     '">' +
-    (s.mode==="learn"?'<span class="mode-tag">'+stages[s.step]+'</span>':modeTag(s.mode)) +
+    (s.mode === "learn"
+      ? '<span class="mode-tag">' + stages[s.step] + "</span>"
+      : modeTag(s.mode)) +
     '<div class="prompt"><h1 id="instruction" aria-live="polite">' +
     prompt() +
     "</h1>" +
@@ -254,22 +302,41 @@ function round() {
     contents +
     '</div><div class="board-bottom"><span id="feedback" role="status"></span>' +
     (s.teaching
-      ? btn("next", s.step===0?"Renge dokun":"Üç oyuncağa dokun (0/3)", "primary")
-      : "<small>Seviye " + s.level + "</small>") +
+      ? btn(
+          "next",
+          s.step === 0 ? "Renge dokun" : "Üç oyuncağa dokun (0/3)",
+          "primary",
+        )
+      : "<small>" +
+        (s.guided ? s.items.length + " seçenek" : "Seviye " + s.level) +
+        "</small>") +
     "</div></section></main>";
   document.documentElement.classList.toggle("reduced", cfg.reduced);
-  if(s.mode==='basket')for(const el of document.querySelectorAll<HTMLElement>('.choice')){
-    const filled=s.basketContents.filter(i=>i.color===el.dataset.color).length;
-    el.dataset.placed=String(filled);if(filled)el.setAttribute('aria-label',el.getAttribute('aria-label')+', '+filled+' oyuncak');
-  }
-  if(!s.teaching || s.step===1)void paintAll();
-  if(s.teaching)document.querySelector<HTMLButtonElement>('[data-action=next]')!.disabled=true;
-  if(s.guided&&s.skill.guideWins===0)document.querySelector('[data-color="'+s.target+'"]')?.classList.add('hint');
+  if (s.mode === "basket")
+    for (const el of document.querySelectorAll<HTMLElement>(".choice")) {
+      const filled = s.basketContents.filter(
+        (i) => i.color === el.dataset.color,
+      ).length;
+      el.dataset.placed = String(filled);
+      if (filled)
+        el.setAttribute(
+          "aria-label",
+          el.getAttribute("aria-label") + ", " + filled + " oyuncak",
+        );
+    }
+  if (!s.teaching || s.step === 1) void paintAll();
+  if (s.teaching)
+    document.querySelector<HTMLButtonElement>("[data-action=next]")!.disabled =
+      true;
+  if (s.guided && s.skill.guideWins === 0)
+    document
+      .querySelector('[data-color="' + s.target + '"]')
+      ?.classList.add("hint");
   void speakPrompt();
   persist();
   const upcoming =
     s.mode === "learn"
-      ? [s.target,"all-"+s.target,"intro-"+s.target,"show-"+s.target]
+      ? [s.target, "all-" + s.target, "intro-" + s.target, "show-" + s.target]
       : s.mode === "find"
         ? s.config.colors.map((c) => "find-" + c)
         : ["basket", "pick", "match"];
@@ -309,35 +376,61 @@ function stars(el: HTMLElement) {
     anim.onfinish = () => node.remove();
   }
 }
-async function speakPrompt(){
-  const s=session;if(!s)return;const serial=epoch;
-  const oral=s.mode==='find'&&s.config.oralOnly&&!writtenOverride;
-  awaitingPrompt=oral;
-  if(oral)document.querySelector('#instruction')!.textContent='Yönergeyi dinle.';
-  const heard=await audio.say(voiceId());
-  if(serial!==epoch||!oral||heard===undefined)return;
-  awaitingPrompt=!heard;
-  if(heard===false){
-    document.querySelector('#instruction')!.textContent=prompt();
-    feedback('Ses kullanılamıyor. ');document.querySelector('#feedback')!.insertAdjacentHTML('beforeend',btn('written','Yazılı yönergeyle devam et','text-button'));
+async function speakPrompt() {
+  const s = session;
+  if (!s) return;
+  const serial = epoch;
+  const oral = s.mode === "find" && s.config.oralOnly && !writtenOverride;
+  awaitingPrompt = oral;
+  if (oral) {
+    feedback("");
+    document.querySelector("#instruction")!.textContent = "Yönergeyi dinle.";
+  }
+  const heard = await audio.say(voiceId());
+  if (serial !== epoch || !oral || heard === undefined) return;
+  awaitingPrompt = !heard;
+  if (heard === false) {
+    document.querySelector("#instruction")!.textContent = prompt();
+    feedback("Ses kullanılamıyor. ");
+    document
+      .querySelector("#feedback")!
+      .insertAdjacentHTML(
+        "beforeend",
+        btn("written", "Yazılı yönergeyle devam et", "text-button"),
+      );
   }
 }
-function explore(index:number){
-  const s=session;if(!s?.teaching||busy)return;
+function explore(index: number) {
+  const s = session;
+  if (!s?.teaching || busy) return;
   touched.add(index);
-  const button=document.querySelector<HTMLButtonElement>('[data-action=next]')!;
-  const needed=s.step===0?1:3;
-  button.disabled=touched.size<needed;
-  button.textContent=button.disabled?'Üç oyuncağa dokun ('+touched.size+'/3)':s.step===0?'Örnekleri gör':'Birlikte bul';
-  void audio.say(s.step===0?'intro-'+s.target:s.target);
+  const button =
+    document.querySelector<HTMLButtonElement>("[data-action=next]")!;
+  const needed = s.step === 0 ? 1 : 3;
+  button.disabled = touched.size < needed;
+  button.textContent = button.disabled
+    ? "Üç oyuncağa dokun (" + touched.size + "/3)"
+    : s.step === 0
+      ? "Örnekleri gör"
+      : "Birlikte bul";
+  void audio.say(s.step === 0 ? "intro-" + s.target : s.target);
 }
-function persist(){
-  if(!session)return;last=structuredClone(session.report);const record=profiles.data();
-  record.last=last;record.lastMode=session.mode;profiles.persist();
+function persist() {
+  if (!session) return;
+  last = structuredClone(session.report);
+  const record = profiles.data();
+  record.last = last;
+  record.lastMode = session.mode;
+  profiles.persist();
 }
-function advance(){
-  const s=session!;
-  if(s.complete){end(true);return;}s.next();round();
+function advance() {
+  const s = session!;
+  if (s.complete) {
+    end(true);
+    return;
+  }
+  s.next();
+  round();
 }
 function end(complete = false) {
   clearTable();
@@ -409,16 +502,24 @@ async function answer(index: number) {
   const el = document.querySelector<HTMLElement>(
     '[data-choice="' + index + '"]',
   )!;
-  if(s.teaching){table?.react(el);el.classList.add('explored');explore(index);return;}
-  if(performance.now()<nextTouch)return;
+  if (s.teaching) {
+    table?.react(el);
+    el.classList.add("explored");
+    explore(index);
+    return;
+  }
+  if (performance.now() < nextTouch) return;
   if (s.mode === "basket" && !selected) {
     feedback(voices.pick.text);
     void audio.say("pick");
     return;
   }
   if (s.items[index].color !== s.target) {
-    nextTouch=performance.now()+300;
-    if(table?.active){if(s.mode==="basket")table.place();else table.react(el,true);}
+    nextTouch = performance.now() + 300;
+    if (table?.active) {
+      if (s.mode === "basket") table.place();
+      else table.react(el, true);
+    }
     s.miss();
 
     persist();
@@ -440,7 +541,8 @@ async function answer(index: number) {
       )!;
       correct.classList.add("hint");
       if (model) {
-        correct.classList.add("modeled");if(table?.active)table.react(correct);
+        correct.classList.add("modeled");
+        if (table?.active) table.react(correct);
         move(
           correct,
           [
@@ -459,31 +561,56 @@ async function answer(index: number) {
           ? "İşaretli olana bak."
           : "Bir daha deneyelim.",
     );
-    if(s.mode==='learn'&&s.step>=3){
-      s.returnToGuide();persist();round();feedback('Birlikte deneyelim.');
-      if(s.remediations>=2)document.querySelector('#feedback')!.insertAdjacentHTML('beforeend',btn('skip','Başka denemeye geç','text-button'));
+    if (s.mode === "learn" && s.step >= 3) {
+      s.returnToGuide();
+      persist();
+      round();
+      feedback("Birlikte deneyelim.");
+      if (s.remediations >= 2)
+        document
+          .querySelector("#feedback")!
+          .insertAdjacentHTML(
+            "beforeend",
+            btn("skip", "Başka denemeye geç", "text-button"),
+          );
       return;
     }
-    if(s.wrong>=3){
-      s.forcedHelp=true;
-      const note=document.querySelector('#feedback')!;
-      note.replaceChildren(document.createTextNode('Birlikte gösterelim. '));
-      note.insertAdjacentHTML('beforeend',btn('skip','Başka denemeye geç','text-button'));
+    if (s.wrong >= 3) {
+      s.forcedHelp = true;
+      const note = document.querySelector("#feedback")!;
+      note.replaceChildren(document.createTextNode("Birlikte gösterelim. "));
+      note.insertAdjacentHTML(
+        "beforeend",
+        btn("skip", "Başka denemeye geç", "text-button"),
+      );
     }
-    if(s.wrong===1){const turn=epoch;void audio.say('retry').then(heard=>{
-      if(epoch===turn&&s.wrong===1&&!busy&&!panel&&heard!==undefined)void speakPrompt();});}
-    else void audio.say(model?'model':'hint');
+    if (s.wrong === 1) {
+      const turn = epoch;
+      void audio.say("retry").then((heard) => {
+        if (
+          epoch === turn &&
+          s.wrong === 1 &&
+          !busy &&
+          !panel &&
+          heard !== undefined
+        )
+          void speakPrompt();
+      });
+    } else void audio.say(model ? "model" : "hint");
     return;
   }
   busy = true;
   const serial = epoch;
   audio.stop();
   audio.chime();
-  const praise=["good","found","great","bravo","continue"];
-  const phrase=praise[celebration++%praise.length];
+  const praise = ["good", "found", "great", "bravo", "continue"];
+  const phrase = praise[celebration++ % praise.length];
   feedback(voices[phrase].text);
-  if(table?.active){if(s.mode==="basket")table.place(el);else table.react(el);}
-  else if (s.mode === "basket") dropIn(document.querySelector(".source")!, el);
+  if (table?.active) {
+    if (s.mode === "basket") table.place(el);
+    else table.react(el);
+  } else if (s.mode === "basket")
+    dropIn(document.querySelector(".source")!, el);
   else
     move(
       el,
@@ -494,7 +621,9 @@ async function answer(index: number) {
       ],
       420,
     );
-  stars(el);s.finish();persist();
+  stars(el);
+  s.finish();
+  persist();
   await new Promise((r) => setTimeout(r, 185));
   if (serial !== epoch) return;
   await Promise.all([
@@ -506,7 +635,7 @@ async function answer(index: number) {
 function reportBlock(report: Report) {
   const rows = colorKeys.filter((c) => report[c]),
     sum = (k: keyof import("./rules").Tally) =>
-      rows.reduce((a, c) => a + (report[c]![k]??0), 0);
+      rows.reduce((a, c) => a + (report[c]![k] ?? 0), 0);
   const review = rows.filter((c) => {
     const t = report[c]!;
     return (
@@ -544,7 +673,7 @@ function reportBlock(report: Report) {
                 .map(
                   (k) =>
                     "<td>" +
-                    (report[c]![k]??0) +
+                    (report[c]![k] ?? 0) +
                     (k === "solo" ? " <small>(" + rate(c) + ")</small>" : "") +
                     "</td>",
                 )
@@ -570,12 +699,14 @@ function renderReport(report: Report, title: string) {
     "</span><h1>" +
     title +
     "</h1>" +
-    (profiles.data().lastMode?modeTag(profiles.data().lastMode as Mode):'')+
+    (profiles.data().lastMode
+      ? modeTag(profiles.data().lastMode as Mode)
+      : "") +
     reportBlock(report) +
     btn("menu", "Oyun menüsü", "primary", "grid") +
     "</main>";
 }
-const promptName=(label:string)=>window.prompt(label)?.trim();
+const promptName = (label: string) => window.prompt(label)?.trim();
 function openSettings(preferred?: Mode, message = "") {
   if (busy || panel) return;
   audio.stop();
@@ -687,8 +818,24 @@ function openSettings(preferred?: Mode, message = "") {
       ],
       +cfg.reduced,
     ) +
-    select("oral","Rengi Bul yönergesi",[[0,"Sesli ve yazılı"],[1,"Yalnızca sesli"]],+cfg.oralOnly)+
-    select("simple","Görüntüleme",[[0,"Canlı 3D"],[1,"Hafif görünüm"]],+read("simple",false))+
+    select(
+      "oral",
+      "Rengi Bul yönergesi",
+      [
+        [0, "Sesli ve yazılı"],
+        [1, "Yalnızca sesli"],
+      ],
+      +cfg.oralOnly,
+    ) +
+    select(
+      "simple",
+      "Görüntüleme",
+      [
+        [0, "Canlı 3D"],
+        [1, "Hafif görünüm"],
+      ],
+      +read("simple", false),
+    ) +
     "<label>Ses seviyesi <output>" +
     cfg.volume +
     '%</output><input type="range" min="0" max="100" name="volume" value="' +
@@ -704,44 +851,131 @@ function openSettings(preferred?: Mode, message = "") {
     '<button class="primary" type="submit">' +
     icon("check", 18) +
     " Ayarları kaydet</button></div></form>";
-  const scroll=dlg.querySelector('.dialog-scroll')!;
-  const people=document.createElement('fieldset');people.innerHTML='<legend>Öğrenci profili</legend><div class="profile-tools"><select aria-label="Öğrenci profili"></select>'+btn('create','Yeni profil')+btn('rename','Adı değiştir')+btn('delete','Profili sil')+'</div>';
+  const scroll = dlg.querySelector(".dialog-scroll")!;
+  const people = document.createElement("fieldset");
+  people.innerHTML =
+    '<legend>Öğrenci profili</legend><div class="profile-tools"><select aria-label="Öğrenci profili"></select>' +
+    btn("create", "Yeni profil") +
+    btn("rename", "Adı değiştir") +
+    btn("delete", "Profili sil") +
+    "</div>";
   scroll.prepend(people);
-  const person=people.querySelector('select')!;
-  person.add(new Option('Misafir öğrenci','guest'));
-  for(const e of profiles.entries)person.add(new Option(e.name,e.id));person.value=profiles.active;
-  for(const b of people.querySelectorAll<HTMLButtonElement>('[data-action=rename],[data-action=delete]'))b.disabled=profiles.active==='guest';
-  function changePerson(update:()=>void){
-    if(session){persist();menu();}
-    update();last=profiles.data().last;menu();dlg.close();
-    dlg.addEventListener('close',()=>openSettings(),{once:true});
+  const person = people.querySelector("select")!;
+  person.add(new Option("Misafir öğrenci", "guest"));
+  for (const e of profiles.entries) person.add(new Option(e.name, e.id));
+  person.value = profiles.active;
+  for (const b of people.querySelectorAll<HTMLButtonElement>(
+    "[data-action=rename],[data-action=delete]",
+  ))
+    b.disabled = profiles.active === "guest";
+  function changePerson(update: () => void) {
+    if (session) {
+      persist();
+      menu();
+    }
+    update();
+    last = profiles.data().last;
+    menu();
+    dlg.close();
+    dlg.addEventListener("close", () => openSettings(), { once: true });
   }
-  person.onchange=()=>changePerson(()=>profiles.choose(person.value));
-  people.onclick=e=>{
-    const key=(e.target as HTMLElement).closest('button')?.dataset.action;
-    if(key==='create'){const v=promptName('Takma ad veya öğrenci numarası');if(v)changePerson(()=>profiles.create(v));}
-    if(key==='rename'){const v=promptName('Yeni profil adı');if(v)changePerson(()=>profiles.rename(v));}
-    if(key==='delete'&&window.confirm('Bu profil ve bu cihazdaki ilerlemesi silinsin mi?'))changePerson(()=>profiles.remove());
+  person.onchange = () => changePerson(() => profiles.choose(person.value));
+  people.onclick = (e) => {
+    const key = (e.target as HTMLElement).closest("button")?.dataset.action;
+    if (key === "create") {
+      const v = promptName("Takma ad veya öğrenci numarası");
+      if (v) changePerson(() => profiles.create(v));
+    }
+    if (key === "rename") {
+      const v = promptName("Yeni profil adı");
+      if (v) changePerson(() => profiles.rename(v));
+    }
+    if (
+      key === "delete" &&
+      window.confirm("Bu profil ve bu cihazdaki ilerlemesi silinsin mi?")
+    )
+      changePerson(() => profiles.remove());
   };
-  const stats=dlg.querySelector<HTMLElement>('.learning-table')!;
-  const showStats=()=>{
-    const mode=dlg.querySelector<HTMLSelectElement>('[name=mode]')!.value as Mode;
-    const data=profiles.data().skills[mode];
-    stats.innerHTML='<table><caption>'+modes[mode][0]+'</caption><thead><tr><th>Renk</th><th>Durum</th><th>Bağımsız</th><th>Gecikmeli</th><th>Genelleme</th></tr></thead><tbody>'+colorKeys.map(c=>{
-      const r=data?.[c];return '<tr><th>'+swatch(c)+name(c)+'</th><td>'+standing(r,cfg)+'</td><td>'+ (r?.first??0)+' / '+(r?.attempts??0)+'</td><td>'+(r?.delayed??0)+'</td><td>'+(r?.general??0)+'</td></tr>';
-    }).join('')+'</tbody></table>';
+  const stats = dlg.querySelector<HTMLElement>(".learning-table")!;
+  const showStats = () => {
+    const mode = dlg.querySelector<HTMLSelectElement>("[name=mode]")!
+      .value as Mode;
+    const data = profiles.data().skills[mode];
+    stats.innerHTML =
+      "<table><caption>" +
+      modes[mode][0] +
+      "</caption><thead><tr><th>Renk</th><th>Durum</th><th>Bağımsız</th><th>Gecikmeli</th><th>Genelleme</th></tr></thead><tbody>" +
+      colorKeys
+        .map((c) => {
+          const r = data?.[c];
+          const detail = r?.lastTime
+            ? "<details><summary>" +
+              standing(r, cfg) +
+              "</summary><small>" +
+              (mode === "learn" ? stages[r.step] + " · " : "") +
+              "Seviye " +
+              r.level +
+              " · " +
+              r.assisted +
+              " ipuçlu · " +
+              r.corrected +
+              " düzeltme sonrası · " +
+              r.wrong +
+              " yanlış · " +
+              new Date(r.lastTime).toLocaleDateString("tr-TR") +
+              "</small></details>"
+            : standing(r, cfg);
+          return (
+            "<tr><th>" +
+            swatch(c) +
+            name(c) +
+            "</th><td>" +
+            detail +
+            "</td><td>" +
+            (r?.first ?? 0) +
+            " / " +
+            (r?.attempts ?? 0) +
+            "</td><td>" +
+            (r?.delayed ?? 0) +
+            "</td><td>" +
+            (r?.general ?? 0) +
+            "</td></tr>"
+          );
+        })
+        .join("") +
+      "</tbody></table>";
   };
-  showStats();dlg.querySelector('[name=mode]')!.addEventListener('change',showStats);
-  if(profiles.legacy)stats.insertAdjacentHTML('afterend','<details><summary>V1 arşivi · öğrenci atanmamış</summary>'+reportBlock(profiles.legacy.total)+'</details>');
-  if(session?.mode==='learn'){
-    const box=document.createElement('div');box.className='stage-control';box.innerHTML=select('step','Etkin öğretim basamağı',stages.map((v,i)=>[i,v]),session.step)+btn('applyStep','Basamağa geç');
-    scroll.insertBefore(box,people.nextSibling);
-    box.querySelector('button')!.onclick=()=>{session!.setStep(Number(box.querySelector('select')!.value) as Step);dlg.close();round();};
+  showStats();
+  dlg.querySelector("[name=mode]")!.addEventListener("change", showStats);
+  if (profiles.legacy)
+    stats.insertAdjacentHTML(
+      "afterend",
+      "<details><summary>V1 arşivi · öğrenci atanmamış</summary>" +
+        reportBlock(profiles.legacy.total) +
+        "</details>",
+    );
+  if (session?.mode === "learn") {
+    const box = document.createElement("div");
+    box.className = "stage-control";
+    box.innerHTML =
+      select(
+        "step",
+        "Etkin öğretim basamağı",
+        stages.map((v, i) => [i, v]),
+        session.step,
+      ) + btn("applyStep", "Basamağa geç");
+    scroll.insertBefore(box, people.nextSibling);
+    box.querySelector("button")!.onclick = () => {
+      session!.setStep(Number(box.querySelector("select")!.value) as Step);
+      dlg.close();
+      round();
+    };
   }
   document.body.append(dlg);
   dlg.addEventListener("close", () => {
     panel = undefined;
-    dlg.remove();if(session&&awaitingPrompt)void speakPrompt();
+    dlg.remove();
+    if (session && awaitingPrompt) void speakPrompt();
   });
   dlg.addEventListener("click", (e) => {
     if ((e.target as Element).closest('[data-action="close"]')) dlg.close();
@@ -768,10 +1002,11 @@ function openSettings(preferred?: Mode, message = "") {
       dlg.querySelector(".validation")!.scrollIntoView({ block: "nearest" });
       return;
     }
-    save("simple",!!num("simple"));
+    save("simple", !!num("simple"));
     cfg = {
       colors: chosen,
-      mode,oralOnly:!!num("oral"),
+      mode,
+      oralOnly: !!num("oral"),
       level: num("level"),
       count: num("count"),
       adaptive: !!num("adaptive"),
@@ -822,7 +1057,10 @@ app.addEventListener("pointermove", (e) => {
   if (!drag.active && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) {
     drag.active = true;
     pick();
-    if(table?.active){table.drag(e.clientX,e.clientY);return;}
+    if (table?.active) {
+      table.drag(e.clientX, e.clientY);
+      return;
+    }
     const ghost = (drag.ghost = document.createElement("div"));
     ghost.className = "drag-ghost";
     const canvas = drag.el.querySelector("canvas");
@@ -835,7 +1073,7 @@ app.addEventListener("pointermove", (e) => {
     }
     document.body.append(ghost);
   }
-  if(drag.active && table?.active)table.drag(e.clientX,e.clientY);
+  if (drag.active && table?.active) table.drag(e.clientX, e.clientY);
   if (drag.ghost) {
     drag.ghost.style.left = e.clientX + "px";
     drag.ghost.style.top = e.clientY + "px";
@@ -887,7 +1125,8 @@ app.addEventListener("click", async (e) => {
       } else cfg.volume = volumeBeforeMute;
       audio.volume(cfg.volume);
       save("settings", cfg);
-      syncSound();if(session?.config.oralOnly&&!busy)void speakPrompt();
+      syncSound();
+      if (session?.config.oralOnly && !busy) void speakPrompt();
       break;
     case "full":
       try {
@@ -906,11 +1145,27 @@ app.addEventListener("click", async (e) => {
     case "end":
       end();
       break;
-    case 'written':writtenOverride=true;awaitingPrompt=false;feedback('');break;
-    case "chip":explore(-1);break;
-    case "skip":if(session&&!busy){session.skip();persist();if(session.complete)end(true);else round();}break;
+    case "written":
+      writtenOverride = true;
+      awaitingPrompt = false;
+      feedback("");
+      break;
+    case "chip":
+      explore(-1);
+      break;
+    case "skip":
+      if (session && !busy) {
+        session.skip();
+        persist();
+        if (session.complete) end(true);
+        else round();
+      }
+      break;
     case "next":
-      if(session?.teaching&&!busy&&!el.disabled){session.explore();round();}
+      if (session?.teaching && !busy && !el.disabled) {
+        session.explore();
+        round();
+      }
       break;
     case "pick":
       pick();
@@ -928,17 +1183,22 @@ window.addEventListener("studio-lost", () => {
   document.querySelectorAll<HTMLElement>(".model").forEach((el) => {
     el.innerHTML =
       '<i class="flat ' +
-      ('flat-'+el.dataset.model) +
+      ("flat-" + el.dataset.model) +
       '" style="--color:' +
       el.dataset.paint +
       '"></i>';
   });
 });
-window.addEventListener("pagehide",e=>{
-  audio.stop();epoch++;clearTable();
-  if(!e.persisted&&stage==='game')void import('./studio').then(m=>m.disposeStudio());
+window.addEventListener("pagehide", (e) => {
+  audio.stop();
+  epoch++;
+  clearTable();
+  if (!e.persisted && stage === "game")
+    void import("./studio").then((m) => m.disposeStudio());
 });
-window.addEventListener('pageshow',e=>{if(e.persisted&&session)round();});
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted && session) round();
+});
 audio.volume(cfg.volume);
 document.documentElement.classList.toggle("reduced", cfg.reduced);
 menu();

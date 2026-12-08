@@ -173,7 +173,13 @@ export function paint(
   slot.replaceChildren(canvas);
 }
 
-export function disposeStudio(){
-  cache.clear();fitCache.clear();floor.geometry.dispose();floor.material.dispose();key.shadow.dispose();
-  renderer?.dispose();renderer=undefined;disposeToys();
+export function disposeStudio() {
+  cache.clear();
+  fitCache.clear();
+  floor.geometry.dispose();
+  floor.material.dispose();
+  key.shadow.dispose();
+  renderer?.dispose();
+  renderer = undefined;
+  disposeToys();
 }

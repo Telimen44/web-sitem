@@ -1,6 +1,6 @@
 # Renkleri Bul
 
-Site giriş noktası `/renkler.html` dosyasıdır. Depo kökünden statik HTTP sunucusuyla açılır. Vite çıktısı bu dizinin `dist/` klasöründe tutulur. Böylece sitenin diğer oyunlarıyla aynı dağıtımda çalışır.
+Site giriş noktası `/renkler.html` dosyasıdır. Depo kökünden statik HTTP sunucusuyla açılır. Vite çıktısı bu dizinin `dist/` klasöründe tutulur.
 
 ## Geliştirme ve kontrol
 
@@ -11,20 +11,23 @@ npm ci
 npm run build
 npx playwright install chromium
 npm test
+npm run test:soak
 ```
 
-Test kendi geçici statik sunucusunu açar. Kurulu bir Chromium için `CHROMIUM_PATH`, ekran görüntülerini saklamak için `SCREENSHOTS` ortam değişkenlerini kullanabilirsiniz.
+Testler kendi geçici statik sunucularını açar. Kurulu bir Chromium için `CHROMIUM_PATH`, ekran görüntüleri için `SCREENSHOTS` ortam değişkenleri kullanılabilir. Uzun kullanım testi 120 sepet yerleştirmesi sırasında JavaScript belleğini ve WebGL kaynaklarını örnekler.
 
-## İçerik ve ses
+## Görüntü ve ses
 
-Oyuncaklar `src/toys.ts` içinde Three.js geometrilerinden oluşturulur. Menü resimleri aynı geometrilerin WebP çıktılarıdır. Oyun sahneleri tek bir WebGL bağlamında istek üzerine çizilir. Geri bildirimler Web Animations API ile oynatılır.
+`src/toys.ts` oyuncakların geometrilerini tanımlar. `src/table.ts` masayı, oyuncakları ve sepetlere yerleştirilen nesneleri tek bir WebGL sahnesinde çizer. Ortografik kamera sabittir. Yeni deneme, boyut değişikliği veya öğrenci etkileşimi çizimi tetikler. Öğretmen hafif görünümü seçebilir. WebGL kaybında renk ve şekil hedefleri HTML ile çalışır.
 
-`src/voices.json` her yönergenin metnini ve MP3 yolunu eşler. 42 yeni kayıt, EMA Lightning Türkçe modelinin ONNX sürümüyle Cloud CPU üzerinde 0,90 hızda üretilmiş ve ses düzeyleri dengelenmiştir. “Tebrikler” kaydı Eşini Bul koleksiyonundan gelir. Kayıt değiştirmek için aynı yoldaki MP3’ü güncelleyin veya manifesti düzenleyip projeyi derleyin. Ses üretimi oyunun kurulumu veya çalışması için gerekli değildir.
+`src/voices.json` metinleri 68 ses kaydıyla eşler. V1’de kullanılan 43 kaydın yanına aynı EMA Lightning Türkçe modeliyle 25 kayıt üretildi. Yeni dosyalarda aynı 0,90 konuşma hızı ve ses düzeyi normalizasyonu kullanıldı. Bir kaydı değiştirmek için aynı yoldaki MP3’ü güncelleyin veya manifesti düzenleyip projeyi derleyin. Yalnızca sesli yönerge açıksa bir oynatma hatasında öğretmen tekrar dinleyebilir veya yazılı yönergeyi seçebilir.
 
 [EMA Lightning](https://huggingface.co/canberkkkkkk/ema-lightning) · [ONNX model kartı](https://huggingface.co/ozcancelik/ema-lightning-onnx)
 
-## Değerlendirme
+## Öğretim ve kayıtlar
 
-İlk seçimi doğru olan deneme bağımsız doğru sayılır. Hatalı bir ilk seçimden sonra gelen doğru seçim ipuçlu kaydedilir. Her yanlış seçim ayrıca sayılır. Renk bazındaki yüzde, ilk seçimi doğru olan denemelerin renk için başlatılmış değerlendirmelere oranıdır. Renk tanıtımları ayrı tutulur.
+Renkleri Öğren modunda öğrenci renk örneğine ve ardından üç farklı oyuncağa dokunur. Rehberli denemelerde önce doğru seçenek işaretlenir. İpucu kaldırıldıktan sonra bağımsız deneme ve farklı nesneyle genelleme gelir. Tek hedef renk seçildiğinde ayırt etme denemesinde karşılaştırma için farklı bir renk kullanılır. Öğretmen oyun sırasında paneli açıp basamağı değiştirebilir.
 
-Hata düzeltmesinden sonra aynı renk yeni, ipucusuz bir denemede sunulur. Bu tekrar, belirlenen son sorudan sonra da yapılabilir. Oturum her zaman bitirilebilir. Öğretmenin seçtiği renk sayısı etkinlikteki seçenek sayısını sınırlar. Öğretmen panelindeki kaydedilen ilerleme aynı tarayıcının toplamlarını gösterir.
+Her profil, renk ve mod ayrı izlenir. Hata düzeltmesinin hemen ardından verilen doğru cevap ayrı kaydedilir. Gecikmeli değerlendirme için araya başka renkte bir değerlendirme girmesi veya bir gün geçmesi gerekir. Renk için son bağımsız denemelerdeki başarı, gecikmeli doğru ve genelleme başarısı birlikte ölçüt durumunu belirler. Oturumu bitirerek sonuçları, panelden ilgili modun renk tablosunu görebilirsiniz.
+
+Takma ad ve öğrenci numarası desteklenir. Misafir ve adlandırılmış profillerin kayıtları bu tarayıcının localStorage alanında tutulur. V1 kayıtlarının öğrenci kimliği bulunmadığı için panelde ayrı bir arşiv olarak gösterilir.
