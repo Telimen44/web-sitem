@@ -7,7 +7,7 @@ import {
   Session,
   read,
   save,
-  tally,
+  pigment, stages, standing, type Step,
   type Mode,
   type Color,
   type Settings,
@@ -15,6 +15,7 @@ import {
   type Item,
 } from "./rules";
 import { Narrator, voices } from "./audio";
+import {Profiles} from "./profiles";
 import { icon } from "./icons";
 const app = document.querySelector<HTMLDivElement>("#app")!;
 const audio = new Narrator();
@@ -25,8 +26,9 @@ let cfg = settings(),
   selected = false,
   epoch = 0,
   volumeBeforeMute = 80;
-let last = read<Report>("last", {}),
-  total = read<Report>("progress", {});
+const profiles=new Profiles();
+let last=profiles.data().last;
+let touched=new Set<number>(),nextTouch=0;
 let panel: HTMLDialogElement | undefined,
   celebration = 0;
 let table: import("./table").ToyTable | undefined;
@@ -134,7 +136,7 @@ function start(mode: Mode) {
   }
   cfg.mode = mode;
   save("settings", cfg);
-  session = new Session(mode, { ...cfg, colors: [...cfg.colors] });
+  session = new Session(mode, { ...cfg, colors: [...cfg.colors] },profiles.data().skills);
   stage = "game";
   audio.unlock();
   audio.volume(cfg.volume);
@@ -145,7 +147,7 @@ function voiceId() {
   const s = session!;
   switch (s.mode) {
     case "learn":
-      return "intro-" + s.target;
+      return (["intro-","all-","show-","show-","show-"][s.step])+s.target;
     case "find":
       return "find-" + s.target;
     case "match":
@@ -162,13 +164,13 @@ function modelSlot(item: Item, kind: string = item.shape) {
     '<span class="model" data-model="' +
     kind +
     '" data-paint="' +
-    colors[item.color][1] +
+    pigment(item) +
     '" data-shade="' +
     item.shade +
     '" aria-hidden="true"><i class="flat ' +
     (kind === "basket" ? "flat-basket" : "") +
     '" style="--color:' +
-    colors[item.color][1] +
+    pigment(item) +
     '"></i></span>'
   );
 }
@@ -191,7 +193,7 @@ async function paintAll() {
   try {
     const {ToyTable}=await import('./table');
     if(serial!==epoch)return;
-    table=new ToyTable(document.querySelector('.play-space')!,cfg.reduced,!!read('simple',false));
+    table=new ToyTable(document.querySelector('.play-space')!,cfg.reduced,!!read('simple',false),session?.basketContents);
   } catch {
     /* Every target already contains its 2D representation. */
   }
@@ -202,6 +204,7 @@ function round() {
   epoch++;
   busy = false;
   selected = false;
+  touched=new Set();nextTouch=0;
   let contents = "";
   if (s.mode === "match")
     contents = '<div class="reference">' + modelSlot(s.sample) + "</div>";
@@ -212,7 +215,8 @@ function round() {
       ' oyuncağı seç">' +
       modelSlot(s.sample) +
       "</button>";
-  contents +=
+  if(s.mode==="learn"&&s.step===0)contents='<button data-action="chip" class="lesson-color" aria-label="'+name(s.target)+'" style="--color:'+colors[s.target][1]+'"></button>';
+  else contents +=
     '<div class="choices" style="--n:' +
     s.items.length +
     '" data-size="' +
@@ -234,7 +238,7 @@ function round() {
     '</div></div><section class="board ' +
     s.mode +
     '">' +
-    modeTag(s.mode) +
+    (s.mode==="learn"?'<span class="mode-tag">'+stages[s.step]+'</span>':modeTag(s.mode)) +
     '<div class="prompt"><h1 id="instruction" aria-live="polite">' +
     prompt() +
     "</h1>" +
@@ -242,32 +246,19 @@ function round() {
     '</div><div class="play-space">' +
     contents +
     '</div><div class="board-bottom"><span id="feedback" role="status"></span>' +
-    (s.mode === "learn"
-      ? btn("next", "Sonraki renk " + icon("arrow", 18), "primary")
+    (s.teaching
+      ? btn("next", s.step===0?"Renge dokun":"Üç oyuncağa dokun (0/3)", "primary")
       : "<small>Seviye " + s.level + "</small>") +
     "</div></section></main>";
   document.documentElement.classList.toggle("reduced", cfg.reduced);
-  void paintAll();
-  const spoken = audio.say(voiceId());
-  if (s.mode === "learn") {
-    const choices = document.querySelector<HTMLElement>(".choices")!;
-    const chip = document.createElement("div");
-    chip.className = "lesson-color";
-    chip.style.setProperty("--color", colors[s.target][1]);
-    chip.setAttribute("aria-hidden", "true");
-    choices.before(chip);
-    choices.hidden = true;
-    void Promise.all([
-      spoken,
-      new Promise((resolve) => setTimeout(resolve, 780)),
-    ]).then(() => {
-      chip.remove();
-      choices.hidden = false; clearTable();void paintAll();
-    });
-  }
+  if(!s.teaching || s.step===1)void paintAll();
+  if(s.teaching)document.querySelector<HTMLButtonElement>('[data-action=next]')!.disabled=true;
+  if(s.guided&&s.skill.guideWins===0)document.querySelector('[data-color="'+s.target+'"]')?.classList.add('hint');
+  void speakPrompt();
+  persist();
   const upcoming =
     s.mode === "learn"
-      ? s.config.colors.flatMap((c) => [c, "intro-" + c])
+      ? [s.target,"all-"+s.target,"intro-"+s.target,"show-"+s.target]
       : s.mode === "find"
         ? s.config.colors.map((c) => "find-" + c)
         : ["basket", "pick", "match"];
@@ -307,30 +298,32 @@ function stars(el: HTMLElement) {
     anim.onfinish = () => node.remove();
   }
 }
-function persist() {
-  if (!session) return;
-  last = structuredClone(session.report);
-  save("last", last);
-}
-function addTotal(
-  c: Color,
-  key: "wrong" | "seen" | "solo" | "help" | "trials",
-) {
-  tally(total, c)[key]++;
-  save("progress", total);
-}
-function advance() {
-  const s = session!;
-  if (s.mode !== "learn" && !s.wrong) addTotal(s.target, "trials");
-  addTotal(s.target, s.mode === "learn" ? "seen" : s.wrong ? "help" : "solo");
-  s.finish();
-  persist();
-  if (s.complete) {
-    end(true);
-    return;
+async function speakPrompt(){
+  const s=session;if(!s)return;const serial=epoch;
+  const oral=s.mode==='find'&&s.config.oralOnly;
+  if(oral)document.querySelector('#instruction')!.textContent='Yönergeyi dinle.';
+  const heard=await audio.say(voiceId());
+  if(serial===epoch&&oral&&heard===false){
+    document.querySelector('#instruction')!.textContent=prompt();
+    feedback('Ses kullanılamıyor. Yazılı yönerge gösteriliyor.');
   }
-  s.next();
-  round();
+}
+function explore(index:number){
+  const s=session;if(!s?.teaching||busy)return;
+  touched.add(index);
+  const button=document.querySelector<HTMLButtonElement>('[data-action=next]')!;
+  const needed=s.step===0?1:3;
+  button.disabled=touched.size<needed;
+  button.textContent=button.disabled?'Üç oyuncağa dokun ('+touched.size+'/3)':s.step===0?'Örnekleri gör':'Birlikte bul';
+  void audio.say(s.step===0?'intro-'+s.target:s.target);
+}
+function persist(){
+  if(!session)return;last=structuredClone(session.report);const record=profiles.data();
+  record.last=last;record.lastMode=session.mode;profiles.persist();
+}
+function advance(){
+  const s=session!;s.finish();persist();
+  if(s.complete){end(true);return;}s.next();round();
 }
 function end(complete = false) {
   clearTable();
@@ -402,22 +395,18 @@ async function answer(index: number) {
   const el = document.querySelector<HTMLElement>(
     '[data-choice="' + index + '"]',
   )!;
-  if (s.mode === "learn") {
-    feedback(name(s.target));
-    table?.react(el);
-    void audio.say(s.target);
-    return;
-  }
+  if(s.teaching){table?.react(el);el.classList.add('explored');explore(index);return;}
+  if(performance.now()<nextTouch)return;
   if (s.mode === "basket" && !selected) {
     feedback(voices.pick.text);
     void audio.say("pick");
     return;
   }
   if (s.items[index].color !== s.target) {
-    if (!s.wrong) addTotal(s.target, "trials");
+    nextTouch=performance.now()+300;
     if(table?.active){if(s.mode==="basket")table.place();else table.react(el,true);}
     s.miss();
-    addTotal(s.target, "wrong");
+
     persist();
     move(
       el,
@@ -456,14 +445,27 @@ async function answer(index: number) {
           ? "İşaretli olana bak."
           : "Bir daha deneyelim.",
     );
-    void audio.say(model ? "model" : voiceId());
+    if(s.mode==='learn'&&s.step>=3){
+      s.returnToGuide();persist();round();feedback('Birlikte deneyelim.');
+      if(s.remediations>=2)document.querySelector('#feedback')!.insertAdjacentHTML('beforeend',btn('skip','Başka denemeye geç','text-button'));
+      return;
+    }
+    if(s.wrong>=3){
+      s.forcedHelp=true;
+      const note=document.querySelector('#feedback')!;
+      note.replaceChildren(document.createTextNode('Birlikte gösterelim. '));
+      note.insertAdjacentHTML('beforeend',btn('skip','Başka denemeye geç','text-button'));
+    }
+    if(s.wrong===1)void speakPrompt();
+    else void audio.say(model?'model':'hint');
     return;
   }
   busy = true;
   const serial = epoch;
   audio.stop();
   audio.chime();
-  const phrase = ["good", "found", "great", "bravo"][celebration++ % 4];
+  const praise=["good","found","great","bravo","continue"];
+  const phrase=praise[celebration++%praise.length];
   feedback(voices[phrase].text);
   if(table?.active){if(s.mode==="basket")table.place(el);else table.react(el);}
   else if (s.mode === "basket") dropIn(document.querySelector(".source")!, el);
@@ -489,7 +491,7 @@ async function answer(index: number) {
 function reportBlock(report: Report) {
   const rows = colorKeys.filter((c) => report[c]),
     sum = (k: keyof import("./rules").Tally) =>
-      rows.reduce((a, c) => a + report[c]![k], 0);
+      rows.reduce((a, c) => a + (report[c]![k]??0), 0);
   const review = rows.filter((c) => {
     const t = report[c]!;
     return (
@@ -509,13 +511,13 @@ function reportBlock(report: Report) {
       ["Bağımsız doğru", sum("solo")],
       ["İpuçlu doğru", sum("help")],
       ["Yanlış seçim", sum("wrong")],
-      ["Renk tanıtımı", sum("seen")],
+      ["Düzeltme sonrası", sum("corrected")],
     ]
       .map(([l, n]) => "<div><b>" + n + "</b><span>" + l + "</span></div>")
       .join("") +
     "</div>" +
     (rows.length
-      ? "<table><caption>Renk bazında sonuçlar</caption><thead><tr><th>Renk</th><th>Bağımsız</th><th>İpuçlu</th><th>Yanlış</th><th>Tanıtım</th></tr></thead><tbody>" +
+      ? "<table><caption>Renk bazında sonuçlar</caption><thead><tr><th>Renk</th><th>Bağımsız</th><th>İpuçlu</th><th>Yanlış</th><th>Düzeltme</th></tr></thead><tbody>" +
         rows
           .map(
             (c) =>
@@ -523,11 +525,11 @@ function reportBlock(report: Report) {
               swatch(c) +
               name(c) +
               "</th>" +
-              (["solo", "help", "wrong", "seen"] as const)
+              (["solo", "help", "wrong", "corrected"] as const)
                 .map(
                   (k) =>
                     "<td>" +
-                    report[c]![k] +
+                    (report[c]![k]??0) +
                     (k === "solo" ? " <small>(" + rate(c) + ")</small>" : "") +
                     "</td>",
                 )
@@ -557,6 +559,7 @@ function renderReport(report: Report, title: string) {
     btn("menu", "Oyun menüsü", "primary", "grid") +
     "</main>";
 }
+const promptName=(label:string)=>window.prompt(label)?.trim();
 function openSettings(preferred?: Mode, message = "") {
   if (busy || panel) return;
   audio.stop();
@@ -668,13 +671,14 @@ function openSettings(preferred?: Mode, message = "") {
       ],
       +cfg.reduced,
     ) +
+    select("oral","Rengi Bul yönergesi",[[0,"Sesli ve yazılı"],[1,"Yalnızca sesli"]],+cfg.oralOnly)+
     select("simple","Görüntüleme",[[0,"Canlı 3D"],[1,"Hafif görünüm"]],+read("simple",false))+
     "<label>Ses seviyesi <output>" +
     cfg.volume +
     '%</output><input type="range" min="0" max="100" name="volume" value="' +
     cfg.volume +
     '"></label></div><details><summary>Kaydedilen ilerleme</summary>' +
-    reportBlock(total) +
+    '<div class="learning-table"></div>' +
     '</details><p class="validation" role="alert">' +
     message +
     '</p></div><div class="dialog-foot">' +
@@ -684,6 +688,40 @@ function openSettings(preferred?: Mode, message = "") {
     '<button class="primary" type="submit">' +
     icon("check", 18) +
     " Ayarları kaydet</button></div></form>";
+  const scroll=dlg.querySelector('.dialog-scroll')!;
+  const people=document.createElement('fieldset');people.innerHTML='<legend>Öğrenci profili</legend><div class="profile-tools"><select aria-label="Öğrenci profili"></select>'+btn('create','Yeni profil')+btn('rename','Adı değiştir')+btn('delete','Profili sil')+'</div>';
+  scroll.prepend(people);
+  const person=people.querySelector('select')!;
+  person.add(new Option('Misafir öğrenci','guest'));
+  for(const e of profiles.entries)person.add(new Option(e.name,e.id));person.value=profiles.active;
+  for(const b of people.querySelectorAll<HTMLButtonElement>('[data-action=rename],[data-action=delete]'))b.disabled=profiles.active==='guest';
+  function changePerson(update:()=>void){
+    if(session){persist();menu();}
+    update();last=profiles.data().last;menu();dlg.close();
+    dlg.addEventListener('close',()=>openSettings(),{once:true});
+  }
+  person.onchange=()=>changePerson(()=>profiles.choose(person.value));
+  people.onclick=e=>{
+    const key=(e.target as HTMLElement).closest('button')?.dataset.action;
+    if(key==='create'){const v=promptName('Takma ad veya öğrenci numarası');if(v)changePerson(()=>profiles.create(v));}
+    if(key==='rename'){const v=promptName('Yeni profil adı');if(v)changePerson(()=>profiles.rename(v));}
+    if(key==='delete'&&window.confirm('Bu profil ve bu cihazdaki ilerlemesi silinsin mi?'))changePerson(()=>profiles.remove());
+  };
+  const stats=dlg.querySelector<HTMLElement>('.learning-table')!;
+  const showStats=()=>{
+    const mode=dlg.querySelector<HTMLSelectElement>('[name=mode]')!.value as Mode;
+    const data=profiles.data().skills[mode];
+    stats.innerHTML='<table><caption>'+modes[mode][0]+'</caption><thead><tr><th>Renk</th><th>Durum</th><th>Bağımsız</th><th>Gecikmeli</th><th>Genelleme</th></tr></thead><tbody>'+colorKeys.map(c=>{
+      const r=data?.[c];return '<tr><th>'+swatch(c)+name(c)+'</th><td>'+standing(r,cfg)+'</td><td>'+ (r?.first??0)+' / '+(r?.attempts??0)+'</td><td>'+(r?.delayed??0)+'</td><td>'+(r?.general??0)+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  };
+  showStats();dlg.querySelector('[name=mode]')!.addEventListener('change',showStats);
+  if(profiles.legacy)stats.insertAdjacentHTML('afterend','<details><summary>V1 arşivi · öğrenci atanmamış</summary>'+reportBlock(profiles.legacy.total)+'</details>');
+  if(session?.mode==='learn'){
+    const box=document.createElement('div');box.className='stage-control';box.innerHTML=select('step','Etkin öğretim basamağı',stages.map((v,i)=>[i,v]),session.step)+btn('applyStep','Basamağa geç');
+    scroll.insertBefore(box,people.nextSibling);
+    box.querySelector('button')!.onclick=()=>{session!.setStep(Number(box.querySelector('select')!.value) as Step);dlg.close();round();};
+  }
   document.body.append(dlg);
   dlg.addEventListener("close", () => {
     panel = undefined;
@@ -717,7 +755,7 @@ function openSettings(preferred?: Mode, message = "") {
     save("simple",!!num("simple"));
     cfg = {
       colors: chosen,
-      mode,
+      mode,oralOnly:!!num("oral"),
       level: num("level"),
       count: num("count"),
       adaptive: !!num("adaptive"),
@@ -847,13 +885,15 @@ app.addEventListener("click", async (e) => {
       openSettings();
       break;
     case "listen":
-      if (!busy) void audio.say(voiceId());
+      if (!busy) void speakPrompt();
       break;
     case "end":
       if (!busy) end();
       break;
+    case "chip":explore(-1);break;
+    case "skip":if(session&&!busy){session.skip();persist();if(session.complete)end(true);else round();}break;
     case "next":
-      if (session && !busy) advance();
+      if(session?.teaching&&!busy&&!el.disabled){session.explore();round();}
       break;
     case "pick":
       pick();

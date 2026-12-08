@@ -57,7 +57,7 @@ export class Narrator {
   async say(id: string) {
     this.stop();
     const token = this.token;
-    if (!this.level || !voices[id]) return;
+    if (!this.level || !voices[id]) return false;
     const buffer = await this.load(id);
     if (this.token !== token) return;
     if (buffer && this.ctx?.state === "running" && this.gain) {
@@ -77,7 +77,7 @@ export class Narrator {
         };
         s.start();
       });
-      return;
+      return true;
     }
     const synth = window.speechSynthesis,
       voice = synth?.getVoices().find((v) => /^tr(?:-|_|$)/i.test(v.lang));
@@ -96,8 +96,8 @@ export class Narrator {
         this.finish = end;
         msg.onend = msg.onerror = end;
         synth.speak(msg);
-      });
-    }
+      });return true;
+    }return false;
   }
   chime() {
     const ctx = this.ctx;

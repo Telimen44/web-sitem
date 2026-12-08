@@ -170,5 +170,105 @@
   "bravo": {
     "text": "Tebrikler!",
     "file": "assets/audio/esini-bul/turkce/tebrikler.mp3"
+  },
+  "retry": {
+    "text": "Bir daha deneyelim.",
+    "file": "assets/audio/renkler/ema/retry.mp3"
+  },
+  "hint": {
+    "text": "İşaretli olana bak.",
+    "file": "assets/audio/renkler/ema/hint.mp3"
+  },
+  "continue": {
+    "text": "Çok güzel, devam edelim.",
+    "file": "assets/audio/renkler/ema/continue.mp3"
+  },
+  "all-kirmizi": {
+    "text": "Bunların hepsi kırmızı.",
+    "file": "assets/audio/renkler/ema/all-kirmizi.mp3"
+  },
+  "show-kirmizi": {
+    "text": "Şimdi kırmızı olanı göster.",
+    "file": "assets/audio/renkler/ema/show-kirmizi.mp3"
+  },
+  "all-mavi": {
+    "text": "Bunların hepsi mavi.",
+    "file": "assets/audio/renkler/ema/all-mavi.mp3"
+  },
+  "show-mavi": {
+    "text": "Şimdi mavi olanı göster.",
+    "file": "assets/audio/renkler/ema/show-mavi.mp3"
+  },
+  "all-sari": {
+    "text": "Bunların hepsi sarı.",
+    "file": "assets/audio/renkler/ema/all-sari.mp3"
+  },
+  "show-sari": {
+    "text": "Şimdi sarı olanı göster.",
+    "file": "assets/audio/renkler/ema/show-sari.mp3"
+  },
+  "all-yesil": {
+    "text": "Bunların hepsi yeşil.",
+    "file": "assets/audio/renkler/ema/all-yesil.mp3"
+  },
+  "show-yesil": {
+    "text": "Şimdi yeşil olanı göster.",
+    "file": "assets/audio/renkler/ema/show-yesil.mp3"
+  },
+  "all-turuncu": {
+    "text": "Bunların hepsi turuncu.",
+    "file": "assets/audio/renkler/ema/all-turuncu.mp3"
+  },
+  "show-turuncu": {
+    "text": "Şimdi turuncu olanı göster.",
+    "file": "assets/audio/renkler/ema/show-turuncu.mp3"
+  },
+  "all-mor": {
+    "text": "Bunların hepsi mor.",
+    "file": "assets/audio/renkler/ema/all-mor.mp3"
+  },
+  "show-mor": {
+    "text": "Şimdi mor olanı göster.",
+    "file": "assets/audio/renkler/ema/show-mor.mp3"
+  },
+  "all-pembe": {
+    "text": "Bunların hepsi pembe.",
+    "file": "assets/audio/renkler/ema/all-pembe.mp3"
+  },
+  "show-pembe": {
+    "text": "Şimdi pembe olanı göster.",
+    "file": "assets/audio/renkler/ema/show-pembe.mp3"
+  },
+  "all-siyah": {
+    "text": "Bunların hepsi siyah.",
+    "file": "assets/audio/renkler/ema/all-siyah.mp3"
+  },
+  "show-siyah": {
+    "text": "Şimdi siyah olanı göster.",
+    "file": "assets/audio/renkler/ema/show-siyah.mp3"
+  },
+  "all-beyaz": {
+    "text": "Bunların hepsi beyaz.",
+    "file": "assets/audio/renkler/ema/all-beyaz.mp3"
+  },
+  "show-beyaz": {
+    "text": "Şimdi beyaz olanı göster.",
+    "file": "assets/audio/renkler/ema/show-beyaz.mp3"
+  },
+  "all-kahverengi": {
+    "text": "Bunların hepsi kahverengi.",
+    "file": "assets/audio/renkler/ema/all-kahverengi.mp3"
+  },
+  "show-kahverengi": {
+    "text": "Şimdi kahverengi olanı göster.",
+    "file": "assets/audio/renkler/ema/show-kahverengi.mp3"
+  },
+  "all-gri": {
+    "text": "Bunların hepsi gri.",
+    "file": "assets/audio/renkler/ema/all-gri.mp3"
+  },
+  "show-gri": {
+    "text": "Şimdi gri olanı göster.",
+    "file": "assets/audio/renkler/ema/show-gri.mp3"
   }
 }
