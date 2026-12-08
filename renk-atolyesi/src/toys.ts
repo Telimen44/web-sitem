@@ -482,3 +482,16 @@ export function workshop() {
   scene.add(small);
   return scene;
 }
+
+// Unit geometry is reused as the viewport changes; resize the group, not the cache.
+export function tabletop() {
+  const table=new T.Group();
+  box(table,wood,10,.30,10,0,-.21,0,.13);
+  box(table,'#cfdbbd',9.82,.13,9.70,0,-.065,0,.06);
+  return table;
+}
+export function disposeToys() {
+  for(const g of geoCache.values()) g.dispose();
+  for(const m of matCache.values()){m.map?.dispose();m.dispose();}
+  geoCache.clear();matCache.clear();
+}

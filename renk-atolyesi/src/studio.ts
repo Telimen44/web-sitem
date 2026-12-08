@@ -2,7 +2,7 @@ import * as T from "three";
 import { toy, workshop } from "./toys";
 let renderer: T.WebGLRenderer | undefined,
   unavailable = false;
-function device() {
+export function device() {
   if (unavailable) return;
   if (!renderer) {
     const canvas = document.createElement("canvas"),

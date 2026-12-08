@@ -29,7 +29,8 @@ let last = read<Report>("last", {}),
   total = read<Report>("progress", {});
 let panel: HTMLDialogElement | undefined,
   celebration = 0;
-let studio: typeof import("./studio") | undefined;
+let table: import("./table").ToyTable | undefined;
+function clearTable(){table?.dispose();table=undefined;}
 const art = (kind: string) => "./renk-atolyesi/art/" + kind + ".webp";
 const modeList = Object.keys(modes) as Mode[];
 const btn = (action: string, txt: string, cls = "", ico = "") =>
@@ -77,6 +78,7 @@ function header() {
   );
 }
 function menu() {
+  clearTable();
   epoch++;
   stage = "menu";
   session = undefined;
@@ -187,24 +189,16 @@ function itemButton(item: Item, index: number, kind: string = item.shape) {
 async function paintAll() {
   const serial = epoch;
   try {
-    studio ??= await import("./studio");
-    if (serial !== epoch) return;
-    document
-      .querySelectorAll<HTMLElement>(".model")
-      .forEach((el) =>
-        studio!.paint(
-          el,
-          el.dataset.model!,
-          el.dataset.paint!,
-          Number(el.dataset.shade),
-        ),
-      );
+    const {ToyTable}=await import('./table');
+    if(serial!==epoch)return;
+    table=new ToyTable(document.querySelector('.play-space')!,cfg.reduced,!!read('simple',false));
   } catch {
     /* Every target already contains its 2D representation. */
   }
 }
 function round() {
   const s = session!;
+  clearTable();
   epoch++;
   busy = false;
   selected = false;
@@ -268,7 +262,7 @@ function round() {
       new Promise((resolve) => setTimeout(resolve, 780)),
     ]).then(() => {
       chip.remove();
-      choices.hidden = false;
+      choices.hidden = false; clearTable();void paintAll();
     });
   }
   const upcoming =
@@ -339,6 +333,7 @@ function advance() {
   round();
 }
 function end(complete = false) {
+  clearTable();
   epoch++;
   busy = false;
   const s = session;
@@ -409,24 +404,7 @@ async function answer(index: number) {
   )!;
   if (s.mode === "learn") {
     feedback(name(s.target));
-    const spot = el.querySelector<HTMLElement>(".model")!;
-    if (!cfg.reduced && studio) {
-      studio.paint(spot, spot.dataset.model!, spot.dataset.paint!, 0, 0.22);
-      const turn = epoch;
-      setTimeout(() => {
-        if (epoch === turn)
-          studio?.paint(spot, spot.dataset.model!, spot.dataset.paint!);
-      }, 370);
-    }
-    move(
-      el,
-      [
-        { transform: "translateY(0)" },
-        { transform: "translateY(-9px)" },
-        { transform: "translateY(0)" },
-      ],
-      350,
-    );
+    table?.react(el);
     void audio.say(s.target);
     return;
   }
@@ -437,6 +415,7 @@ async function answer(index: number) {
   }
   if (s.items[index].color !== s.target) {
     if (!s.wrong) addTotal(s.target, "trials");
+    if(table?.active){if(s.mode==="basket")table.place();else table.react(el,true);}
     s.miss();
     addTotal(s.target, "wrong");
     persist();
@@ -486,7 +465,8 @@ async function answer(index: number) {
   audio.chime();
   const phrase = ["good", "found", "great", "bravo"][celebration++ % 4];
   feedback(voices[phrase].text);
-  if (s.mode === "basket") dropIn(document.querySelector(".source")!, el);
+  if(table?.active){if(s.mode==="basket")table.place(el);else table.react(el);}
+  else if (s.mode === "basket") dropIn(document.querySelector(".source")!, el);
   else
     move(
       el,
@@ -688,6 +668,7 @@ function openSettings(preferred?: Mode, message = "") {
       ],
       +cfg.reduced,
     ) +
+    select("simple","Görüntüleme",[[0,"Canlı 3D"],[1,"Hafif görünüm"]],+read("simple",false))+
     "<label>Ses seviyesi <output>" +
     cfg.volume +
     '%</output><input type="range" min="0" max="100" name="volume" value="' +
@@ -733,6 +714,7 @@ function openSettings(preferred?: Mode, message = "") {
       dlg.querySelector(".validation")!.scrollIntoView({ block: "nearest" });
       return;
     }
+    save("simple",!!num("simple"));
     cfg = {
       colors: chosen,
       mode,
@@ -786,6 +768,7 @@ app.addEventListener("pointermove", (e) => {
   if (!drag.active && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 7) {
     drag.active = true;
     pick();
+    if(table?.active){table.drag(e.clientX,e.clientY);return;}
     const ghost = (drag.ghost = document.createElement("div"));
     ghost.className = "drag-ghost";
     const canvas = drag.el.querySelector("canvas");
@@ -798,6 +781,7 @@ app.addEventListener("pointermove", (e) => {
     }
     document.body.append(ghost);
   }
+  if(drag.active && table?.active)table.drag(e.clientX,e.clientY);
   if (drag.ghost) {
     drag.ghost.style.left = e.clientX + "px";
     drag.ghost.style.top = e.clientY + "px";
@@ -819,6 +803,7 @@ function release(e: PointerEvent) {
       ?.closest<HTMLElement>("[data-choice]");
     if (e.type === "pointerup" && dest)
       void answer(Number(dest.dataset.choice));
+    else table?.place();
   }
 }
 app.addEventListener("pointerup", release);
@@ -882,6 +867,7 @@ app.addEventListener("click", async (e) => {
   }
 });
 window.addEventListener("studio-lost", () => {
+  clearTable();
   document.querySelectorAll<HTMLElement>(".model").forEach((el) => {
     el.innerHTML =
       '<i class="flat ' +
