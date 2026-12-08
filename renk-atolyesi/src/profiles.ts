@@ -1,4 +1,4 @@
-import {read,save,type Learner,type Report} from './rules';
+import {read,save,type Learner,type Report} from './rules.ts';
 export interface ProfileData {skills:Learner;last:Report;lastMode?:string}
 interface Entry {id:string;name:string}
 const empty=():ProfileData=>({skills:{},last:{}});

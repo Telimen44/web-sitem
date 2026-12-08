@@ -1,51 +1,9 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
-import { readFile, mkdir } from "node:fs/promises";
-import { existsSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
-
-const root = fileURLToPath(new URL("../../", import.meta.url));
-const output = process.env.SCREENSHOTS;
-const mime = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript",
-  ".css": "text/css",
-  ".json": "application/json",
-  ".mp3": "audio/mpeg",
-  ".webp": "image/webp",
-  ".woff2": "font/woff2",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-};
-const server = createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost"),
-    file = path.resolve(root, "." + decodeURIComponent(url.pathname));
-  if (!file.startsWith(root)) {
-    res.writeHead(403).end();
-    return;
-  }
-  try {
-    const data = await readFile(file);
-    res
-      .writeHead(200, {
-        "Content-Type": mime[path.extname(file)] ?? "application/octet-stream",
-      })
-      .end(data);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const url = "http://127.0.0.1:" + server.address().port + "/renkler.html";
-const executablePath =
-  process.env.CHROMIUM_PATH ??
-  (existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined);
-const browser = await chromium.launch({
-  executablePath,
-  args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
-});
+import {mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {fixture} from './fixture.mjs';
+const output=process.env.SCREENSHOTS;
+const {url,browser,server}=await fixture();
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
@@ -95,19 +53,16 @@ async function settings(values = {}, p = page) {
 }
 async function start(mode, p = page) {
   await p.locator('[data-mode="' + mode + '"]').click();
-  await p.locator(".choice").first().waitFor();
+  await p.locator(mode==="learn"?".lesson-color":".choice").first().waitFor();
 }
 async function target(p = page) {
   const ref = p.locator(".reference .model,.source .model");
   if (await ref.count())
     return p
       .locator(".choice")
-      .filter({
-        has: p.locator(
-          '.model[data-paint="' + (await ref.getAttribute("data-paint")) + '"]',
-        ),
-      });
-  const color = (await p.locator("#instruction").innerText()).split(" ")[0];
+      .filter({has:p.locator('.model[data-color-id="'+await ref.getAttribute('data-color-id')+'"]')});
+  const words=(await p.locator("#instruction").innerText()).split(" ");
+  const color=words[0]==='Şimdi'?words[1][0].toLocaleUpperCase('tr')+words[1].slice(1):words[0];
   return p.getByRole("button", { name: color + " oyuncak", exact: true });
 }
 async function correct(p = page) {
@@ -130,7 +85,7 @@ async function home(p = page) {
   await action("menu", p).click();
 }
 const posted = () =>
-  page.evaluate(() => JSON.parse(localStorage.getItem("renk-atolyesi.last")));
+  page.evaluate(() => JSON.parse(localStorage.getItem("renk-atolyesi.v2.profile.guest")).last);
 try {
   await page.goto(url);
   await page.evaluate(() => document.fonts.ready);
@@ -162,23 +117,25 @@ try {
     65,
   );
   await start("learn");
-  await page.waitForSelector(".choice canvas");
-  await page.waitForFunction(() => window.__played > 0);
-  const before = await page.evaluate(() => window.__played);
-  await action("listen").click();
-  await page.waitForFunction((n) => window.__played > n, before);
+  await page.waitForFunction(()=>window.__played>0);
+  const before=await page.evaluate(()=>window.__played);
+  await action("listen").click();await page.waitForFunction(n=>window.__played>n,before);
+  assert(await action("next").isDisabled());await action("chip").click();await action("next").click();
+  await page.waitForSelector(".workbench");assert(await action("next").isDisabled());
   const colorCount = await page
     .locator(".choice")
     .evaluateAll((list) => new Set(list.map((x) => x.dataset.color)).size);
   assert.equal(colorCount, 1);
-  await page.locator(".choice").first().click();
-  await shot("02-ogren");
-  await action("next").click();
-  await action("next").click();
-  assert.equal(
-    Object.values(await posted()).reduce((s, r) => s + r.seen, 0),
-    2,
-  );
+  for(const obj of await page.locator(".choice").all())await obj.click();
+  await shot("02-ogren");await action("next").click();
+  await page.locator('.choice.hint').waitFor();await correct();
+  await page.waitForFunction(()=>!document.querySelector('.choice.hint')&&document.querySelector('.mode-tag')?.textContent==='Birlikte bul');
+  await correct();await page.locator('.mode-tag').filter({hasText:'Kendin bul'}).waitFor();
+  await wrong();await page.locator('.choice.hint').waitFor();
+  await action('settings').first().click();await page.locator('[name=step]').selectOption('3');await action('applyStep').click();
+  await correct();await page.locator('.mode-tag').filter({hasText:'Farklı oyuncaklarda bul'}).waitFor();
+  await correct();await page.locator('.report').waitFor();
+  assert.equal(Object.values(await posted()).reduce((sum,r)=>sum+r.seen,0),1);
   assert(clips.size >= 4);
   await home();
   await settings({ count: 6, level: 1, window: 2, criterion: 2, volume: 0 });
@@ -193,11 +150,11 @@ try {
   const first = await page.locator("#instruction").innerText();
   await wrong();
   assert.equal(await page.locator(".hint").count(), 0);
-  await wrong();
+  await page.waitForTimeout(330);await wrong();
   assert.equal(await page.locator(".hint").count(), 1);
-  await wrong();
+  await page.waitForTimeout(330);await wrong();
   assert.equal(await page.locator(".modeled").count(), 1);
-  await shot("03-ipucu");
+  await shot("03-ipucu");await page.waitForTimeout(330);
   await correct();
   await turn(2);
   assert.equal(await page.locator("#instruction").innerText(), first);
@@ -206,9 +163,9 @@ try {
   await turn(3);
   await correct();
   await turn(4);
-  assert.equal(await page.locator(".choice").count(), 3);
-  await wrong();
-  await wrong();
+  assert.equal(await page.locator(".choice").count(), 2);
+  await wrong();await page.waitForTimeout(330);
+  await wrong();await page.waitForTimeout(330);
   await correct();
   await turn(5);
   assert.equal(await page.locator(".choice").count(), 2);
@@ -220,12 +177,12 @@ try {
     (a, r) => [a[0] + r.solo, a[1] + r.help, a[2] + r.wrong],
     [0, 0, 0],
   );
-  assert.deepEqual(tally, [4, 2, 5]);
+  assert.deepEqual(tally, [2, 2, 5]);
   await shot("04-sonuclar");
   await home();
   await settings({ level: 5, count: 1 });
   await start("match");
-  await page.waitForSelector(".reference canvas");
+  await page.waitForSelector(".workbench");
   await noOverflow();
   const sample = page.locator(".reference .model"),
     choice = (await target()).locator(".model");
@@ -244,7 +201,7 @@ try {
   await action("pick").click();
   await correct();
   await turn(2);
-  await page.waitForSelector(".source canvas");
+  await page.waitForSelector(".workbench");
   await shot("06-sepet");
   const source = await page.locator(".source").boundingBox(),
     dest = await (await target()).boundingBox();
@@ -265,7 +222,7 @@ try {
   await home();
   await action("settings").first().click();
   await shot("07-ogretmen");
-  await page.locator("dialog details").click();
+  await page.locator("dialog details summary").first().click();
   assert((await page.locator("dialog table tbody tr").count()) > 0);
   await action("close").click();
   await page.setViewportSize({ width: 1920, height: 1080 });
@@ -288,7 +245,7 @@ try {
     ).sort(),
     ["beyaz", "siyah"],
   );
-  await page.waitForSelector(".choice canvas");
+  await page.waitForSelector(".workbench");
   await noOverflow();
   await shot("11-siyah-beyaz");
   await action("end").click();
@@ -303,13 +260,14 @@ try {
   await noOverflow();
   await settings({ count: 0, level: 5, reduced: 1 });
   await start("match");
-  await page.waitForSelector(".reference canvas");
+  await page.waitForSelector(".workbench");
   await noOverflow();
   await shot("10-mobil-oyun");
   await correct();
   await turn(2);
   await action("end").click();
   await home();
+  await page.setViewportSize({width:844,height:390});await start("basket");await noOverflow();await shot('12-yatay');await action('end').click();await home();
   await page.setViewportSize({ width: 820, height: 1180 });
   await start("basket");
   await noOverflow();
@@ -345,6 +303,10 @@ try {
   assert.match(await touch.locator("#instruction").innerText(), /sepeti seç/);
   await (await target(touch)).tap();
   await touch.locator(".report").waitFor();
+  await home(touch);await settings({mode:'find',oral:1},touch);await start('find',touch);
+  await action('written',touch).waitFor();assert.match(await touch.locator('#instruction').innerText(),/olanı bul/);
+  await (await target(touch)).tap();assert.equal(await touch.locator('.report').count(),0);
+  await action('written',touch).tap();await (await target(touch)).tap();await touch.locator('.report').waitFor();
   await touch.close();
   await page.getByRole("link", { name: "Telimen Eğitim" }).click();
   await page.waitForURL("**/index.html");

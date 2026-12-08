@@ -1257,3 +1257,11 @@ button:disabled{opacity:.52;cursor:default}.stage-control{margin:8px 0 16px}
 .explored:after{content:'✓';position:absolute;right:5%;bottom:7%;border-radius:50%;padding:2px 9px;background:#e2ecda;color:#375546}
 #feedback .text-button{display:inline-flex;text-decoration:underline}.learning-table{overflow:auto}
 .basket-mark{display:inline-block;width:15px;height:15px;position:relative;margin-top:-38%;border:1px solid #475b4980;border-radius:30%}
+.progress progress{width:48px;height:5px;margin-left:8px;vertical-align:middle;border:0;border-radius:10px;background:#cdd9c8;color:#577e60;appearance:none}
+progress::-webkit-progress-bar{border-radius:10px;background:#cdd9c8}progress::-webkit-progress-value{background:#577e60;border-radius:10px}
+.flat-cube,.flat-gift{border-radius:16%}.flat-gift{background:linear-gradient(90deg,var(--color) 42%,#e2d2aa 42% 54%,var(--color) 54%)}
+.flat-star{clip-path:polygon(50% 0,63% 34%,99% 38%,72% 61%,80% 96%,50% 77%,20% 96%,28% 61%,1% 38%,37% 34%);border-radius:0}
+.flat-balloon{width:38%;aspect-ratio:.82;border-radius:50% 50% 46% 46%}
+.flat-apple{border-radius:44% 44% 48% 48%;width:46%}
+.flat-car,.flat-train{aspect-ratio:1.7;border-radius:38% 32% 20% 22%;position:relative}
+.flat-car:after,.flat-train:after{content:'';position:absolute;inset:72% 0 -14%;background:radial-gradient(circle at 25% 52%,#e4ca9c 0 6%,#444 7% 18%,transparent 19%),radial-gradient(circle at 75% 52%,#e4ca9c 0 6%,#444 7% 18%,transparent 19%)}

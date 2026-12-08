@@ -148,7 +148,7 @@ export type Step=0|1|2|3|4;
 export interface Skill {
   step:Step; level:number; first:number; wrong:number; assisted:number; corrected:number;
   delayed:number; general:number; attempts:number; recent:boolean[]; levelHistory:boolean[];
-  lastTime:number; lastShape?:Shape; intervening:boolean; needsReview:boolean; guideWins:number;
+  lastTime:number; lastShape?:Shape;example?:Shape; intervening:boolean; needsReview:boolean; guideWins:number;
 }
 export type Learner=Partial<Record<Mode,Partial<Record<Color,Skill>>>>;
 export function skillFor(learner:Learner,mode:Mode,color:Color,initial:number):Skill{
@@ -209,9 +209,9 @@ export class Session {
   }
   private makeRound(){
     const row=this.skill,prior=row.lastTime;
-    this.delayed=!this.correction&&(row.intervening||(prior>0&&Date.now()-prior>=86400000));
+    this.delayed=row.attempts>0&&!this.correction&&(row.intervening||(prior>0&&Date.now()-prior>=86400000));
     this.wrong=0;this.firstTaken=false;this.forcedHelp=false;
-    const shape=shuffle(shapes.filter(s=>s!==row.lastShape))[0];
+    const shape=shuffle(shapes.filter(s=>s!==row.lastShape&&s!==row.example))[0];
     const level=this.level,isLesson=this.mode==='learn';
     const varied=isLesson?this.step===4:level>=4;
     const forms=shuffle((this.generalizing||this.mode==='match'&&level>=4)?shapes.slice(3):shapes);
@@ -232,7 +232,8 @@ export class Session {
     this.items=this.teaching?(this.step===0?[]:shuffle(shapes).slice(0,3).map(s=>({color:this.target,shape:s,shade:0}))):
       choices.map((color,i)=>({color,shape:varied?forms[i%forms.length]:shape,shade:this.generalizing?(Math.random()<.5?-1:1):0}));
     const correct=this.items.find(i=>i.color===this.target);
-    if(correct&&varied&&correct.shape===row.lastShape){correct.shape=forms.find(x=>x!==row.lastShape)!;}
+    if(correct&&varied&&(correct.shape===row.lastShape||correct.shape===row.example)){correct.shape=forms.find(x=>x!==row.lastShape&&x!==row.example)!;}
+    if(correct)row.example=correct.shape;
     this.sample={color:this.target,shape:this.mode==='match'&&level>=3?shuffle((level>=4?shapes.slice(3):shapes).filter(s=>s!==correct?.shape))[0]:shape,shade:0};
     row.lastTime=Date.now();
   }

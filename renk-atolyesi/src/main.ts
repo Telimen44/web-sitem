@@ -141,7 +141,7 @@ function start(mode: Mode) {
   cfg.mode = mode;
   save("settings", cfg);
   session = new Session(mode, { ...cfg, colors: [...cfg.colors] },profiles.data().skills);
-  writtenOverride=false;stage = "game";
+  writtenOverride=false;stage = "game";window.scrollTo(0,0);
   audio.unlock();
   audio.volume(cfg.volume);
   audio.preload(["good", "great", "found", "bravo", "complete", "model"]);
@@ -165,14 +165,14 @@ function prompt() {
 }
 function modelSlot(item: Item, kind: string = item.shape) {
   return (
-    '<span class="model" data-model="' +
+    '<span class="model" data-color-id="'+item.color+'" data-model="' +
     kind +
     '" data-paint="' +
     pigment(item) +
     '" data-shade="' +
     item.shade +
     '" aria-hidden="true"><i class="flat ' +
-    (kind === "basket" ? "flat-basket" : "") +
+    ("flat-"+kind) +
     '" style="--color:' +
     pigment(item) +
     '"></i></span>'
@@ -241,6 +241,7 @@ function round() {
     " " +
     (s.done + 1) +
     (s.config.count && s.done < s.config.count ? " / " + s.config.count : "") +
+    (s.config.count?'<progress aria-label="Oturum ilerlemesi" value="'+Math.min(s.done,s.config.count)+'" max="'+s.config.count+'"></progress>':'')+
     '</div></div><section class="board ' +
     s.mode +
     '">' +
@@ -257,6 +258,10 @@ function round() {
       : "<small>Seviye " + s.level + "</small>") +
     "</div></section></main>";
   document.documentElement.classList.toggle("reduced", cfg.reduced);
+  if(s.mode==='basket')for(const el of document.querySelectorAll<HTMLElement>('.choice')){
+    const filled=s.basketContents.filter(i=>i.color===el.dataset.color).length;
+    el.dataset.placed=String(filled);if(filled)el.setAttribute('aria-label',el.getAttribute('aria-label')+', '+filled+' oyuncak');
+  }
   if(!s.teaching || s.step===1)void paintAll();
   if(s.teaching)document.querySelector<HTMLButtonElement>('[data-action=next]')!.disabled=true;
   if(s.guided&&s.skill.guideWins===0)document.querySelector('[data-color="'+s.target+'"]')?.classList.add('hint');
@@ -435,7 +440,7 @@ async function answer(index: number) {
       )!;
       correct.classList.add("hint");
       if (model) {
-        correct.classList.add("modeled");
+        correct.classList.add("modeled");if(table?.active)table.react(correct);
         move(
           correct,
           [
@@ -565,6 +570,7 @@ function renderReport(report: Report, title: string) {
     "</span><h1>" +
     title +
     "</h1>" +
+    (profiles.data().lastMode?modeTag(profiles.data().lastMode as Mode):'')+
     reportBlock(report) +
     btn("menu", "Oyun menüsü", "primary", "grid") +
     "</main>";
@@ -735,7 +741,7 @@ function openSettings(preferred?: Mode, message = "") {
   document.body.append(dlg);
   dlg.addEventListener("close", () => {
     panel = undefined;
-    dlg.remove();
+    dlg.remove();if(session&&awaitingPrompt)void speakPrompt();
   });
   dlg.addEventListener("click", (e) => {
     if ((e.target as Element).closest('[data-action="close"]')) dlg.close();
@@ -881,7 +887,7 @@ app.addEventListener("click", async (e) => {
       } else cfg.volume = volumeBeforeMute;
       audio.volume(cfg.volume);
       save("settings", cfg);
-      syncSound();
+      syncSound();if(session?.config.oralOnly&&!busy)void speakPrompt();
       break;
     case "full":
       try {
@@ -922,7 +928,7 @@ window.addEventListener("studio-lost", () => {
   document.querySelectorAll<HTMLElement>(".model").forEach((el) => {
     el.innerHTML =
       '<i class="flat ' +
-      (el.dataset.model === "basket" ? "flat-basket" : "") +
+      ('flat-'+el.dataset.model) +
       '" style="--color:' +
       el.dataset.paint +
       '"></i>';

@@ -17,7 +17,7 @@ export class ToyTable {
   private motion?:{start:number;duration:number;update:(t:number)=>void};
   private ray=new T.Raycaster();
   private content:T.Group[]=[];
-  private live=false;private pedestal?:T.Group;
+  private lastWidth=0;private lastHeight=0;private live=false;private pedestal?:T.Group;
   constructor(private host:HTMLElement,private reduced:boolean,simple:boolean,private placed:Placed[]=[]){
     this.observer=new ResizeObserver(()=>this.layout());
     if(!this.renderer||simple){
@@ -56,7 +56,7 @@ export class ToyTable {
   }
   private layout(){
     if(!this.live||!this.host.isConnected)return;
-    const {width:w,height:h}=this.host.getBoundingClientRect();if(!w||!h)return;
+    const {width:w,height:h}=this.host.getBoundingClientRect();if(!w||!h||(w===this.lastWidth&&h===this.lastHeight))return;this.lastWidth=w;this.lastHeight=h;
     const aspect=w/h,span=8,units=span/h;
     Object.assign(this.camera,{left:-span*aspect/2,right:span*aspect/2,top:span/2,bottom:-span/2});this.camera.updateProjectionMatrix();
     const density=Math.min(devicePixelRatio,1.35,Math.sqrt(1400000/(w*h)));

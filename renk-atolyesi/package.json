@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
-    "test": "node tests/browser.mjs"
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --experimental-strip-types --test tests/learning.test.mjs",
+    "test:browser": "node tests/browser.mjs"
   },
   "dependencies": {
     "three": "0.180.0"
