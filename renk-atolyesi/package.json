@@ -1,0 +1,22 @@
+{
+  "name": "renk-atolyesi",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --experimental-strip-types --test tests/learning.test.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/resilience.mjs",
+    "test:soak": "node tests/soak.mjs"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/nunito": "5.3.1",
+    "@types/three": "0.180.0",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.8"
+  }
+}
