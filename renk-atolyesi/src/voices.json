@@ -1,0 +1,174 @@
+{
+  "match": {
+    "text": "Aynı renkte olanı bul.",
+    "file": "assets/audio/renkler/ema/match.mp3"
+  },
+  "pick": {
+    "text": "Oyuncağa dokun.",
+    "file": "assets/audio/renkler/ema/pick.mp3"
+  },
+  "basket": {
+    "text": "Aynı renkteki sepeti seç.",
+    "file": "assets/audio/renkler/ema/basket.mp3"
+  },
+  "good": {
+    "text": "Çok güzel!",
+    "file": "assets/audio/renkler/ema/good.mp3"
+  },
+  "great": {
+    "text": "Harika!",
+    "file": "assets/audio/renkler/ema/great.mp3"
+  },
+  "found": {
+    "text": "Buldun!",
+    "file": "assets/audio/renkler/ema/found.mp3"
+  },
+  "complete": {
+    "text": "Çalışmayı tamamladın.",
+    "file": "assets/audio/renkler/ema/complete.mp3"
+  },
+  "model": {
+    "text": "Bak, burada.",
+    "file": "assets/audio/renkler/ema/model.mp3"
+  },
+  "next": {
+    "text": "Sonraki renge geç.",
+    "file": "assets/audio/renkler/ema/next.mp3"
+  },
+  "kirmizi": {
+    "text": "Kırmızı.",
+    "file": "assets/audio/renkler/ema/kirmizi.mp3"
+  },
+  "intro-kirmizi": {
+    "text": "Bu kırmızı.",
+    "file": "assets/audio/renkler/ema/intro-kirmizi.mp3"
+  },
+  "find-kirmizi": {
+    "text": "Kırmızı olanı bul.",
+    "file": "assets/audio/renkler/ema/find-kirmizi.mp3"
+  },
+  "mavi": {
+    "text": "Mavi.",
+    "file": "assets/audio/renkler/ema/mavi.mp3"
+  },
+  "intro-mavi": {
+    "text": "Bu mavi.",
+    "file": "assets/audio/renkler/ema/intro-mavi.mp3"
+  },
+  "find-mavi": {
+    "text": "Mavi olanı bul.",
+    "file": "assets/audio/renkler/ema/find-mavi.mp3"
+  },
+  "sari": {
+    "text": "Sarı.",
+    "file": "assets/audio/renkler/ema/sari.mp3"
+  },
+  "intro-sari": {
+    "text": "Bu sarı.",
+    "file": "assets/audio/renkler/ema/intro-sari.mp3"
+  },
+  "find-sari": {
+    "text": "Sarı olanı bul.",
+    "file": "assets/audio/renkler/ema/find-sari.mp3"
+  },
+  "yesil": {
+    "text": "Yeşil.",
+    "file": "assets/audio/renkler/ema/yesil.mp3"
+  },
+  "intro-yesil": {
+    "text": "Bu yeşil.",
+    "file": "assets/audio/renkler/ema/intro-yesil.mp3"
+  },
+  "find-yesil": {
+    "text": "Yeşil olanı bul.",
+    "file": "assets/audio/renkler/ema/find-yesil.mp3"
+  },
+  "turuncu": {
+    "text": "Turuncu.",
+    "file": "assets/audio/renkler/ema/turuncu.mp3"
+  },
+  "intro-turuncu": {
+    "text": "Bu turuncu.",
+    "file": "assets/audio/renkler/ema/intro-turuncu.mp3"
+  },
+  "find-turuncu": {
+    "text": "Turuncu olanı bul.",
+    "file": "assets/audio/renkler/ema/find-turuncu.mp3"
+  },
+  "mor": {
+    "text": "Mor.",
+    "file": "assets/audio/renkler/ema/mor.mp3"
+  },
+  "intro-mor": {
+    "text": "Bu mor.",
+    "file": "assets/audio/renkler/ema/intro-mor.mp3"
+  },
+  "find-mor": {
+    "text": "Mor olanı bul.",
+    "file": "assets/audio/renkler/ema/find-mor.mp3"
+  },
+  "pembe": {
+    "text": "Pembe.",
+    "file": "assets/audio/renkler/ema/pembe.mp3"
+  },
+  "intro-pembe": {
+    "text": "Bu pembe.",
+    "file": "assets/audio/renkler/ema/intro-pembe.mp3"
+  },
+  "find-pembe": {
+    "text": "Pembe olanı bul.",
+    "file": "assets/audio/renkler/ema/find-pembe.mp3"
+  },
+  "siyah": {
+    "text": "Siyah.",
+    "file": "assets/audio/renkler/ema/siyah.mp3"
+  },
+  "intro-siyah": {
+    "text": "Bu siyah.",
+    "file": "assets/audio/renkler/ema/intro-siyah.mp3"
+  },
+  "find-siyah": {
+    "text": "Siyah olanı bul.",
+    "file": "assets/audio/renkler/ema/find-siyah.mp3"
+  },
+  "beyaz": {
+    "text": "Beyaz.",
+    "file": "assets/audio/renkler/ema/beyaz.mp3"
+  },
+  "intro-beyaz": {
+    "text": "Bu beyaz.",
+    "file": "assets/audio/renkler/ema/intro-beyaz.mp3"
+  },
+  "find-beyaz": {
+    "text": "Beyaz olanı bul.",
+    "file": "assets/audio/renkler/ema/find-beyaz.mp3"
+  },
+  "kahverengi": {
+    "text": "Kahverengi.",
+    "file": "assets/audio/renkler/ema/kahverengi.mp3"
+  },
+  "intro-kahverengi": {
+    "text": "Bu kahverengi.",
+    "file": "assets/audio/renkler/ema/intro-kahverengi.mp3"
+  },
+  "find-kahverengi": {
+    "text": "Kahverengi olanı bul.",
+    "file": "assets/audio/renkler/ema/find-kahverengi.mp3"
+  },
+  "gri": {
+    "text": "Gri.",
+    "file": "assets/audio/renkler/ema/gri.mp3"
+  },
+  "intro-gri": {
+    "text": "Bu gri.",
+    "file": "assets/audio/renkler/ema/intro-gri.mp3"
+  },
+  "find-gri": {
+    "text": "Gri olanı bul.",
+    "file": "assets/audio/renkler/ema/find-gri.mp3"
+  },
+  "bravo": {
+    "text": "Tebrikler!",
+    "file": "assets/audio/esini-bul/turkce/tebrikler.mp3"
+  }
+}
