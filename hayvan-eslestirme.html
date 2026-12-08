@@ -161,6 +161,10 @@
             min-width: 120px;
         }
 
+        .opt-btn[hidden] {
+            display: none;
+        }
+
         .opt-btn:hover {
             border-color: #a29bfe;
             transform: translateY(-2px);
@@ -605,6 +609,13 @@
             font-size: 5.5rem;
             filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
             line-height: 1;
+        }
+
+        .back-face .card-symbol {
+            color: #322064;
+            font-family: 'DejaVu Sans Mono', 'Courier New', monospace;
+            font-weight: 700;
+            filter: none;
         }
 
         /* --- Modal --- */
@@ -1249,6 +1260,29 @@
                 gap: 4px !important;
             }
         }
+        @media (max-width: 600px) {
+            .cards-grid.symbol-grid {
+                --symbol-columns: 5;
+                width: 100%;
+                max-width: 390px;
+                gap: 6px;
+            }
+
+            .symbol-grid.size-12,
+            .symbol-grid.size-16 {
+                --symbol-columns: 4;
+            }
+
+            .cards-grid.symbol-grid .memory-card {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1;
+            }
+
+            .cards-grid.symbol-grid .card-symbol {
+                font-size: clamp(1.4rem, 6vw, 2.25rem);
+            }
+        }
     </style>
 </head>
 
@@ -1257,9 +1291,9 @@
     <header>
         <h1>🃏 Eşini Bul</h1>
         <div class="header-buttons">
-            <button class="tts-toggle" id="tts-toggle" title="Seslendirme Aç/Kapat">
-                <span class="icon">🔊</span>
-                <span class="label">Seslendirme</span>
+            <button class="tts-toggle" id="tts-toggle" title="Sesi Aç/Kapat" aria-pressed="true">
+                <span class="icon" aria-hidden="true">🔊</span>
+                <span class="label">Ses</span>
             </button>
             <a href="index.html" class="home-btn">🏠 Çıkış</a>
         </div>
@@ -1277,6 +1311,8 @@
                     <button class="opt-btn" data-cat="fruits">🍎 Meyveler</button>
                     <button class="opt-btn" data-cat="vehicles">🚗 Taşıtlar</button>
                     <button class="opt-btn" data-cat="objects">⚽ Eşyalar</button>
+                    <button class="opt-btn" data-cat="digits">🔢 Rakamlar</button>
+                    <button class="opt-btn" data-cat="letters">🔤 Harfler</button>
                 </div>
             </div>
 
@@ -1295,6 +1331,7 @@
                     <button class="opt-btn" data-size="48">48 Kart</button>
                     <button class="opt-btn" data-size="52">52 Kart</button>
                     <button class="opt-btn" data-size="56">56 Kart</button>
+                    <button class="opt-btn" data-size="58" hidden>58 Kart</button>
                     <button class="opt-btn" data-size="60">60 Kart</button>
                 </div>
             </div>
@@ -1327,347 +1364,223 @@
 
     <script>
         // ============================================
-        // GÖRSEL VERİTABANI (Emoji Tabanlı - 30 öğe)
+        // KART KATEGORİLERİ
         // ============================================
         const categories = {
             animals: [
-                { name: 'Aslan', emoji: '🦁' },
-                { name: 'Fil', emoji: '🐘' },
-                { name: 'Zürafa', emoji: '🦒' },
-                { name: 'Zebra', emoji: '🦓' },
-                { name: 'Maymun', emoji: '🐵' },
-                { name: 'Köpek', emoji: '🐶' },
-                { name: 'Kedi', emoji: '🐱' },
-                { name: 'Tavşan', emoji: '🐰' },
-                { name: 'Ayı', emoji: '🐻' },
-                { name: 'Panda', emoji: '🐼' },
-                { name: 'Kaplan', emoji: '🐯' },
-                { name: 'Tilki', emoji: '🦊' },
-                { name: 'Kurt', emoji: '🐺' },
-                { name: 'Domuz', emoji: '🐷' },
-                { name: 'İnek', emoji: '🐮' },
-                { name: 'Fare', emoji: '🐭' },
-                { name: 'Koala', emoji: '🐨' },
-                { name: 'Penguen', emoji: '🐧' },
-                { name: 'Civciv', emoji: '🐥' },
-                { name: 'Baykuş', emoji: '🦉' },
-                { name: 'Kurbağa', emoji: '🐸' },
-                { name: 'Yunus', emoji: '🐬' },
-                { name: 'Balina', emoji: '🐳' },
-                { name: 'Köpekbalığı', emoji: '🦈' },
-                { name: 'Ahtapot', emoji: '🐙' },
-                { name: 'Kaplumbağa', emoji: '🐢' },
-                { name: 'Yılan', emoji: '🐍' },
-                { name: 'Timsah', emoji: '🐊' },
-                { name: 'Kartal', emoji: '🦅' },
-                { name: 'Papağan', emoji: '🦜' }
+                { name: 'Aslan', emoji: '🦁', audio: 'assets/audio/esini-bul/aslan.mp3' },
+                { name: 'Fil', emoji: '🐘', audio: 'assets/audio/gor-ve-sec/fil.mp3' },
+                { name: 'Zürafa', emoji: '🦒', audio: 'assets/audio/gor-ve-sec/zurafa.mp3' },
+                { name: 'Zebra', emoji: '🦓', audio: 'assets/audio/esini-bul/zebra.mp3' },
+                { name: 'Maymun', emoji: '🐵', audio: 'assets/audio/gor-ve-sec/maymun.mp3' },
+                { name: 'Köpek', emoji: '🐶', audio: 'assets/audio/esini-bul/kopek.mp3' },
+                { name: 'Kedi', emoji: '🐱', audio: 'assets/audio/esini-bul/kedi.mp3' },
+                { name: 'Tavşan', emoji: '🐰', audio: 'assets/audio/esini-bul/tavsan.mp3' },
+                { name: 'Ayı', emoji: '🐻', audio: 'assets/audio/esini-bul/ayi.mp3' },
+                { name: 'Panda', emoji: '🐼', audio: 'assets/audio/esini-bul/panda.mp3' },
+                { name: 'Kaplan', emoji: '🐯', audio: 'assets/audio/esini-bul/kaplan.mp3' },
+                { name: 'Tilki', emoji: '🦊', audio: 'assets/audio/esini-bul/tilki.mp3' },
+                { name: 'Kurt', emoji: '🐺', audio: 'assets/audio/esini-bul/kurt.mp3' },
+                { name: 'Domuz', emoji: '🐷', audio: 'assets/audio/esini-bul/domuz.mp3' },
+                { name: 'İnek', emoji: '🐮', audio: 'assets/audio/gor-ve-sec/inek.mp3' },
+                { name: 'Fare', emoji: '🐭', audio: 'assets/audio/gor-ve-sec/fare.mp3' },
+                { name: 'Koala', emoji: '🐨', audio: 'assets/audio/esini-bul/koala.mp3' },
+                { name: 'Penguen', emoji: '🐧', audio: 'assets/audio/gor-ve-sec/penguen.mp3' },
+                { name: 'Civciv', emoji: '🐥', audio: 'assets/audio/esini-bul/civciv.mp3' },
+                { name: 'Baykuş', emoji: '🦉', audio: 'assets/audio/esini-bul/baykus.mp3' },
+                { name: 'Kurbağa', emoji: '🐸', audio: 'assets/audio/esini-bul/kurbaga.mp3' },
+                { name: 'Yunus', emoji: '🐬', audio: 'assets/audio/esini-bul/yunus.mp3' },
+                { name: 'Balina', emoji: '🐳', audio: 'assets/audio/gor-ve-sec/balina.mp3' },
+                { name: 'Köpekbalığı', emoji: '🦈', audio: 'assets/audio/esini-bul/kopekbaligi.mp3' },
+                { name: 'Ahtapot', emoji: '🐙', audio: 'assets/audio/esini-bul/ahtapot.mp3' },
+                { name: 'Kaplumbağa', emoji: '🐢', audio: 'assets/audio/gor-ve-sec/kaplumbaga.mp3' },
+                { name: 'Yılan', emoji: '🐍', audio: 'assets/audio/esini-bul/yilan.mp3' },
+                { name: 'Timsah', emoji: '🐊', audio: 'assets/audio/esini-bul/timsah.mp3' },
+                { name: 'Kartal', emoji: '🦅', audio: 'assets/audio/esini-bul/kartal.mp3' },
+                { name: 'Papağan', emoji: '🦜', audio: 'assets/audio/esini-bul/papagan.mp3' }
             ],
             fruits: [
-                { name: 'Elma', emoji: '🍎' },
-                { name: 'Muz', emoji: '🍌' },
-                { name: 'Portakal', emoji: '🍊' },
-                { name: 'Üzüm', emoji: '🍇' },
-                { name: 'Çilek', emoji: '🍓' },
-                { name: 'Karpuz', emoji: '🍉' },
-                { name: 'Kiraz', emoji: '🍒' },
-                { name: 'Şeftali', emoji: '🍑' },
-                { name: 'Armut', emoji: '🍐' },
-                { name: 'Limon', emoji: '🍋' },
-                { name: 'Ananas', emoji: '🍍' },
-                { name: 'Kavun', emoji: '🍈' },
-                { name: 'Hindistan Cevizi', emoji: '🥥' },
-                { name: 'Avokado', emoji: '🥑' },
-                { name: 'Mango', emoji: '🥭' },
-                { name: 'Kivi', emoji: '🥝' },
-                { name: 'Yaban Mersini', emoji: '🫐' },
-                { name: 'Domates', emoji: '🍅' },
-                { name: 'Patlıcan', emoji: '🍆' },
-                { name: 'Havuç', emoji: '🥕' },
-                { name: 'Mısır', emoji: '🌽' },
-                { name: 'Biber', emoji: '🌶️' },
-                { name: 'Salatalık', emoji: '🥒' },
-                { name: 'Brokoli', emoji: '🥦' },
-                { name: 'Sarımsak', emoji: '🧄' },
-                { name: 'Soğan', emoji: '🧅' },
-                { name: 'Patates', emoji: '🥔' },
-                { name: 'Mantar', emoji: '🍄' },
-                { name: 'Fıstık', emoji: '🥜' },
-                { name: 'Kestane', emoji: '🌰' }
+                { name: 'Elma', emoji: '🍎', audio: 'assets/audio/gor-ve-sec/elma.mp3' },
+                { name: 'Muz', emoji: '🍌', audio: 'assets/audio/gor-ve-sec/muz.mp3' },
+                { name: 'Portakal', emoji: '🍊', audio: 'assets/audio/gor-ve-sec/portakal.mp3' },
+                { name: 'Üzüm', emoji: '🍇', audio: 'assets/audio/gor-ve-sec/uzum.mp3' },
+                { name: 'Çilek', emoji: '🍓', audio: 'assets/audio/esini-bul/cilek.mp3' },
+                { name: 'Karpuz', emoji: '🍉', audio: 'assets/audio/gor-ve-sec/karpuz.mp3' },
+                { name: 'Kiraz', emoji: '🍒', audio: 'assets/audio/esini-bul/kiraz.mp3' },
+                { name: 'Şeftali', emoji: '🍑', audio: 'assets/audio/esini-bul/seftali.mp3' },
+                { name: 'Armut', emoji: '🍐', audio: 'assets/audio/gor-ve-sec/armut.mp3' },
+                { name: 'Limon', emoji: '🍋', audio: 'assets/audio/gor-ve-sec/limon.mp3' },
+                { name: 'Ananas', emoji: '🍍', audio: 'assets/audio/esini-bul/ananas.mp3' },
+                { name: 'Kavun', emoji: '🍈', audio: 'assets/audio/esini-bul/kavun.mp3' },
+                { name: 'Hindistan Cevizi', emoji: '🥥', audio: 'assets/audio/esini-bul/hindistancevizi.mp3' },
+                { name: 'Avokado', emoji: '🥑', audio: 'assets/audio/esini-bul/avokado.mp3' },
+                { name: 'Mango', emoji: '🥭', audio: 'assets/audio/esini-bul/mango.mp3' },
+                { name: 'Kivi', emoji: '🥝', audio: 'assets/audio/esini-bul/kivi.mp3' },
+                { name: 'Yaban Mersini', emoji: '🫐', audio: 'assets/audio/esini-bul/yabanmersini.mp3' },
+                { name: 'Domates', emoji: '🍅', audio: 'assets/audio/esini-bul/domates.mp3' },
+                { name: 'Patlıcan', emoji: '🍆', audio: 'assets/audio/esini-bul/patlican.mp3' },
+                { name: 'Havuç', emoji: '🥕', audio: 'assets/audio/gor-ve-sec/havuc.mp3' },
+                { name: 'Mısır', emoji: '🌽', audio: 'assets/audio/esini-bul/misir.mp3' },
+                { name: 'Biber', emoji: '🌶️', audio: 'assets/audio/esini-bul/biber.mp3' },
+                { name: 'Salatalık', emoji: '🥒', audio: 'assets/audio/esini-bul/salatalik.mp3' },
+                { name: 'Brokoli', emoji: '🥦', audio: 'assets/audio/esini-bul/brokoli.mp3' },
+                { name: 'Sarımsak', emoji: '🧄', audio: 'assets/audio/esini-bul/sarimsak.mp3' },
+                { name: 'Soğan', emoji: '🧅', audio: 'assets/audio/esini-bul/sogan.mp3' },
+                { name: 'Patates', emoji: '🥔', audio: 'assets/audio/esini-bul/patates.mp3' },
+                { name: 'Mantar', emoji: '🍄', audio: 'assets/audio/esini-bul/mantar.mp3' },
+                { name: 'Fıstık', emoji: '🥜', audio: 'assets/audio/esini-bul/fistik.mp3' },
+                { name: 'Kestane', emoji: '🌰', audio: 'assets/audio/esini-bul/kestane.mp3' }
             ],
             vehicles: [
-                { name: 'Araba', emoji: '🚗' },
-                { name: 'Otobüs', emoji: '🚌' },
-                { name: 'Uçak', emoji: '✈️' },
-                { name: 'Gemi', emoji: '🚢' },
-                { name: 'Tren', emoji: '🚂' },
-                { name: 'Bisiklet', emoji: '🚲' },
-                { name: 'Motosiklet', emoji: '🏍️' },
-                { name: 'Helikopter', emoji: '🚁' },
-                { name: 'Roket', emoji: '🚀' },
-                { name: 'Taksi', emoji: '🚕' },
-                { name: 'Ambulans', emoji: '🚑' },
-                { name: 'İtfaiye', emoji: '🚒' },
-                { name: 'Polis', emoji: '🚓' },
-                { name: 'Kamyon', emoji: '🚚' },
-                { name: 'Traktör', emoji: '🚜' },
-                { name: 'Metro', emoji: '🚇' },
-                { name: 'Tramvay', emoji: '🚊' },
-                { name: 'Kayak', emoji: '🛷' },
-                { name: 'Yelkenli', emoji: '⛵' },
-                { name: 'Scooter', emoji: '🛴' },
-                { name: 'Minibüs', emoji: '🚐' },
-                { name: 'Spor Araba', emoji: '🏎️' },
-                { name: 'Kano', emoji: '🛶' },
-                { name: 'Ufo', emoji: '🛸' },
-                { name: 'Paraşüt', emoji: '🪂' },
-                { name: 'Teleferik', emoji: '🚠' },
-                { name: 'Feribot', emoji: '⛴️' },
-                { name: 'Tekerlekli Sandalye', emoji: '🦽' },
-                { name: 'Sepetli Bisiklet', emoji: '🛺' },
-                { name: 'Hız Treni', emoji: '🚄' }
+                { name: 'Araba', emoji: '🚗', audio: 'assets/audio/esini-bul/araba.mp3' },
+                { name: 'Otobüs', emoji: '🚌', audio: 'assets/audio/gor-ve-sec/otobus.mp3' },
+                { name: 'Uçak', emoji: '✈️', audio: 'assets/audio/gor-ve-sec/ucak.mp3' },
+                { name: 'Gemi', emoji: '🚢', audio: 'assets/audio/gor-ve-sec/gemi.mp3' },
+                { name: 'Tren', emoji: '🚂', audio: 'assets/audio/gor-ve-sec/tren.mp3' },
+                { name: 'Bisiklet', emoji: '🚲', audio: 'assets/audio/gor-ve-sec/bisiklet.mp3' },
+                { name: 'Motosiklet', emoji: '🏍️', audio: 'assets/audio/esini-bul/motosiklet.mp3' },
+                { name: 'Helikopter', emoji: '🚁', audio: 'assets/audio/gor-ve-sec/helikopter.mp3' },
+                { name: 'Roket', emoji: '🚀', audio: 'assets/audio/esini-bul/roket.mp3' },
+                { name: 'Taksi', emoji: '🚕', audio: 'assets/audio/esini-bul/taksi.mp3' },
+                { name: 'Ambulans', emoji: '🚑', audio: 'assets/audio/esini-bul/ambulans.mp3' },
+                { name: 'İtfaiye', emoji: '🚒', audio: 'assets/audio/esini-bul/itfaiye.mp3' },
+                { name: 'Polis', emoji: '🚓', audio: 'assets/audio/esini-bul/polis.mp3' },
+                { name: 'Kamyon', emoji: '🚚', audio: 'assets/audio/gor-ve-sec/kamyon.mp3' },
+                { name: 'Traktör', emoji: '🚜', audio: 'assets/audio/gor-ve-sec/traktor.mp3' },
+                { name: 'Metro', emoji: '🚇', audio: 'assets/audio/esini-bul/metro.mp3' },
+                { name: 'Tramvay', emoji: '🚊', audio: 'assets/audio/esini-bul/tramvay.mp3' },
+                { name: 'Kayak', emoji: '🛷', audio: 'assets/audio/esini-bul/kayak.mp3' },
+                { name: 'Yelkenli', emoji: '⛵', audio: 'assets/audio/esini-bul/yelkenli.mp3' },
+                { name: 'Scooter', emoji: '🛴', audio: 'assets/audio/esini-bul/scooter.mp3' },
+                { name: 'Minibüs', emoji: '🚐', audio: 'assets/audio/esini-bul/minibus.mp3' },
+                { name: 'Spor Araba', emoji: '🏎️', audio: 'assets/audio/esini-bul/sporaraba.mp3' },
+                { name: 'Kano', emoji: '🛶', audio: 'assets/audio/esini-bul/kano.mp3' },
+                { name: 'Ufo', emoji: '🛸', audio: 'assets/audio/esini-bul/ufo.mp3' },
+                { name: 'Paraşüt', emoji: '🪂', audio: 'assets/audio/esini-bul/parasut.mp3' },
+                { name: 'Teleferik', emoji: '🚠', audio: 'assets/audio/esini-bul/teleferik.mp3' },
+                { name: 'Feribot', emoji: '⛴️', audio: 'assets/audio/esini-bul/feribot.mp3' },
+                { name: 'Tekerlekli Sandalye', emoji: '🦽', audio: 'assets/audio/esini-bul/tekerleklisandalye.mp3' },
+                { name: 'Sepetli Bisiklet', emoji: '🛺', audio: 'assets/audio/esini-bul/sepetlibisiklet.mp3' },
+                { name: 'Hız Treni', emoji: '🚄', audio: 'assets/audio/esini-bul/hiztreni.mp3' }
             ],
             objects: [
-                { name: 'Top', emoji: '⚽' },
-                { name: 'Basketbol', emoji: '🏀' },
-                { name: 'Kitap', emoji: '📚' },
-                { name: 'Saat', emoji: '⏰' },
-                { name: 'Telefon', emoji: '📱' },
-                { name: 'Bilgisayar', emoji: '💻' },
-                { name: 'Kamera', emoji: '📷' },
-                { name: 'Şemsiye', emoji: '☂️' },
-                { name: 'Anahtar', emoji: '🔑' },
-                { name: 'Ampul', emoji: '💡' },
-                { name: 'Hediye', emoji: '🎁' },
-                { name: 'Kalem', emoji: '✏️' },
-                { name: 'Gözlük', emoji: '👓' },
-                { name: 'Çanta', emoji: '👜' },
-                { name: 'Şapka', emoji: '🎩' },
-                { name: 'Müzik', emoji: '🎵' },
-                { name: 'Yıldız', emoji: '⭐' },
-                { name: 'Kalp', emoji: '❤️' },
-                { name: 'Gökkuşağı', emoji: '🌈' },
-                { name: 'Çiçek', emoji: '🌸' },
-                { name: 'Güneş', emoji: '☀️' },
-                { name: 'Ay', emoji: '🌙' },
-                { name: 'Bulut', emoji: '☁️' },
-                { name: 'Şimşek', emoji: '⚡' },
-                { name: 'Kar Tanesi', emoji: '❄️' },
-                { name: 'Ateş', emoji: '🔥' },
-                { name: 'Su Damlası', emoji: '💧' },
-                { name: 'Elmas', emoji: '💎' },
-                { name: 'Taç', emoji: '👑' },
-                { name: 'Balon', emoji: '🎈' }
-            ]
+                { name: 'Top', emoji: '⚽', audio: 'assets/audio/gor-ve-sec/top.mp3' },
+                { name: 'Basketbol', emoji: '🏀', audio: 'assets/audio/esini-bul/basketbol.mp3' },
+                { name: 'Kitap', emoji: '📚', audio: 'assets/audio/esini-bul/kitap.mp3' },
+                { name: 'Saat', emoji: '⏰', audio: 'assets/audio/gor-ve-sec/saat.mp3' },
+                { name: 'Telefon', emoji: '📱', audio: 'assets/audio/gor-ve-sec/telefon.mp3' },
+                { name: 'Bilgisayar', emoji: '💻', audio: 'assets/audio/gor-ve-sec/bilgisayar.mp3' },
+                { name: 'Kamera', emoji: '📷', audio: 'assets/audio/gor-ve-sec/kamera.mp3' },
+                { name: 'Şemsiye', emoji: '☂️', audio: 'assets/audio/gor-ve-sec/semsiye.mp3' },
+                { name: 'Anahtar', emoji: '🔑', audio: 'assets/audio/esini-bul/anahtar.mp3' },
+                { name: 'Ampul', emoji: '💡', audio: 'assets/audio/esini-bul/ampul.mp3' },
+                { name: 'Hediye', emoji: '🎁', audio: 'assets/audio/esini-bul/hediye.mp3' },
+                { name: 'Kalem', emoji: '✏️', audio: 'assets/audio/esini-bul/kalem.mp3' },
+                { name: 'Gözlük', emoji: '👓', audio: 'assets/audio/gor-ve-sec/gozluk.mp3' },
+                { name: 'Çanta', emoji: '👜', audio: 'assets/audio/gor-ve-sec/canta.mp3' },
+                { name: 'Şapka', emoji: '🎩', audio: 'assets/audio/gor-ve-sec/sapka.mp3' },
+                { name: 'Müzik', emoji: '🎵', audio: 'assets/audio/esini-bul/muzik.mp3' },
+                { name: 'Yıldız', emoji: '⭐', audio: 'assets/audio/esini-bul/yildiz.mp3' },
+                { name: 'Kalp', emoji: '❤️', audio: 'assets/audio/esini-bul/kalp.mp3' },
+                { name: 'Gökkuşağı', emoji: '🌈', audio: 'assets/audio/gor-ve-sec/gokkusagi.mp3' },
+                { name: 'Çiçek', emoji: '🌸', audio: 'assets/audio/gor-ve-sec/cicek.mp3' },
+                { name: 'Güneş', emoji: '☀️', audio: 'assets/audio/gor-ve-sec/gunes.mp3' },
+                { name: 'Ay', emoji: '🌙', audio: 'assets/audio/esini-bul/ay.mp3' },
+                { name: 'Bulut', emoji: '☁️', audio: 'assets/audio/gor-ve-sec/bulut.mp3' },
+                { name: 'Şimşek', emoji: '⚡', audio: 'assets/audio/esini-bul/simsek.mp3' },
+                { name: 'Kar Tanesi', emoji: '❄️', audio: 'assets/audio/esini-bul/kartanesi.mp3' },
+                { name: 'Ateş', emoji: '🔥', audio: 'assets/audio/esini-bul/ates.mp3' },
+                { name: 'Su Damlası', emoji: '💧', audio: 'assets/audio/esini-bul/sudamlasi.mp3' },
+                { name: 'Elmas', emoji: '💎', audio: 'assets/audio/esini-bul/elmas.mp3' },
+                { name: 'Taç', emoji: '👑', audio: 'assets/audio/esini-bul/tac.mp3' },
+                { name: 'Balon', emoji: '🎈', audio: 'assets/audio/gor-ve-sec/balon.mp3' }
+            ],
+            digits: ['sifir', 'bir', 'iki', 'uc', 'dort', 'bes', 'alti', 'yedi', 'sekiz', 'dokuz'].map((key, digit) => ({
+                name: String(digit),
+                symbol: String(digit),
+                audio: `sayi-treni-seferi/audio/tokens/${key}.wav`
+            })),
+            letters: [...'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'].map((letter, index) => ({
+                name: letter,
+                symbol: letter,
+                audio: `assets/audio/esini-bul/harf-${index + 1}.mp3`
+            }))
         };
 
         // ============================================
-        // TTS KONTROL SİSTEMİ
+        // SES SİSTEMİ
         // ============================================
-        let ttsEnabled = true;
-        const ttsToggleBtn = document.getElementById('tts-toggle');
+        let soundEnabled = true;
+        let audioContext;
+        let effectVolume;
+        const voicePlayer = new Audio();
+        let finishVoice;
+        const soundToggle = document.getElementById('tts-toggle');
 
-        ttsToggleBtn.addEventListener('click', () => {
-            ttsEnabled = !ttsEnabled;
-            if (ttsEnabled) {
-                ttsToggleBtn.classList.remove('off');
-                ttsToggleBtn.querySelector('.icon').textContent = '🔊';
-            } else {
-                ttsToggleBtn.classList.add('off');
-                ttsToggleBtn.querySelector('.icon').textContent = '🔇';
-            }
+        soundToggle.addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            soundToggle.classList.toggle('off', !soundEnabled);
+            soundToggle.setAttribute('aria-pressed', soundEnabled);
+            soundToggle.querySelector('.icon').textContent = soundEnabled ? '🔊' : '🔇';
+            if (effectVolume) effectVolume.gain.value = Number(soundEnabled);
+            if (!soundEnabled) finishVoice?.();
         });
 
-        // ============================================
-        // SES SİSTEMİ (AudioContext API - Harici Dosya Yok!)
-        // ============================================
-        let audioContext = null;
-
         function initAudio() {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+
             if (!audioContext) {
-                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                audioContext = new AudioContext();
+                effectVolume = audioContext.createGain();
+                effectVolume.gain.value = Number(soundEnabled);
+                effectVolume.connect(audioContext.destination);
             }
             if (audioContext.state === 'suspended') {
-                audioContext.resume();
+                audioContext.resume().catch(() => {});
             }
         }
 
-        // Kart Çevirme Sesi (Hafif Click)
-        function playFlipSound() {
-            if (!audioContext) return;
+        function playTone(from, to, duration, volume) {
+            if (!soundEnabled || !audioContext) return;
+
             const osc = audioContext.createOscillator();
             const gain = audioContext.createGain();
-
+            const start = audioContext.currentTime;
+            const end = start + duration;
+            osc.frequency.setValueAtTime(from, start);
+            osc.frequency.exponentialRampToValueAtTime(to, end);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(volume, start + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, end);
             osc.connect(gain);
-            gain.connect(audioContext.destination);
-
-            osc.frequency.setValueAtTime(800, audioContext.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(400, audioContext.currentTime + 0.08);
-            osc.type = 'sine';
-
-            gain.gain.setValueAtTime(0.15, audioContext.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.08);
-
-            osc.start(audioContext.currentTime);
-            osc.stop(audioContext.currentTime + 0.08);
+            gain.connect(effectVolume);
+            osc.start(start);
+            osc.stop(end);
         }
 
-        // Doğru Eşleşme Sesi (Neşeli Ding - Major Akor)
-        function playMatchSound() {
-            if (!audioContext) return;
-            const notes = [523.25, 659.25, 783.99]; // C5, E5, G5 (Major akor)
+        function playVoice(src) {
+            if (!soundEnabled) return Promise.resolve();
 
-            notes.forEach((freq, i) => {
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
+            return new Promise(resolve => {
+                const finish = () => {
+                    if (finishVoice !== finish) return;
 
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
+                    clearTimeout(timeout);
+                    voicePlayer.removeEventListener('ended', finish);
+                    voicePlayer.removeEventListener('error', finish);
+                    voicePlayer.pause();
+                    finishVoice = undefined;
+                    resolve();
+                };
 
-                osc.frequency.setValueAtTime(freq, audioContext.currentTime);
-                osc.type = 'sine';
-
-                const startTime = audioContext.currentTime + (i * 0.08);
-                gain.gain.setValueAtTime(0, startTime);
-                gain.gain.linearRampToValueAtTime(0.2, startTime + 0.02);
-                gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.4);
-
-                osc.start(startTime);
-                osc.stop(startTime + 0.4);
+                const timeout = setTimeout(finish, 5000);
+                finishVoice = finish;
+                voicePlayer.addEventListener('ended', finish);
+                voicePlayer.addEventListener('error', finish);
+                voicePlayer.src = src;
+                voicePlayer.play().catch(finish);
             });
-        }
-
-        // Yanlış Eşleşme Sesi (Tok Buzz)
-        function playErrorSound() {
-            if (!audioContext) return;
-            const osc = audioContext.createOscillator();
-            const gain = audioContext.createGain();
-
-            osc.connect(gain);
-            gain.connect(audioContext.destination);
-
-            osc.frequency.setValueAtTime(150, audioContext.currentTime);
-            osc.type = 'sawtooth';
-
-            gain.gain.setValueAtTime(0.15, audioContext.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.25);
-
-            osc.start(audioContext.currentTime);
-            osc.stop(audioContext.currentTime + 0.25);
-        }
-
-        // Kazanma Sesi (Fanfar)
-        function playWinSound() {
-            if (!audioContext) return;
-            const melody = [523.25, 587.33, 659.25, 783.99, 880, 1046.50];
-
-            melody.forEach((freq, i) => {
-                const osc = audioContext.createOscillator();
-                const gain = audioContext.createGain();
-
-                osc.connect(gain);
-                gain.connect(audioContext.destination);
-
-                osc.frequency.setValueAtTime(freq, audioContext.currentTime);
-                osc.type = 'triangle';
-
-                const startTime = audioContext.currentTime + (i * 0.12);
-                gain.gain.setValueAtTime(0, startTime);
-                gain.gain.linearRampToValueAtTime(0.25, startTime + 0.03);
-                gain.gain.exponentialRampToValueAtTime(0.01, startTime + 0.5);
-
-                osc.start(startTime);
-                osc.stop(startTime + 0.5);
-            });
-        }
-
-        // ============================================
-        // KONUŞMA SİSTEMİ (TTS - Kontrollü)
-        // ============================================
-        let _ttsVoice = null;
-        let _ttsVoicesLoaded = false;
-        function _loadTTSVoice() {
-            const voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-            if (voices.length === 0) return;
-            const trVoices = voices.filter(v => v.lang === 'tr-TR' || v.lang.startsWith('tr'));
-            const googleVoice = trVoices.find(v => v.name.includes('Google'));
-            _ttsVoice = googleVoice || trVoices[0] || null;
-            _ttsVoicesLoaded = true;
-            if (_ttsVoice) console.log('🗣️ Voice:', _ttsVoice.name);
-        }
-
-        const AI_AUDIO_BASE = 'assets/audio/gor-ve-sec';
-        let _ttsAudioPlayer = null;
-        const _failedWordAudio = new Set();
-
-        function normalizeAudioKey(str) {
-            return String(str || '')
-                .replace(/I/g, 'ı')
-                .replace(/İ/g, 'i')
-                .toLowerCase()
-                .replace(/ç/g, 'c')
-                .replace(/ğ/g, 'g')
-                .replace(/ı/g, 'i')
-                .replace(/ö/g, 'o')
-                .replace(/ş/g, 's')
-                .replace(/ü/g, 'u')
-                .replace(/[^a-z0-9]/g, '');
-        }
-
-        function stopChildFriendlyAudio() {
-            if (!_ttsAudioPlayer) return;
-            _ttsAudioPlayer.pause();
-            _ttsAudioPlayer.currentTime = 0;
-            _ttsAudioPlayer = null;
-        }
-
-        function speakFallbackTTS(text) {
-            if (!window.speechSynthesis) return;
-            stopChildFriendlyAudio();
-            window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = 'tr-TR';
-            utterance.rate = 0.9;
-            window.speechSynthesis.speak(utterance);
-        }
-
-        function speakWithChildFriendlyVoice(text) {
-            const key = normalizeAudioKey(text);
-            if (!key || _failedWordAudio.has(key)) {
-                speakFallbackTTS(text);
-                return;
-            }
-
-            stopChildFriendlyAudio();
-            if (window.speechSynthesis) window.speechSynthesis.cancel();
-
-            const audio = new Audio(`${AI_AUDIO_BASE}/${key}.mp3`);
-            _ttsAudioPlayer = audio;
-            let handled = false;
-
-            const fallbackToTTS = () => {
-                if (handled) return;
-                handled = true;
-                _failedWordAudio.add(key);
-                if (_ttsAudioPlayer === audio) _ttsAudioPlayer = null;
-                speakFallbackTTS(text);
-            };
-
-            audio.addEventListener('ended', () => {
-                if (_ttsAudioPlayer === audio) _ttsAudioPlayer = null;
-            }, { once: true });
-            audio.addEventListener('error', fallbackToTTS, { once: true });
-            audio.play().catch(fallbackToTTS);
-        }
-
-        function speakName(name) {
-            if (!ttsEnabled) return;
-            speakWithChildFriendlyVoice(name);
-        }
-
-        // Sesleri hazırla (Chrome async fix)
-        if (window.speechSynthesis) {
-            window.speechSynthesis.onvoiceschanged = _loadTTSVoice;
-            _loadTTSVoice();
         }
 
         // ============================================
@@ -1700,21 +1613,45 @@
         // ============================================
         // BUTON OLAY DİNLEYİCİLERİ
         // ============================================
-        document.querySelectorAll('#cat-btns .opt-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('#cat-btns .opt-btn').forEach(b => b.classList.remove('selected'));
-                this.classList.add('selected');
-                selectedCat = this.dataset.cat;
-            });
-        });
+        const categoryButtons = [...document.querySelectorAll('#cat-btns .opt-btn')];
+        const sizeButtons = [...document.querySelectorAll('#size-btns .opt-btn')];
 
-        document.querySelectorAll('#size-btns .opt-btn').forEach(btn => {
-            btn.addEventListener('click', function () {
-                document.querySelectorAll('#size-btns .opt-btn').forEach(b => b.classList.remove('selected'));
-                this.classList.add('selected');
-                selectedSize = parseInt(this.dataset.size);
+        function updateOptions() {
+            const category = categories[selectedCat];
+            const availableSizes = sizeButtons.filter(btn => {
+                const size = Number(btn.dataset.size);
+                btn.hidden = size > category.length * 2 || (size === 58 && selectedCat !== 'letters');
+                return !btn.hidden;
+            });
+            if (!availableSizes.some(btn => Number(btn.dataset.size) === selectedSize)) {
+                selectedSize = Number(availableSizes.at(-1).dataset.size);
+            }
+
+            categoryButtons.forEach(btn => {
+                const selected = btn.dataset.cat === selectedCat;
+                btn.classList.toggle('selected', selected);
+                btn.setAttribute('aria-pressed', selected);
+            });
+            sizeButtons.forEach(btn => {
+                const selected = Number(btn.dataset.size) === selectedSize;
+                btn.classList.toggle('selected', selected);
+                btn.setAttribute('aria-pressed', selected);
+            });
+        }
+
+        categoryButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedCat = btn.dataset.cat;
+                updateOptions();
             });
         });
+        sizeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedSize = Number(btn.dataset.size);
+                updateOptions();
+            });
+        });
+        updateOptions();
 
         startBtn.addEventListener('click', startGame);
         replayBtn.addEventListener('click', () => location.reload());
@@ -1758,8 +1695,9 @@
             // Eski boyut sınıflarını temizle
             grid.className = 'cards-grid';
 
-            // Boyut sınıfını ekle
-            grid.classList.add(`size-${selectedSize}`);
+            // 58 ve 60 kart aynı ızgara ölçülerini kullanır.
+            const gridSize = selectedSize === 58 ? 60 : selectedSize;
+            grid.classList.add(`size-${gridSize}`);
 
             // Sütun sayısını belirle
             let cols = 4;
@@ -1775,11 +1713,15 @@
             else if (selectedSize === 48) cols = 8;
             else if (selectedSize === 52) cols = 13;
             else if (selectedSize === 56) cols = 8;
-            else if (selectedSize === 60) cols = 10;
-            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            else if (gridSize === 60) cols = 10;
+            const items = categories[selectedCat];
+            const hasSymbols = Boolean(items[0].symbol);
+            grid.classList.toggle('symbol-grid', hasSymbols);
+            grid.style.gridTemplateColumns = hasSymbols
+                ? `repeat(var(--symbol-columns, ${cols}), minmax(0, 1fr))`
+                : `repeat(${cols}, 1fr)`;
 
             // === BENZERSİZ ÇİFT SEÇİMİ ===
-            const items = categories[selectedCat];
             const pairsNeeded = selectedSize / 2;
 
             const uniqueItems = getUniqueRandomItems(items, pairsNeeded);
@@ -1797,16 +1739,20 @@
                 const card = document.createElement('div');
                 card.classList.add('memory-card');
                 card.dataset.name = item.name;
+                card.dataset.audio = item.audio;
 
                 // Ön Yüz (Kapalı - BEYAZ)
                 const frontFace = document.createElement('div');
                 frontFace.classList.add('front-face');
                 frontFace.innerHTML = '❓';
 
-                // Arka Yüz (BÜYÜK Emoji)
+                // Arka yüz (görsel, rakam veya harf)
                 const backFace = document.createElement('div');
                 backFace.classList.add('back-face');
-                backFace.innerHTML = `<span class="emoji">${item.emoji}</span>`;
+                const faceContent = document.createElement('span');
+                faceContent.className = item.symbol ? 'emoji card-symbol' : 'emoji';
+                faceContent.textContent = item.symbol ?? item.emoji;
+                backFace.appendChild(faceContent);
 
                 card.appendChild(frontFace);
                 card.appendChild(backFace);
@@ -1827,9 +1773,8 @@
             if (this.classList.contains('matched')) return;
 
             this.classList.add('flipped');
-            playFlipSound();
-
             if (!hasFlippedCard) {
+                playTone(680, 430, 0.07, 0.035);
                 hasFlippedCard = true;
                 firstCard = this;
                 return;
@@ -1854,25 +1799,20 @@
             }
         }
 
-        function disableCards() {
+        async function disableCards() {
             lockBoard = true;
 
-            setTimeout(() => {
-                playMatchSound();
+            const voice = playVoice(firstCard.dataset.audio);
+            await new Promise(resolve => setTimeout(resolve, 400));
+            firstCard.classList.add('matched');
+            secondCard.classList.add('matched');
+            matchedPairs++;
 
-                firstCard.classList.add('matched');
-                secondCard.classList.add('matched');
-
-                // İsmi seslendir (TTS - sadece aktifse)
-                speakName(firstCard.dataset.name);
-
-                matchedPairs++;
-                if (matchedPairs === selectedSize / 2) {
-                    endGame();
-                }
-
-                resetBoard();
-            }, 400);
+            const won = matchedPairs === selectedSize / 2;
+            if (won) clearInterval(timerInterval);
+            await voice;
+            resetBoard();
+            if (won) endGame();
         }
 
         function unflipCards() {
@@ -1880,7 +1820,7 @@
 
             // Hemen yanlış efekti göster
             setTimeout(() => {
-                playErrorSound();
+                playTone(290, 180, 0.18, 0.045);
                 firstCard.classList.add('wrong');
                 secondCard.classList.add('wrong');
             }, 300);
@@ -1916,53 +1856,43 @@
         // OYUN SONU
         // ============================================
         function endGame() {
-            clearInterval(timerInterval);
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 200,
+                    spread: 100,
+                    origin: { y: 0.6 },
+                    colors: ['#ff6b6b', '#feca57', '#48dbfb', '#1dd1a1', '#ff9ff3']
+                });
 
-            setTimeout(() => {
-                playWinSound();
-
-                if (typeof confetti === 'function') {
-                    confetti({
-                        particleCount: 200,
-                        spread: 100,
-                        origin: { y: 0.6 },
-                        colors: ['#ff6b6b', '#feca57', '#48dbfb', '#1dd1a1', '#ff9ff3']
-                    });
-
-                    setTimeout(() => {
-                        confetti({
-                            particleCount: 100,
-                            spread: 80,
-                            origin: { x: 0.2, y: 0.5 }
-                        });
-                        confetti({
-                            particleCount: 100,
-                            spread: 80,
-                            origin: { x: 0.8, y: 0.5 }
-                        });
-                    }, 300);
-                }
-
-                document.getElementById('final-time').textContent = timerDisplay.textContent;
-                document.getElementById('final-moves').textContent = moves;
-
-                let stars = '⭐';
-                const optimalMoves = selectedSize;
-                if (moves <= optimalMoves) {
-                    stars = '⭐⭐⭐';
-                } else if (moves <= optimalMoves * 1.5) {
-                    stars = '⭐⭐';
-                }
-                document.getElementById('stars').textContent = stars;
-
-                winModal.style.display = 'flex';
-
-                // Tebrik mesajı (TTS aktifse)
                 setTimeout(() => {
-                    speakName('Tebrikler! Hepsini buldun!');
-                }, 500);
+                    confetti({
+                        particleCount: 100,
+                        spread: 80,
+                        origin: { x: 0.2, y: 0.5 }
+                    });
+                    confetti({
+                        particleCount: 100,
+                        spread: 80,
+                        origin: { x: 0.8, y: 0.5 }
+                    });
+                }, 300);
+            }
 
-            }, 600);
+            document.getElementById('final-time').textContent = timerDisplay.textContent;
+            document.getElementById('final-moves').textContent = moves;
+
+            let stars = '⭐';
+            const optimalMoves = selectedSize;
+            if (moves <= optimalMoves) {
+                stars = '⭐⭐⭐';
+            } else if (moves <= optimalMoves * 1.5) {
+                stars = '⭐⭐';
+            }
+            document.getElementById('stars').textContent = stars;
+
+            winModal.style.display = 'flex';
+
+            playVoice('assets/audio/esini-bul/tebrikler.mp3');
         }
     </script>
 <script>
