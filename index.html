@@ -8,8 +8,8 @@
     <meta name="description" content="Özel eğitim materyalleri, akademik bilgiler ve eğitici oyunlar platformu.">
     <meta name="google-site-verification" content="BuqZ9JRIqJjKYABHIYjmkj_zY4O7qXhCTbS8M6a5qJk" />
 
-    <link rel="stylesheet" href="css/oyun-vitrini.css?v=5">
-    <script defer src="js/oyun-vitrini.js?v=5"></script>
+    <link rel="stylesheet" href="css/oyun-vitrini.css?v=7">
+    <script defer src="js/oyun-vitrini.js?v=8"></script>
 </head>
 <body>
 
@@ -501,44 +501,129 @@
         </div>
     </section>
 
-    <!-- Content Section: Materyaller -->
-    <section id="materials" class="content-section">
-        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
-        <div class="content-header">
-            <h1>📂 Materyaller</h1>
-            <p>PDF'ler, sunular ve eğitim etkinlikleri</p>
-        </div>
+<section id="materials" class="content-section shell" aria-labelledby="materials-title">
+  <header class="materials-header">
+    <a class="materials-back" href="#oyunlar"><span aria-hidden="true">←</span> Oyunlara dön</a>
+    <h1 id="materials-title">Materyaller</h1>
+    <p>Çalışma kâğıtları ve özel eğitim kaynakları</p>
+  </header>
 
-        <!-- Category Tabs -->
-        <div class="materials-categories" hidden>
-            <button class="category-tab" type="button" data-material-filter="all" aria-pressed="true">📚 Tümü</button>
-            <button class="category-tab" type="button" data-material-filter="pdf" aria-pressed="false">📄 PDF</button>
-            <button class="category-tab" type="button" data-material-filter="ppt" aria-pressed="false">📊 Sunu</button>
-            <button class="category-tab" type="button" data-material-filter="activity" aria-pressed="false">🎯 Etkinlik</button>
-            <button class="category-tab" type="button" data-material-filter="doc" aria-pressed="false">📝 Doküman</button>
-        </div>
+  <div class="materials-toolbar">
+    <div class="materials-categories" role="group" aria-label="Materyal kategorisi" hidden>
+      <button type="button" data-material-filter="all" aria-pressed="true">Tümü</button>
+      <button type="button" data-material-filter="activity" aria-pressed="false">Etkinlik</button>
+      <button type="button" data-material-filter="pdf" aria-pressed="false">PDF</button>
+      <button type="button" data-material-filter="ppt" aria-pressed="false">Sunu</button>
+      <button type="button" data-material-filter="doc" aria-pressed="false">Doküman</button>
+    </div>
+    <p class="materials-status" role="status"></p>
+  </div>
 
-        <!-- Materials Grid -->
-        <div class="materials-grid" id="materialsGrid">
-            <!-- Özel Eğitim Yönetmeliği -->
-            <div class="material-card" data-category="pdf">
-                <div class="material-icon pdf">📄</div>
-                <span class="material-tag">PDF</span>
-                <h3>Özel Eğitim Yönetmeliği</h3>
-                <p>Özel eğitim hizmetleri hakkında resmi yönetmelik</p>
-                <a href="materyaller/06110901_yonetmelik06.02.2025.pdf" target="_blank" class="download-btn">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="7 10 12 15 17 10"></polyline>
-                        <line x1="12" x2="12" y1="15" y2="3"></line>
-                    </svg>
-                    İndir
-                </a>
-            </div>
+  <div class="materials-list">
+    <article class="material-card material-document" data-category="pdf" aria-labelledby="regulation-title">
+      <span class="material-format">PDF</span>
+      <div class="material-document-copy">
+        <h2 id="regulation-title">Özel Eğitim Yönetmeliği</h2>
+        <p>Özel eğitim hizmetleri hakkında resmî yönetmelik.</p>
+      </div>
+      <div class="material-actions">
+        <a href="materyaller/06110901_yonetmelik06.02.2025.pdf" target="_blank" rel="noopener" aria-label="PDF’yi aç (yeni sekme)">PDF’yi aç</a>
+        <a href="materyaller/06110901_yonetmelik06.02.2025.pdf" download="ozel-egitim-yonetmeligi.pdf">PDF indir</a>
+      </div>
+    </article>
 
-            <!-- Daha fazla materyal eklemek için buraya yeni kartlar eklenecek -->
+    <section class="material-card activity-collection" data-category="activity" aria-labelledby="reading-worksheets-title">
+      <div class="activity-collection-heading">
+        <div>
+          <h2 id="reading-worksheets-title">Okuduğunu Anlama Cümleleri</h2>
+          <p>Önizlemek veya indirmek için bir sayfa seç.</p>
         </div>
+        <span class="activity-count">10 sayfa</span>
+      </div>
+      <ul class="activity-grid" role="list">
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-01.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-01.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-01.webp" alt="" width="537" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 1</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-02.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-02.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-02.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 2</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-03.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-03.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-03.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 3</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-04.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-04.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-04.webp" alt="" width="537" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 4</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-05.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-05.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-05.webp" alt="" width="537" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 5</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-06.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-06.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-06.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 6</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-07.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-07.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-07.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 7</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-08.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-08.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-08.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 8</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-09.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-09.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-09.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 9</span>
+          </a>
+        </li>
+        <li>
+          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-10.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-10.pdf">
+            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-10.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
+            <span>Sayfa 10</span>
+          </a>
+        </li>
+      </ul>
     </section>
+  </div>
+
+  <div class="materials-empty" hidden>
+    <h2>Bu kategoride henüz materyal yok</h2>
+    <button type="button">Tüm materyalleri göster</button>
+  </div>
+
+  <dialog class="activity-dialog" aria-labelledby="activity-dialog-title">
+    <header class="activity-dialog-header">
+      <h3 id="activity-dialog-title"></h3>
+      <form method="dialog">
+        <button class="activity-close" type="submit" aria-label="Önizlemeyi kapat" autofocus>×</button>
+      </form>
+    </header>
+    <div class="activity-downloads" role="group" aria-label="İndirme seçenekleri">
+      <a data-download="pdf" download>PDF indir</a>
+      <a data-download="image" download>Görseli indir</a>
+    </div>
+    <div class="activity-preview"></div>
+  </dialog>
+</section>
 
     <!-- Footer -->
     <footer class="site-footer">
