@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { games } from './oyunlar.mjs';
-import { materials, sheetAssetBase } from './icerik.mjs';
+import { listPageSize, paginate, readMaterialCatalog } from './materyaller.mjs';
 
 const origin = 'https://www.telimenegitim.com';
 const [base, ...options] = process.argv.slice(2);
@@ -39,7 +39,8 @@ const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => {
     assert.equal(parsed.origin, origin);
     return parsed.pathname;
 });
-assert.equal(paths.length, new Set(paths).size);
+const indexedPaths = new Set(paths);
+assert.equal(paths.length, indexedPaths.size);
 assert.equal(sitemap.includes('/index.html'), false);
 
 const robots = await (await get('/robots.txt', /text\/plain/)).text();
@@ -50,7 +51,10 @@ assert.doesNotMatch(robots, /^Disallow:/mi);
 const links = new Set();
 const images = new Set(['/assets/images/vitrin/paylasim.jpg']);
 const pdfs = new Set();
-const materialByPath = new Map(materials.map(material => [`/materyaller/${material.slug}/`, material]));
+const { materials, categories } = readMaterialCatalog();
+const materialByPath = new Map(materials.flatMap(material => paginate(material, material.items)).map(page => [page.path, page]));
+for (const path of materialByPath.keys()) assert.ok(indexedPaths.has(path), path);
+for (const category of categories) assert.ok(indexedPaths.has(category.path), category.path);
 const sitemapImages = new Map([...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)]
     .map(([, url, entry]) => [
         new URL(url).pathname,
@@ -82,9 +86,7 @@ await batches(paths, async path => {
         assert.equal(items.at(-1).item, origin + path, path);
         assert.deepEqual(items.map(item => item.position), items.map((_, index) => index + 1), path);
     }
-    if (path.startsWith('/oyunlar/') && path !== '/oyunlar/'
-        || path.startsWith('/materyaller/') && path !== '/materyaller/'
-        || path === '/matematik-calisma-kagidi.html') {
+    if (path.startsWith('/oyunlar/') && path !== '/oyunlar/' || path === '/matematik-calisma-kagidi.html') {
         const resource = schema['@graph'].find(node => node['@type'] === 'LearningResource');
         assert.equal(resource.url, origin + path, path);
         assert.ok(resource.educationalLevel && resource.teaches.length, path);
@@ -93,35 +95,42 @@ await batches(paths, async path => {
     if (series) {
         if (series.title) assert.ok(html.includes(`<title>${series.title}</title>`), path);
         const resource = schema['@graph'].find(node => node['@type'] === 'LearningResource');
-        assert.deepEqual(resource.author, { '@type': 'Person', ...series.author }, path);
-        assert.ok(html.includes(`${series.author.name} – ${series.author.jobTitle}`), path);
-        const shareUrl = origin + series.socialImage.path;
-        assert.ok(html.includes(`property="og:image" content="${shareUrl}"`), path);
-        assert.ok(html.includes(`name="twitter:image" content="${shareUrl}"`), path);
-        assert.deepEqual([resource.image.url, resource.image.width, resource.image.height], [shareUrl, 1200, 630]);
-        images.add(series.socialImage.path);
-        const originals = series.pages.map((_, index) =>
-            `${origin}${sheetAssetBase(series, index + 1)}.${series.imageExtension || 'webp'}`);
+        assert.equal(resource.url, origin + path, path);
+        if (series.author) assert.deepEqual(resource.author, { '@type': 'Person', ...series.author }, path);
+        if (series.socialImage) {
+            const shareUrl = origin + series.socialImage.path;
+            assert.ok(html.includes(`property="og:image" content="${shareUrl}"`), path);
+            assert.ok(html.includes(`name="twitter:image" content="${shareUrl}"`), path);
+            assert.equal(resource.image.url, shareUrl, path);
+            if (series.socialImage.width) assert.deepEqual([resource.image.width, resource.image.height], [1200, 630]);
+            images.add(series.socialImage.path);
+        }
+        const originals = series.entries.filter(item => item.image).map(item => origin + item.image.original);
         assert.deepEqual(sitemapImages.get(path), originals, path);
         for (const image of originals) assert.ok(html.includes(`href="${new URL(image).pathname}"`), image);
+        assert.equal((html.match(/class="activity-item"/g) ?? []).length, series.entries.length, path);
+        assert.ok(series.entries.length <= listPageSize, path);
+        for (const item of series.entries) assert.ok(html.includes(`href="${item.pdf}" download`), item.pdf);
         if (series.slug === '5n1k-calisma-kagidi') {
             assert.doesNotMatch(html, /material-facts|material-print-note|reading-text/, path);
         }
-        assert.match(html, /<img[^>]+alt="[^"]+"/);
-        for (const [, url] of html.matchAll(/(?:href|src|data-preview)="(\/materyaller\/[^"]+\.(?:jpe?g|webp))"/g)) {
+        if (originals.length) assert.match(html, /<img[^>]+alt="[^"]+"/);
+        for (const [, url] of html.matchAll(/(?:href|src|data-preview)="(\/materyaller\/[^"]+\.(?:jpe?g|webp|png))"/gi)) {
             images.add(url);
         }
     } else assert.deepEqual(sitemapImages.get(path), [], path);
     const game = games.find(game => path === `/oyunlar/${game.slug}/`);
-    for (const related of game?.related || []) assert.ok(html.includes(`href="${related}"`), path);
+    for (const related of game?.related || []) {
+        assert.equal(html.includes(`href="${related}"`), indexedPaths.has(related), path);
+    }
     for (const [, url] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#]*)"/g)) {
-        if (url.endsWith('.pdf')) pdfs.add(url);
-        else if (!/\.(?:jpe?g|webp)$/.test(url)) links.add(url);
+        if (/\.pdf$/i.test(url)) pdfs.add(url);
+        else if (!/\.(?:jpe?g|webp|png)$/i.test(url)) links.add(url);
     }
 });
 
 const launches = games.map(game => game.path);
-for (const path of links) assert.ok(paths.includes(path) || launches.includes(path), `Katalog dışındaki bağlantı: ${path}`);
+for (const path of links) assert.ok(indexedPaths.has(path) || launches.includes(path), `Katalog dışındaki bağlantı: ${path}`);
 await batches([...images], async url => {
     const response = await get(url, /image\//);
     await response.body.cancel();

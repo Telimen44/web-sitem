@@ -62,8 +62,8 @@ PageSpeed Insights API’si sorgu kotası nedeniyle 429 döndürdü. Bu nedenle 
 ## Bakım
 
 1. Yeni bir oyunda `seo/oyunlar.mjs` dosyasına kalıcı slug, çalışan oyun adresi, uygun konu, benzersiz başlık ve açıklama, hedef beceriler, öğrenci düzeyi ve öğretim önerisi ekleyin. Oynanış dosyası bağımsız klasördeyse katalog yolu `/klasor/` biçiminde biter ve derleme klasörü otomatik alır. Ana vitrine görselli kart eklemek için `index.html` içindeki mevcut kart yapısı kullanılabilir. Oyun rehberleri dizini ve sitemap katalogdan otomatik güncellenir.
-2. Yeni çalışma kâğıdı serisini `seo/icerik.mjs` içindeki `materials` listesine ekleyin. Materyal dizinine seri adını taşıyan toplu PDF, `sayfa-01.pdf`, tam WebP önizleme, `sayfa-01-300.webp` ve varsa özgün JPG dosyalarını yerleştirin. Farklı dosya klasörü için `assetDirectory` verilebilir. Alt metin, hedef beceri ve kullanım önerisi ekleyin. Derleme eksik dosyada hata verir.
-3. `npm run build` komutuyla `.site` çıktısını üretin. Yerelde dizini bir HTTP sunucusuyla açın ve `npm run test:seo -- http://127.0.0.1:3010` çalıştırın. Yetkili Vercel Preview’da aynı denetimi `--vercel --preview` seçenekleriyle çalıştırın. Sitemap her derlemede katalogdan oluşur.
+2. Yeni çalışma kâğıdı serisini `seo/materyal-katalogu/kayitlar/` altında bir JSON kaydı olarak ekleyin. PDF’leri ve varsa eş adlı önizleme görsellerini materyalin klasörüne yerleştirin. Ayrıntılar [Materyal kataloğu](materyal-katalogu.md) belgesindedir.
+3. `npm run build` komutuyla `.site` çıktısını üretin. Yerelde dizini bir HTTP sunucusuyla açın ve `npm run test:seo -- http://127.0.0.1:3010` çalıştırın. Yetkili Vercel Preview’da aynı denetimi `--vercel --preview` seçenekleriyle çalıştırın. Sitemap her derlemede katalogdan oluşur. Arşivin ölçek testleri `npm run test:materials` komutuyla çalıştırılır.
 4. `www` canonical adresini, mevcut bir slug’ı veya bir PDF yolunu değiştirirken eşdeğer hedefe 308 ekleyin. Sadece içerik gerçekten güncellendiğinde doğru bir tarih kaynağı kullanarak `lastmod` eklenebilir.
 
 ## Yayından sonra Google Search Console

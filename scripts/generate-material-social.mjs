@@ -4,13 +4,13 @@ import { fileURLToPath } from 'node:url';
 
 import { chromium } from 'playwright';
 
-import { materials, sheetAssetBase } from '../seo/icerik.mjs';
+import { readMaterialCatalog } from '../seo/materyaller.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
-const material = materials.find(item => item.slug === process.argv[2]);
+const material = readMaterialCatalog({ validateCovers: false }).materials.find(item => item.slug === process.argv[2]);
 const cover = material?.socialImage;
-if (!cover || cover.sheets?.length !== 2
-    || cover.sheets.some(number => !Number.isInteger(number) || number < 1 || number > material.pages.length)) {
+const sheets = cover?.sheets?.map(id => material.items.find(item => item.id === id)?.image?.original);
+if (sheets?.length !== 2 || sheets.some(path => !path)) {
     throw new Error('Kullanım: node scripts/generate-material-social.mjs <iki önizleme sayfası tanımlı seri slug’ı>');
 }
 
@@ -19,11 +19,11 @@ function escape(value) {
 }
 
 function asset(path) {
-    const type = path.endsWith('.webp') ? 'image/webp' : 'image/jpeg';
-    return `data:${type};base64,${readFileSync(join(root, path)).toString('base64')}`;
+    const type = path.toLowerCase().endsWith('.webp') ? 'image/webp' : path.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+    return `data:${type};base64,${readFileSync(join(root, decodeURIComponent(path))).toString('base64')}`;
 }
 
-const sheets = cover.sheets.map(number => asset(`${sheetAssetBase(material, number)}.${material.imageExtension || 'webp'}`));
+const [first, second] = sheets.map(asset);
 const headline = (cover.headline || [material.name]).map(escape).join('<br>');
 const destination = join(root, cover.path);
 const html = `<!doctype html>
@@ -51,8 +51,8 @@ const html = `<!doctype html>
     <p>${cover.subtitle ? `${escape(cover.subtitle)}<br>` : ''}Ücretsiz PDF</p>
   </div>
   <div class="art" aria-hidden="true">
-    <img src="${sheets[1]}" alt="">
-    <img src="${sheets[0]}" alt="">
+    <img src="${second}" alt="">
+    <img src="${first}" alt="">
   </div>
 </main></body>
 </html>`;

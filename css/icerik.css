@@ -135,3 +135,53 @@
 .activity-page span {
     overflow-wrap: anywhere;
 }
+
+.activity-file {
+    align-content: start;
+    padding: 14px;
+}
+
+.activity-file span {
+    padding: 0;
+}
+
+.activity-file small {
+    color: var(--muted);
+    font-size: .875rem;
+}
+
+.material-categories {
+    margin-block-start: 16px;
+}
+
+.material-categories a[aria-current] {
+    font-weight: 750;
+}
+
+.material-pagination ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.material-pagination a,
+.material-pagination [aria-current] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.material-pagination [aria-current] {
+    background: var(--green);
+    color: #fff;
+    font-weight: 750;
+}

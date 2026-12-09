@@ -1,0 +1,85 @@
+{
+    "slug": "5n1k-calisma-kagidi",
+    "assetDirectory": "okudugunu-anlama-cumleleri",
+    "name": "5N1K Çalışma Kâğıdı PDF",
+    "title": "5N1K Çalışma Kağıtları PDF | Telimen Eğitim",
+    "listingName": "Okuduğunu Anlama Cümleleri – 5N1K PDF",
+    "description": "1. sınıf ve özel eğitim için resimli okuduğunu anlama etkinlikleri. A4’e ölçeklenebilen ücretsiz 5N1K PDF’lerini tek tek veya toplu indirin.",
+    "intro": "Okuduğunu Anlama Cümleleri serisindeki her resimli cümlenin altında üç soru bulunur. Öğrenciler kişi, eylem, yer, zaman, neden ve oluş biçimine ilişkin bilgileri cümlede bulup yanıtlar.",
+    "skills": [
+        "Kısa bir cümlede kişiyi ve eylemi belirleme",
+        "Yer, zaman, neden ve oluş biçimi hakkında verilen bilgiyi bulma",
+        "Cevabı kısa ve anlaşılır biçimde yazma"
+    ],
+    "level": "1. sınıf ve özel eğitimde sözcük okumadan tek cümleyi anlamaya geçen öğrenciler. Bağımsız okumaya başlamadan önce aynı sayfayla dinlediğini anlama çalışılabilir.",
+    "teaching": "Önce bir cümleyi birlikte okuyun ve görselden yararlanın. Bir soruyu modelleyip yanıtın geçtiği sözcüğü işaretleyin. Öğrencinin sonraki soruyu sözlü veya yazılı yanıtlamasına fırsat verin. Bir çalışma kâğıdını birkaç kısa oturuma bölebilirsiniz.",
+    "author": {
+        "name": "Ahmet Telimen",
+        "jobTitle": "Özel Eğitim Öğretmeni"
+    },
+    "socialImage": {
+        "path": "/assets/images/materyaller/5n1k-paylasim.png",
+        "alt": "Telimen Eğitim’in resimli 5N1K serisinden iki çalışma kâğıdı",
+        "headline": [
+            "5N1K",
+            "Çalışma Kağıtları"
+        ],
+        "subtitle": "Resimli okuduğunu anlama etkinlikleri",
+        "sheets": [
+            "sayfa-01",
+            "sayfa-06"
+        ]
+    },
+    "related": [
+        {
+            "path": "/oyunlar/gor-ve-sec/",
+            "description": "Cümle okumadan önce yazılı kelimeleri tanıma ve görsellerle eşleştirme çalışın."
+        },
+        {
+            "path": "/oyunlar/okuma-seruveni/",
+            "description": "Tek cümlede bilgi bulabilen öğrencilerle kısa metinlere ve anlama sorularına geçin."
+        },
+        {
+            "path": "/etkinlikler/okudugunu-anlama/",
+            "description": "Tek cümleden kısa paragrafa geçiş için uygulama önerilerini inceleyin."
+        }
+    ],
+    "categories": [
+        "okudugunu-anlama"
+    ],
+    "bundle": "okudugunu-anlama-cumleleri.pdf",
+    "galleryTitle": "Çalışma kâğıtları",
+    "resourceType": "Çalışma kâğıdı",
+    "items": {
+        "sayfa-01": {
+            "alt": "Sude’nin marketten süt aldığı cümle ve diğer görselli 5N1K alıştırmaları"
+        },
+        "sayfa-02": {
+            "alt": "Emre’nin bisiklete binmesi ve başka günlük olaylara ilişkin 5N1K soruları"
+        },
+        "sayfa-03": {
+            "alt": "Mert’in annesiyle pazara gittiği cümle ve diğer kısa cümle alıştırmaları"
+        },
+        "sayfa-04": {
+            "alt": "Parkta top oynama ve kitap okuma gibi durumları anlatan cümleler ve sorular"
+        },
+        "sayfa-05": {
+            "alt": "Pazar alışverişi, okulda şiir okuma ve başka kısa cümleler üzerine alıştırmalar"
+        },
+        "sayfa-06": {
+            "alt": "Rüya’nın babasıyla pazara yürümesi ve başka günlük olaylarla ilgili 5N1K alıştırmaları"
+        },
+        "sayfa-07": {
+            "alt": "Doruk’un fidan diktiği cümle ve diğer görselli kısa cümle alıştırmaları"
+        },
+        "sayfa-08": {
+            "alt": "Süt içme ve parkta top oynama gibi olayları anlatan kısa cümleler ve 5N1K soruları"
+        },
+        "sayfa-09": {
+            "alt": "Simit yeme, sınıfta resim çizme ve başka günlük olaylarla ilgili alıştırmalar"
+        },
+        "sayfa-10": {
+            "alt": "Kedi görme, muz yeme ve başka günlük olayları anlatan kısa cümleler ve sorular"
+        }
+    }
+}

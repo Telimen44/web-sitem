@@ -7,7 +7,7 @@ if (dialog && typeof dialog.showModal === 'function') {
     dialog.querySelector('.activity-preview').append(preview);
 
     document.querySelector('.activity-grid').addEventListener('click', event => {
-        const page = event.target.closest('.activity-page');
+        const page = event.target.closest('.activity-page[data-preview]');
         if (!page || event.defaultPrevented || event.button !== 0
             || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
 
