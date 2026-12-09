@@ -1,30 +1,50 @@
-function setupFilters(group, filterData, cards) {
+function setupFilters(group, filterData, cards, onChange) {
     const buttons = group.querySelectorAll(`[data-${filterData}]`);
 
-    group.addEventListener('click', event => {
-        const button = event.target.closest(`[data-${filterData}]`);
-        if (!button) return;
-
+    function selectFilter(button) {
         const category = button.getAttribute(`data-${filterData}`);
+        let visibleCount = 0;
         for (const filter of buttons) {
             filter.setAttribute('aria-pressed', String(filter === button));
         }
         for (const card of cards) {
             card.hidden = category !== 'all' && card.dataset.category !== category;
             card.classList.remove('is-playing');
+            visibleCount += Number(!card.hidden);
         }
+        onChange?.(visibleCount);
+    }
+
+    group.addEventListener('click', event => {
+        const button = event.target.closest(`[data-${filterData}]`);
+        if (button) selectFilter(button);
     });
 
+    selectFilter(group.querySelector('[aria-pressed="true"]'));
     group.hidden = false;
 }
 
 const gameFilters = document.querySelector('.filters');
 setupFilters(gameFilters, 'filter', document.querySelectorAll('.grid .card'));
+
+const materials = document.querySelector('#materials');
+const materialsFilters = materials.querySelector('.materials-categories');
+const materialsStatus = materials.querySelector('.materials-status');
+const materialsEmpty = materials.querySelector('.materials-empty');
 setupFilters(
-    document.querySelector('.materials-categories'),
+    materialsFilters,
     'material-filter',
-    document.querySelectorAll('.material-card')
+    materials.querySelectorAll('.material-card'),
+    count => {
+        materialsStatus.textContent = `${count} materyal`;
+        materialsEmpty.hidden = count > 0;
+    }
 );
+materialsEmpty.querySelector('button').addEventListener('click', () => {
+    const allMaterials = materialsFilters.querySelector('[data-material-filter="all"]');
+    allMaterials.focus();
+    allMaterials.click();
+});
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 for (const card of document.querySelectorAll('[data-preview-motion]')) {
@@ -181,6 +201,34 @@ function setupFeaturedGames(featured) {
 }
 
 setupFeaturedGames(document.querySelector('.featured'));
+
+const activityDialog = document.querySelector('.activity-dialog');
+if (typeof activityDialog.showModal === 'function') {
+    const title = activityDialog.querySelector('h3');
+    const preview = document.createElement('img');
+    const pdfDownload = activityDialog.querySelector('[data-download="pdf"]');
+    const imageDownload = activityDialog.querySelector('[data-download="image"]');
+    activityDialog.querySelector('.activity-preview').append(preview);
+
+    materials.addEventListener('click', event => {
+        const page = event.target.closest('.activity-page');
+        if (!page || event.defaultPrevented || event.button !== 0
+            || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+        event.preventDefault();
+        const thumbnail = page.querySelector('img');
+        const collection = page.closest('.activity-collection');
+        title.textContent = `${collection.querySelector('h2').textContent} · ${page.querySelector('span').textContent}`;
+        preview.alt = title.textContent;
+        preview.width = Number(thumbnail.getAttribute('width'));
+        preview.height = Number(thumbnail.getAttribute('height'));
+        preview.src = thumbnail.currentSrc || thumbnail.src;
+        pdfDownload.href = page.dataset.pdf;
+        imageDownload.href = page.href;
+        activityDialog.showModal();
+        activityDialog.scrollTop = 0;
+    });
+}
 
 const solarIcon = document.querySelector('.solar-icon');
 if ('IntersectionObserver' in window) {
