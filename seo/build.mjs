@@ -1,0 +1,421 @@
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { games } from './oyunlar.mjs';
+import {
+    articles, materials, materialsPath, overview, regulation, reading, visual, maths, worksheetTool
+} from './icerik.mjs';
+
+const origin = 'https://www.telimenegitim.com';
+const siteName = 'Telimen Eğitim';
+const root = fileURLToPath(new URL('../', import.meta.url));
+const output = join(root, '.site');
+const preview = ['preview', 'development'].includes(process.env.VERCEL_ENV);
+const image = '/assets/images/vitrin/paylasim.jpg';
+
+const home = {
+    path: '/', name: 'Ana sayfa', title: 'Özel Eğitim Akıllı Tahta Oyunları | Telimen Eğitim',
+    description: 'Özel eğitim ve sınıf öğretmenleri için Türkçe akıllı tahta oyunları, okuduğunu anlama etkinlikleri ve yazdırılabilir PDF çalışma kâğıtları.'
+};
+const gamesIndex = {
+    path: '/oyunlar/', name: 'Oyun Rehberleri',
+    description: 'Türkçe eğitici oyunların hedef becerilerini, uygun öğrenci düzeylerini ve sınıfta kullanım önerilerini inceleyin.',
+    intro: 'Her oyun için görevleri, gerekli ön becerileri ve bir öğretim önerisini inceleyin. Rehberlerden oyunu akıllı tahtada, tablette veya bilgisayarda açabilirsiniz.'
+};
+const materialsIndex = {
+    path: materialsPath, name: 'Özel Eğitim Çalışma Kâğıtları ve Materyalleri',
+    title: 'Özel Eğitim Çalışma Kâğıtları PDF | Telimen Eğitim',
+    description: 'Özel eğitim için 5N1K ve okuduğunu anlama çalışma kâğıtlarını önizleyin, tek tek veya seri hâlinde PDF olarak indirin.',
+    intro: '5N1K ve okuduğunu anlama çalışma kâğıtlarını yazdırabilir, öğrencinin düzeyine göre tek sayfa veya tüm seriyi indirebilirsiniz.'
+};
+const worksheet = {
+    path: worksheetTool, name: 'Matematik Çalışma Kâğıdı Oluşturucu',
+    description: '1–4. sınıflara uygun matematik etkinlikleri oluşturun. Konuyu ve zorluğu seçin, A4 önizlemesini inceleyin, yazdırın veya PDF kaydedin.',
+    skills: ['Ritmik sayma ve sayı karşılaştırma', 'Toplama, çıkarma, çarpma ve bölme', 'Kesirleri okuma'],
+    level: '1–4. sınıf konularına veya bu konular üzerinde çalışan öğrencilere uygun.',
+    teaching: 'Sınıf görünümünü öğrencinin hazırbulunuşluğuna göre seçin. İlk çalışmada bir konuyu ve az sayıda soru belirleyin. A4 önizlemeyi kontrol edip “Yazdır / PDF Kaydet” düğmesini kullanın.'
+};
+const topics = {
+    okuma: { name: 'Okuma ve dil', path: reading },
+    gorsel: { name: 'Görsel algı ve dikkat', path: visual },
+    matematik: { name: 'Matematik ve günlük yaşam', path: maths },
+    fen: { name: 'Fen' }
+};
+
+const gamePages = games.map(game => ({ ...game, launch: game.path, path: `/oyunlar/${game.slug}/` }));
+const materialPages = materials.map(material => ({ ...material, path: `/materyaller/${material.slug}/` }));
+const pages = [home, gamesIndex, ...gamePages, materialsIndex, ...materialPages, ...articles, worksheet];
+const labels = new Map(pages.map(page => [page.path, page.name]));
+labels.set(regulation, 'Özel Eğitim Hizmetleri Yönetmeliği PDF');
+
+function escape(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[character]);
+}
+
+function fileFor(path) {
+    return path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1);
+}
+
+function write(path, contents) {
+    const destination = join(output, fileFor(path));
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, contents);
+}
+
+function read(path) {
+    return readFileSync(join(root, fileFor(path)), 'utf8');
+}
+
+function copy(path) {
+    cpSync(join(root, path), join(output, path), { recursive: true });
+}
+
+function pageTitle(page) {
+    return page.title || `${page.name} | ${siteName}`;
+}
+
+function absolute(path) {
+    return origin + path;
+}
+
+function anchor(path, label = labels.get(path)) {
+    if (!label) throw new Error(`Bağlantı başlığı bulunamadı: ${path}`);
+    return `<a href="${escape(path)}">${escape(label)}</a>`;
+}
+
+function links(paths) {
+    return `<ul class="resource-links">${paths.map(path => `<li>${anchor(path)}</li>`).join('')}</ul>`;
+}
+
+function metadata(page, schema = [], indexable = true) {
+    const title = escape(pageTitle(page));
+    const description = escape(page.description);
+    const canonical = escape(absolute(page.path));
+    const jsonLd = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': schema
+    }).replace(/</g, '\\u003c');
+
+    return [
+        `<title>${title}</title>`,
+        `<meta name="description" content="${description}">`,
+        `<link rel="canonical" href="${canonical}">`,
+        ...(preview || !indexable ? ['<meta name="robots" content="noindex, follow">'] : []),
+        '<meta property="og:locale" content="tr_TR">',
+        '<meta property="og:type" content="website">',
+        `<meta property="og:site_name" content="${siteName}">`,
+        `<meta property="og:title" content="${title}">`,
+        `<meta property="og:description" content="${description}">`,
+        `<meta property="og:url" content="${canonical}">`,
+        `<meta property="og:image" content="${absolute(image)}">`,
+        '<meta property="og:image:type" content="image/jpeg">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta property="og:image:alt" content="Telimen Eğitim · Özel eğitim oyunları ve materyalleri">',
+        '<meta name="twitter:card" content="summary_large_image">',
+        `<meta name="twitter:title" content="${title}">`,
+        `<meta name="twitter:description" content="${description}">`,
+        `<meta name="twitter:image" content="${absolute(image)}">`,
+        '<meta name="twitter:image:alt" content="Telimen Eğitim · Özel eğitim oyunları ve materyalleri">',
+        ...(schema.length ? [`<script type="application/ld+json">${jsonLd}</script>`] : [])
+    ].join('\n    ');
+}
+
+function breadcrumbs(page, parent) {
+    const trail = parent && parent !== '/' ? [home, { path: parent, name: labels.get(parent) }, page] : [home, page];
+    return {
+        html: `<nav class="breadcrumbs" aria-label="Sayfa konumu"><ol>${trail.map((item, index) =>
+            `<li>${index === trail.length - 1 ? `<span aria-current="page">${escape(item.name)}</span>` : anchor(item.path, item.name)}</li>`
+        ).join('')}</ol></nav>`,
+        schema: {
+            '@type': 'BreadcrumbList',
+            itemListElement: trail.map((item, index) => ({
+                '@type': 'ListItem', position: index + 1, name: item.name, item: absolute(item.path)
+            }))
+        }
+    };
+}
+
+function collection(page, items) {
+    return {
+        '@type': 'CollectionPage', url: absolute(page.path), name: page.name, inLanguage: 'tr',
+        description: page.description,
+        mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: items.map((item, index) => ({
+                '@type': 'ListItem', position: index + 1, url: absolute(item.path), name: item.name
+            }))
+        }
+    };
+}
+
+function learningResource(page, resourceType, extra = {}) {
+    return {
+        '@type': 'LearningResource', '@id': `${absolute(page.path)}#kaynak`,
+        name: page.name, description: page.description, url: absolute(page.path),
+        inLanguage: 'tr', learningResourceType: resourceType,
+        educationalLevel: page.level, teaches: page.skills,
+        isAccessibleForFree: true, ...extra
+    };
+}
+
+function learningSections(page) {
+    return `<section class="resource-section">
+      <h2>Hedef beceriler</h2>
+      <ul class="learning-list">${page.skills.map(skill => `<li>${escape(skill)}</li>`).join('')}</ul>
+    </section>
+    <section class="resource-section">
+      <h2>Uygun öğrenci düzeyi</h2>
+      <p>${escape(page.level)}</p>
+      <h2>Sınıfta ve evde kullanım</h2>
+      <p>${escape(page.teaching)}</p>
+    </section>`;
+}
+
+const brand = `<a class="brand" href="/">
+      <img src="/assets/images/vitrin/logo.webp" alt="" width="54" height="54">
+      <span><strong>Telimen Eğitim</strong><small>Özel Eğitim ve Oyun</small></span>
+    </a>`;
+
+function navigation(label, current) {
+    return `<nav aria-label="${label}">${[
+        ['/', 'Oyunlar'], [materialsPath, 'Materyaller'], ['/etkinlikler/', 'Etkinlikler'], [overview, 'Özel eğitim']
+    ].map(([path, name]) =>
+        `<a href="${path}"${current === path ? ' aria-current="page"' : ''}>${name}</a>`
+    ).join('')}</nav>`;
+}
+
+function layout(page, parent, body, { lead = '', schema = [], script = '', indexable = true } = {}) {
+    const trail = breadcrumbs(page, parent);
+    const nav = navigation('Ana menü', page.path).replace('<nav ', '<nav class="nav" ');
+    return `<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    ${metadata(page, indexable ? [trail.schema, ...schema] : [], indexable)}
+    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-1">
+    <link rel="stylesheet" href="/css/icerik.css">
+    ${script}
+</head>
+<body>
+  <header class="top">
+    <div class="head shell">
+      ${brand}
+      ${nav}
+      <details class="mobile-nav"><summary>Menü</summary>${navigation('Mobil menü', page.path)}</details>
+    </div>
+  </header>
+  <main class="resource shell">
+    ${trail.html}
+    <header class="resource-header">
+      <h1>${escape(page.name)}</h1>
+      <p>${escape(page.intro)}</p>
+      ${lead}
+    </header>
+    ${body}
+  </main>
+  <footer class="site-footer"><div class="shell footer-inner">
+    <a class="footer-brand" href="/">Telimen Eğitim</a>
+    <a class="footer-contact" href="mailto:ahmettelimen044@gmail.com">İletişim · Ahmet Telimen</a>
+  </div></footer>
+</body>
+</html>
+`;
+}
+
+function cards(items) {
+    return `<ul class="resource-card-list">${items.map(item => `<li>
+      ${anchor(item.path, item.name)}
+      <p>${escape(item.description)}</p>
+    </li>`).join('')}</ul>`;
+}
+
+function materialContent(page) {
+    const bundle = `${page.path}${page.slug}.pdf`;
+    const previews = page.pages.map((sheet, index) => {
+        const id = `sayfa-${String(index + 1).padStart(2, '0')}`;
+        const pdf = `${page.path}${id}.pdf`;
+        const full = `${page.path}${id}.${page.imageExtension || 'webp'}`;
+        const thumb = `${page.path}${id}-300.webp`;
+        for (const asset of [pdf, full, thumb]) {
+            if (!existsSync(join(output, fileFor(asset)))) throw new Error(`Eksik materyal dosyası: ${asset}`);
+        }
+        return `<li class="activity-item">
+          <a class="activity-page" href="${full}" data-pdf="${pdf}">
+            <img src="${thumb}" alt="${escape(sheet.alt)}" width="300" height="425" loading="lazy" decoding="async">
+            <span>${index + 1}. ${escape(sheet.name)}</span>
+          </a>
+          <a href="${pdf}" download aria-label="${escape(sheet.name)} PDF indir">PDF indir</a>
+        </li>`;
+    }).join('\n');
+    if (!existsSync(join(output, fileFor(bundle)))) throw new Error(`Eksik seri PDF’si: ${bundle}`);
+    const text = page.pages.filter(sheet => sheet.text).map(sheet => `<details>
+      <summary>${escape(sheet.name)}</summary>
+      <p>${escape(sheet.text)}</p>
+      <ol>${sheet.questions.map(question => `<li>${escape(question)}</li>`).join('')}</ol>
+    </details>`).join('\n');
+    return {
+        lead: `<a class="resource-play activity-bundle" href="${bundle}" download>Tümünü tek PDF olarak indir (${page.pages.length} sayfa)</a>`,
+        body: `<section class="resource-section activity-collection">
+      <h2>Çalışma kâğıtları</h2>
+      <p>Önizlemek için sayfanın görseline dokunun. Her sayfayı ayrıca PDF olarak indirebilirsiniz.</p>
+      <ul class="activity-grid">${previews}</ul>
+    </section>
+    <section class="resource-section reading-text">
+      <h2>Metinler ve soru örnekleri</h2>
+      ${text}
+    </section>
+    ${learningSections(page)}
+    <section class="resource-section"><h2>İlgili etkinlikler</h2>
+      ${links([reading, ...materialPages.filter(other => other.path !== page.path).map(other => other.path)])}
+    </section>
+    <dialog class="activity-dialog" aria-labelledby="activity-dialog-title">
+      <header class="activity-dialog-header">
+        <h2 id="activity-dialog-title">Sayfa önizlemesi</h2>
+        <form method="dialog"><button class="activity-close" type="submit" aria-label="Önizlemeyi kapat" autofocus>×</button></form>
+      </header>
+      <div class="activity-downloads">
+        <a data-download="pdf" download>PDF indir</a>
+        <a data-download="image" download>Görseli indir</a>
+        <a href="${bundle}" download>Tümünü tek PDF olarak indir</a>
+      </div>
+      <div class="activity-preview"></div>
+    </dialog>`,
+        schema: [learningResource(page, 'Çalışma kâğıdı', {
+            encoding: { '@type': 'MediaObject', contentUrl: absolute(bundle), encodingFormat: 'application/pdf' }
+        })],
+        script: '<script defer src="/js/materyal-onizleme.js"></script>'
+    };
+}
+
+function replaceHead(html, head) {
+    return html
+        .replace(/<title\b[^>]*>[\s\S]*?<\/title>\s*/i, '')
+        .replace(/<meta\s+name=["']description["'][^>]*>\s*/i, '')
+        .replace('</head>', `    ${head}\n</head>`);
+}
+
+function copyPublicFiles() {
+    for (const directory of [
+        'assets', 'css', 'img', 'js', 'materyaller', 'gorsel-algi-oyunu', 'mahalle-postasi',
+        'ne-eksildi', 'sayi-treni-seferi', 'sihirli-bardaklar', 'mahalle-marketi/art',
+        'mahalle-marketi/dist', 'renk-atolyesi/art', 'renk-atolyesi/dist', 'renk-atolyesi/licenses'
+    ]) copy(directory);
+    for (const path of [
+        'matematik-calisma-kagidi.js', 'matematik-calisma-kagidi.css', 'matematik-calisma-kagidi-print.css',
+        'math-grid.js', 'math-grid.css', 'okuma-anlama-modulleri.json'
+    ]) copy(path);
+}
+
+if (new Set(pages.map(page => page.path)).size !== pages.length
+    || new Set(pages.map(pageTitle)).size !== pages.length
+    || new Set(pages.map(page => page.description)).size !== pages.length) {
+    throw new Error('Site kataloğunda yinelenen URL, başlık veya açıklama var.');
+}
+rmSync(output, { recursive: true, force: true });
+mkdirSync(output);
+copyPublicFiles();
+
+const site = {
+    '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: siteName, inLanguage: 'tr'
+};
+const verificationToken = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
+    .replace('<!-- LEGACY FRAGMENTS -->', [
+        ['materials', materialsPath], ['special-ed', overview],
+        ['disabilities', '/ozel-egitim/yetersizlik-turleri/'], ['bep', '/ozel-egitim/bep/'], ['rights', '/ozel-egitim/yasal-haklar/']
+    ].map(([id, path]) => `<section id="${id}" class="content-section">
+      <h2>${escape(labels.get(path))}</h2>
+      <p>${anchor(path, 'Sayfayı aç')} · <a href="/">Oyunlara dön</a></p>
+    </section>`).join('\n'))
+    .replace(/(<article class="card\b[\s\S]*?<\/article>)/g, card => {
+        const launch = card.match(/class="card-foot">[\s\S]*?<a href="([^"]+)"/)?.[1];
+        const path = launch && ('/' + launch).replace(/index\.html$/, '');
+        const page = gamePages.find(game => game.launch === path);
+        if (!page) throw new Error(`Vitrin oyununa katalog girişi gerekli: ${launch}`);
+        return card.replace(/<h3>([^<]+)<\/h3>/, (_, name) => `<h3>${anchor(page.path, name)}</h3>`)
+            .replace(`href="${launch}"`, `href="${page.launch}"`);
+    })
+    .replace('href="mahalle-marketi/dist/index.html"', 'href="/mahalle-marketi/dist/"');
+write('/', verificationToken && !homeHtml.includes(escape(verificationToken))
+    ? homeHtml.replace('</head>', `    <meta name="google-site-verification" content="${escape(verificationToken)}">\n</head>`)
+    : homeHtml);
+
+write(gamesIndex.path, layout(gamesIndex, '/', Object.entries(topics).map(([key, topic]) =>
+    `<section class="resource-section"><h2>${escape(topic.name)}</h2>${cards(gamePages.filter(game => game.topic === key))}</section>`
+).join(''), { schema: [collection(gamesIndex, gamePages)] }));
+
+for (const page of gamePages) {
+    const topic = topics[page.topic];
+    write(page.path, layout(page, gamesIndex.path, `${learningSections(page)}
+      <section class="resource-section"><h2>İlgili oyun ve etkinlikler</h2>
+        ${links([gamesIndex.path, ...(topic.path ? [topic.path] : [])])}
+      </section>`, {
+        lead: `<a class="resource-play" href="${page.launch}">${page.topic === 'fen' ? 'Simülasyonu aç' : 'Oyunu aç'}</a>`,
+        schema: [learningResource(page, page.topic === 'fen' ? 'Simülasyon' : 'Eğitici oyun')]
+    }));
+
+    const launch = {
+        path: page.launch, name: page.name,
+        title: `${page.name} · ${page.topic === 'fen' ? 'Simülasyonu Aç' : 'Oyunu Aç'} | ${siteName}`,
+        description: page.description
+    };
+    write(launch.path, replaceHead(read(launch.path), metadata(launch, [], false)));
+}
+
+write(materialsIndex.path, layout(materialsIndex, '/', `
+    <section class="resource-section"><h2>PDF çalışma kâğıdı serileri</h2>${cards(materialPages)}</section>
+    <section class="resource-section"><h2>Öğretmen kaynakları</h2>
+      ${cards([worksheet, { path: regulation, name: labels.get(regulation),
+          description: 'Millî Eğitim Bakanlığı Özel Eğitim Hizmetleri Yönetmeliği dosyası (6 Şubat 2025).' }])}
+    </section>`, { schema: [collection(materialsIndex, [...materialPages, worksheet])] }));
+
+for (const page of materialPages) {
+    const { lead, body, schema, script } = materialContent(page);
+    write(page.path, layout(page, materialsPath, body, { lead, schema, script }));
+}
+
+for (const page of articles) {
+    const parent = page.path.split('/').filter(Boolean).length > 1 ? `/${page.path.split('/')[1]}/` : '/';
+    write(page.path, layout(page, parent, page.sections.map(section =>
+        `<section class="resource-section">
+          <h2>${escape(section.title)}</h2>
+          <p>${escape(section.text)}</p>
+          ${section.links ? links(section.links) : ''}
+        </section>`
+    ).join(''), { schema: [{
+        '@type': 'WebPage', url: absolute(page.path), name: page.name,
+        description: page.description, inLanguage: 'tr'
+    }] }));
+}
+
+const worksheetTrail = breadcrumbs(worksheet, materialsPath);
+const toolGuide = `<aside class="worksheet-guide" aria-labelledby="worksheet-guide-title">
+    ${worksheetTrail.html}
+    <h2 id="worksheet-guide-title">Özel eğitimde matematik çalışma kâğıdı hazırlama</h2>
+    <p>${escape(worksheet.level)} Ritmik sayma, sayı karşılaştırma ve temel işlemler gibi konular seçilebilir.</p>
+    <p>${escape(worksheet.teaching)}</p>
+    <p>${anchor(maths)} · ${anchor(materialsPath, 'PDF materyalleri')}</p>
+</aside>`;
+write(worksheet.path, replaceHead(read(worksheetTool), metadata(worksheet, [
+    worksheetTrail.schema, learningResource(worksheet, 'Çalışma kâğıdı oluşturucu')
+])).replace('href="index.html"', 'href="/"')
+    .replace('width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no', 'width=device-width, initial-scale=1')
+    .replace('</main>', `</main>\n${toolGuide}`));
+
+const adminPath = '/yonetici.html';
+write(adminPath, read(adminPath).replace('</head>', '    <meta name="robots" content="noindex, nofollow">\n</head>'));
+
+write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
+const sitemap = pages.map(page => `  <url><loc>${escape(absolute(page.path))}</loc></url>`).join('\n');
+write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`);
+write('/404.html', layout({
+    path: '/404.html', name: 'Sayfa Bulunamadı', description: 'Aradığınız sayfa bulunamadı.',
+    intro: 'Ana sayfaya dönebilir veya materyal arşivini açabilirsiniz.'
+}, '/', links(['/', materialsPath]), { indexable: false }));
+
+console.log(`${pages.length} dizine açık sayfa ve ${gamePages.length} oyun başlangıç adresi derlendi.`);

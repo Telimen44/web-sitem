@@ -1903,3 +1903,29 @@ body:has(.content-section:target) .games-container {
         grid-column: 1 / -1;
     }
 }
+
+.card-copy h3 a {
+    text-decoration-color: transparent;
+    text-underline-offset: .18em;
+}
+
+.card-copy h3 a:hover,
+.card-copy h3 a:focus-visible {
+    text-decoration-color: currentColor;
+}
+
+.home-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 16px;
+    margin-block-start: 22px;
+    border-top: 1px solid var(--line);
+    padding-block: 8px;
+}
+
+.home-topics a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-underline-offset: .22em;
+}

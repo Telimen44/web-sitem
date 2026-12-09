@@ -4,33 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Telimen Eğitim | Özel Eğitim Platformu</title>
-    <meta name="description" content="Özel eğitim materyalleri, akademik bilgiler ve eğitici oyunlar platformu.">
+    <!-- SEO -->
     <meta name="google-site-verification" content="BuqZ9JRIqJjKYABHIYjmkj_zY4O7qXhCTbS8M6a5qJk" />
 
-    <link rel="stylesheet" href="css/oyun-vitrini.css?v=8">
-    <script defer src="js/oyun-vitrini.js?v=9"></script>
+    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-1">
+    <script defer src="/js/oyun-vitrini.js?v=seo-1"></script>
 </head>
 <body>
 
 <header class="top" id="oyunlar">
   <div class="head shell">
     <a class="brand" href="#oyunlar">
-      <img src="assets/images/oyun-vitrini-logo.webp" alt="" width="54" height="54">
+      <img src="/assets/images/vitrin/logo.webp" alt="" width="54" height="54">
       <span><strong>Telimen Eğitim</strong><small>Özel Eğitim ve Oyun</small></span>
     </a>
     <nav class="nav" aria-label="Ana menü">
       <a href="#oyunlar" aria-current="page">Oyunlar</a>
-      <a href="#materials">Materyaller</a>
-      <a href="#special-ed">Özel eğitim</a>
+      <a href="/materyaller/">Materyaller</a>
+      <a href="/ozel-egitim/">Özel eğitim</a>
       <a href="matematik-calisma-kagidi.html">Çalışma kâğıdı</a>
       <details class="nav-menu">
         <summary>Diğer</summary>
         <nav aria-label="Diğer bağlantılar">
-          <a href="#disabilities">Yetersizlik türleri</a>
-          <a href="#bep">BEP</a>
-          <a href="#rights">Yasal haklar</a>
-          <a href="gunes-sistemi.html">Güneş Sistemi</a>
+          <a href="/ozel-egitim/yetersizlik-turleri/">Yetersizlik türleri</a>
+          <a href="/ozel-egitim/bep/">BEP</a>
+          <a href="/ozel-egitim/yasal-haklar/">Yasal haklar</a>
+          <a href="/gunes-sistemi.html">Güneş Sistemi</a>
         </nav>
       </details>
     </nav>
@@ -38,13 +37,13 @@
       <summary>Menü</summary>
       <nav aria-label="Mobil menü">
         <a href="#oyunlar">Oyunlar</a>
-        <a href="#materials">Materyaller</a>
-        <a href="#special-ed">Özel eğitim</a>
+        <a href="/materyaller/">Materyaller</a>
+        <a href="/ozel-egitim/">Özel eğitim</a>
         <a href="matematik-calisma-kagidi.html">Çalışma kâğıdı</a>
-        <a href="#disabilities">Yetersizlik türleri</a>
-        <a href="#bep">BEP</a>
-        <a href="#rights">Yasal haklar</a>
-        <a href="gunes-sistemi.html">Güneş Sistemi</a>
+        <a href="/ozel-egitim/yetersizlik-turleri/">Yetersizlik türleri</a>
+        <a href="/ozel-egitim/bep/">BEP</a>
+        <a href="/ozel-egitim/yasal-haklar/">Yasal haklar</a>
+        <a href="/gunes-sistemi.html">Güneş Sistemi</a>
       </nav>
     </details>
   </div>
@@ -52,8 +51,8 @@
 
 <main class="shell games-container">
   <div class="intro">
-    <h1>Özel eğitim oyunları</h1>
-    <p>Beceri alanını seç, oyunları keşfet.</p>
+    <h1>Özel Eğitim Akıllı Tahta Oyunları</h1>
+    <p>Okuma, matematik, dikkat ve günlük yaşam becerileri için eğitici oyunlar.</p>
   </div>
   <section class="featured" aria-label="Oyun vitrini">
     <div class="feature-stage">
@@ -68,7 +67,9 @@
           </div>
         </div>
         <div class="market-art">
-          <img src="mahalle-marketi/art/shop.webp" alt="Mahalle Marketi’nin ürün rafları ve kasası" width="1280" height="569" fetchpriority="high">
+          <img src="/assets/images/vitrin/market-960.webp"
+               srcset="/assets/images/vitrin/market-640.webp 640w, /assets/images/vitrin/market-960.webp 960w, /assets/images/vitrin/market-1280.webp 1280w"
+               sizes="(max-width: 599px) calc(100vw - 46px), (max-width: 1364px) 59vw, 790px" alt="Mahalle Marketi’nin ürün rafları ve kasası" width="1280" height="569" fetchpriority="high">
           <div class="list" aria-hidden="true">
             <strong>Alışveriş listesi</strong>
             <span><i class="on"></i>Ekmek</span><span><i></i>Süt</span>
@@ -103,7 +104,7 @@
       <span class="tool-copy"><strong>Matematik çalışma kâğıdı</strong><small>Seviyeyi ve konuyu seç, sayfanı yazdır.</small></span>
       <span class="tool-action" aria-hidden="true">Oluştur</span>
     </a>
-    <a class="tool-link solar-tool" href="gunes-sistemi.html">
+    <a class="tool-link solar-tool" href="/gunes-sistemi.html">
       <span class="solar-icon" aria-hidden="true"><i class="solar-sun"></i><i class="solar-orbit inner"></i><i class="solar-orbit outer"></i></span>
       <span class="tool-copy"><strong>Güneş Sistemi</strong><small>Gezegenleri keşfet</small></span>
     </a>
@@ -121,7 +122,7 @@
         <article class="card category-read" data-category="read" data-preview-motion>
           <div class="game-art" aria-hidden="true">
             <b class="preview-prompt">elma</b>
-            <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice correct"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86" loading="lazy"><span class="mark">✓</span></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/top.jpg" alt="" width="86" height="86" loading="lazy"></span></div>
+            <div class="preview-row"><span class="preview-choice"><img src="/assets/images/vitrin/muz.webp" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice correct"><img src="/assets/images/vitrin/elma.webp" alt="" width="86" height="86" loading="lazy"><span class="mark">✓</span></span><span class="preview-choice"><img src="/assets/images/vitrin/top.webp" alt="" width="86" height="86" loading="lazy"></span></div>
           </div>
           <div class="card-copy">
             <p class="category">Okuma ve dil</p>
@@ -133,7 +134,7 @@
         <article class="card category-memory" data-category="memory" data-preview-motion>
           <div class="game-art" aria-hidden="true">
             <b class="preview-prompt">Hangi nesne kayboldu?</b>
-            <div class="preview-row"><span class="preview-choice"><img src="assets/images/gor-ve-sec/armut.jpg" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice missing"><b>?</b><img src="assets/images/gor-ve-sec/muz.jpg" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86" loading="lazy"></span></div>
+            <div class="preview-row"><span class="preview-choice"><img src="/assets/images/vitrin/armut.webp" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice missing"><b>?</b><img src="/assets/images/vitrin/muz.webp" alt="" width="86" height="86" loading="lazy"></span><span class="preview-choice"><img src="/assets/images/vitrin/elma.webp" alt="" width="86" height="86" loading="lazy"></span></div>
           </div>
           <div class="card-copy">
             <p class="category">Dikkat ve hafıza</p>
@@ -231,7 +232,7 @@
         <article class="card category-memory" data-category="memory">
           <div class="game-art" aria-hidden="true">
             <b class="preview-prompt">Aslanı gölgesiyle eşleştir</b>
-            <div class="preview-row"><span class="preview-choice"><img src="gorsel-algi-oyunu/assets/lion.png" width="86" height="86" loading="lazy" alt=""></span><span class="preview-choice"><img src="gorsel-algi-oyunu/assets/lion.png" width="86" height="86" loading="lazy" alt="" style="filter:grayscale(1) brightness(.45)"></span></div>
+            <div class="preview-row"><span class="preview-choice"><img src="/assets/images/vitrin/aslan.webp" width="86" height="86" loading="lazy" alt=""></span><span class="preview-choice"><img src="/assets/images/vitrin/aslan.webp" width="86" height="86" loading="lazy" alt="" style="filter:grayscale(1) brightness(.45)"></span></div>
           </div>
           <div class="card-copy">
             <p class="category">Dikkat ve hafıza</p>
@@ -255,7 +256,7 @@
         <article class="card category-read" data-category="read">
           <div class="game-art" aria-hidden="true">
             <b class="preview-prompt">Görsele uyan kelimeyi seç</b>
-            <div class="preview-row"><span class="preview-choice compact"><img src="assets/images/gor-ve-sec/elma.jpg" alt="" width="86" height="86" loading="lazy"></span></div>
+            <div class="preview-row"><span class="preview-choice compact"><img src="/assets/images/vitrin/elma.webp" alt="" width="86" height="86" loading="lazy"></span></div>
             <div class="preview-row"><span class="preview-word">elma</span><span class="preview-word">armut</span><span class="preview-word">muz</span></div>
           </div>
           <div class="card-copy">
@@ -306,7 +307,7 @@
         </article>
         <article class="card category-market" data-category="market">
           <div class="game-art" aria-hidden="true">
-            <img src="mahalle-marketi/art/checkout.webp" width="1280" height="427" alt="" class="shop" loading="lazy">
+            <img src="/assets/images/vitrin/kasa.webp" width="1280" height="427" alt="" class="shop" loading="lazy">
           </div>
           <div class="card-copy">
             <p class="category">Günlük yaşam</p>
@@ -317,322 +318,22 @@
         </article>
     </div>
   </section>
+  <nav class="home-topics" aria-label="Etkinlik ve oyun rehberleri">
+    <a href="/oyunlar/">Tüm oyun rehberleri</a>
+    <a href="/etkinlikler/">Özel eğitim etkinlikleri</a>
+    <a href="/etkinlikler/okudugunu-anlama/">Okuduğunu anlama</a>
+    <a href="/etkinlikler/gorsel-algi/">Görsel algı</a>
+    <a href="/etkinlikler/matematik/">Matematik</a>
+    <a href="/etkinlikler/otizm/">Otizm için etkinlikler</a>
+  </nav>
 </main>
 
-    <!-- Content Section: Özel Eğitim Nedir -->
-    <section id="special-ed" class="content-section">
-        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
-        <div class="content-header">
-            <h1>📚 Özel Eğitim Nedir?</h1>
-            <p>Özel gereksinimli bireyler için tasarlanmış eğitim yaklaşımları</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">📖</span>Tanım</h2>
-            <p>Özel eğitim, yaşıtlarından farklı ve özel gereksinimli bireylere sunulan, bireysel farklılıkları ve
-                ihtiyaçları doğrultusunda hazırlanan eğitim programlarıdır. Bu eğitim, bireyin gelişimini en üst düzeye
-                çıkarmayı ve topluma uyumunu sağlamayı amaçlar.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🎯</span>Amaçları</h2>
-            <ul>
-                <li>Bireyin bağımsız yaşam becerilerini geliştirmek</li>
-                <li>Akademik başarıyı desteklemek</li>
-                <li>Sosyal uyum becerilerini kazandırmak</li>
-                <li>İletişim becerilerini güçlendirmek</li>
-                <li>Mesleki becerilere hazırlamak</li>
-            </ul>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">👥</span>Kimler Yararlanır?</h2>
-            <ul>
-                <li>Zihinsel yetersizliği olan bireyler</li>
-                <li>İşitme yetersizliği olan bireyler</li>
-                <li>Görme yetersizliği olan bireyler</li>
-                <li>Ortopedik yetersizliği olan bireyler</li>
-                <li>Dil ve konuşma güçlüğü olan bireyler</li>
-                <li>Otizm spektrum bozukluğu olan bireyler</li>
-                <li>Dikkat eksikliği ve hiperaktivite bozukluğu olan bireyler</li>
-                <li>Özel öğrenme güçlüğü olan bireyler</li>
-            </ul>
-        </div>
-    </section>
-
-    <!-- Content Section: Yetersizlik Türleri -->
-    <section id="disabilities" class="content-section">
-        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
-        <div class="content-header">
-            <h1>🧩 Yetersizlik Türleri</h1>
-            <p>Özel eğitim kapsamındaki yetersizlik grupları</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🧠</span>Zihinsel Yetersizlik</h2>
-            <p>Genel zihinsel işlevlerde ve uyumsal davranışlarda sınırlılık gösteren, bu sınırlılığın 18 yaş öncesinde
-                ortaya çıktığı bir durumdur. Hafif, orta, ağır ve çok ağır düzeylerde görülebilir.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">👂</span>İşitme Yetersizliği</h2>
-            <p>İşitme duyusunun kısmen veya tamamen kaybedilmesi durumudur. İşitme cihazı veya koklear implant ile
-                desteklenebilir. İşaret dili ve dudak okuma önemli iletişim araçlarıdır.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">👁</span>Görme Yetersizliği</h2>
-            <p>Görme duyusunun kısmen (az gören) veya tamamen (kör) kaybedilmesi durumudur. Braille alfabesi, beyaz
-                baston ve yardımcı teknolojiler kullanılır.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🦽</span>Ortopedik Yetersizlik</h2>
-            <p>Kas, iskelet ve eklem sistemlerinin yetersizliği sonucu hareket ve koordinasyonda güçlük yaşanan
-                durumlardır. Fizik tedavi ve ergonomi önemlidir.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">💬</span>Dil ve Konuşma Güçlüğü</h2>
-            <p>Konuşma akıcılığı, ses üretimi, dil kullanımı veya anlama becerilerinde yaşanan güçlüklerdir. Kekemelik,
-                artikülasyon bozuklukları bu kategoridedir.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🌈</span>Otizm Spektrum Bozukluğu</h2>
-            <p>Sosyal iletişim ve etkileşimde güçlük, sınırlı ilgi alanları ve tekrarlayan davranışlarla karakterize
-                nörogelişimsel bir farklılıktır.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">📝</span>Özel Öğrenme Güçlüğü</h2>
-            <p>Normal zeka düzeyine sahip olunmasına rağmen okuma (disleksi), yazma (disgrafi) veya matematik
-                (diskalkuli) alanlarında yaşanan güçlüklerdir.</p>
-        </div>
-    </section>
-
-    <!-- Content Section: BEP Nedir -->
-    <section id="bep" class="content-section">
-        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
-        <div class="content-header">
-            <h1>📋 BEP Nedir?</h1>
-            <p>Bireyselleştirilmiş Eğitim Programı hakkında bilgiler</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">📄</span>BEP Tanımı</h2>
-            <p>Bireyselleştirilmiş Eğitim Programı (BEP), özel eğitim gerektiren her birey için gelişimsel özellikleri,
-                eğitim performansı ve ihtiyaçları doğrultusunda hazırlanan özel bir eğitim programıdır.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">📝</span>BEP'te Neler Bulunur?</h2>
-            <ul>
-                <li>Bireyin mevcut performans düzeyi</li>
-                <li>Uzun dönemli amaçlar</li>
-                <li>Kısa dönemli hedefler</li>
-                <li>Verilecek destek eğitim hizmetleri</li>
-                <li>Başlangıç ve bitiş tarihleri</li>
-                <li>Değerlendirme ölçütleri</li>
-                <li>Sorumlular ve görevleri</li>
-            </ul>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">👨‍👩‍👧</span>BEP Hazırlama Süreci</h2>
-            <ul>
-                <li>BEP Geliştirme Birimi toplantısı yapılır</li>
-                <li>Aile bilgi verir ve sürece katılır</li>
-                <li>Öğretmenler ve uzmanlar değerlendirme yapar</li>
-                <li>Program aile ile paylaşılır ve onay alınır</li>
-                <li>Dönemsel olarak gözden geçirilir</li>
-            </ul>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">⏰</span>BEP Ne Zaman Güncellenir?</h2>
-            <p>BEP en az yılda bir kez, gerektiğinde daha sık güncellenir. Bireyin gelişimi, değişen ihtiyaçları ve
-                ailenin talepleri doğrultusunda revize edilir.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🛠️</span>BEP Planı Hazırlama Aracı</h2>
-            <p>BEP planı hazırlama sürecinde yararlanabileceğiniz <strong>dogru.app</strong>; farklı sınıf ve dersler
-                için yıllık planlar oluşturmanıza yardımcı olan, ücretsiz ve üyelik zorunluluğu bulunmayan bir araçtır.</p>
-            <p><a href="https://dogru.app" target="_blank" rel="noopener noreferrer">dogru.app’i ziyaret edin →</a></p>
-        </div>
-    </section>
-
-    <!-- Content Section: Yasal Haklar -->
-    <section id="rights" class="content-section">
-        <a class="back-btn" href="#oyunlar">Oyunlara dön</a>
-        <div class="content-header">
-            <h1>⚖️ Yasal Haklar</h1>
-            <p>Özel gereksinimli bireylerin eğitim hakları</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">📜</span>Anayasal Güvence</h2>
-            <p>T.C. Anayasası'nın 42. maddesi gereği eğitim hakkı temel haklardan biridir. Devlet, özel eğitime muhtaç
-                kişileri topluma kazandırmak için gerekli tedbirleri almakla yükümlüdür.</p>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">📚</span>573 Sayılı KHK</h2>
-            <ul>
-                <li>Özel eğitim hizmetleri ücretsizdir</li>
-                <li>Eğitim, bireyin yaşına uygun ortamda verilir</li>
-                <li>Tanılama, izleme, değerlendirme yapılır</li>
-                <li>Kaynaştırma/bütünleştirme öncelikli tercihtir</li>
-                <li>Aile eğitime katılır</li>
-            </ul>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🏫</span>Eğitim Ortamları</h2>
-            <ul>
-                <li>Kaynaştırma/Bütünleştirme (tam/yarı zamanlı)</li>
-                <li>Özel eğitim sınıfları</li>
-                <li>Özel eğitim okulları</li>
-                <li>Evde eğitim hizmeti</li>
-                <li>Hastanede eğitim hizmeti</li>
-            </ul>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">🎓</span>Destek Eğitim Hakları</h2>
-            <ul>
-                <li>RAM tarafından yönlendirme</li>
-                <li>Ücretsiz destek eğitim odası hizmeti</li>
-                <li>Özel eğitim ve rehabilitasyon merkezi desteği</li>
-                <li>Ücretsiz ulaşım hizmeti</li>
-                <li>Yatılı eğitim imkanı (gerektiğinde)</li>
-            </ul>
-        </div>
-        <div class="content-card">
-            <h2><span class="icon">⏳</span>Önemli Süreler</h2>
-            <ul>
-                <li>0-36 ay: Erken çocukluk dönemi eğitimi</li>
-                <li>36-72 ay: Okul öncesi eğitimi</li>
-                <li>Zorunlu eğitim: 6-18 yaş arası</li>
-                <li>Mesleki eğitim: 21 yaşına kadar uzatılabilir</li>
-            </ul>
-        </div>
-    </section>
-
-<section id="materials" class="content-section shell" aria-labelledby="materials-title">
-  <header class="materials-header">
-    <a class="materials-back" href="#oyunlar"><span aria-hidden="true">←</span> Oyunlara dön</a>
-    <h1 id="materials-title">Materyaller</h1>
-    <p>Çalışma kâğıtları ve özel eğitim kaynakları</p>
-  </header>
-
-  <div class="materials-toolbar">
-    <div class="materials-categories" role="group" aria-label="Materyal kategorisi" hidden>
-      <button type="button" data-material-filter="all" aria-pressed="true">Tümü</button>
-      <button type="button" data-material-filter="activity" aria-pressed="false">Etkinlik</button>
-      <button type="button" data-material-filter="pdf" aria-pressed="false">PDF</button>
-      <button type="button" data-material-filter="ppt" aria-pressed="false">Sunu</button>
-      <button type="button" data-material-filter="doc" aria-pressed="false">Doküman</button>
-    </div>
-    <p class="materials-status" role="status"></p>
-  </div>
-
-  <div class="materials-list">
-    <article class="material-card material-document" data-category="pdf" aria-labelledby="regulation-title">
-      <span class="material-format">PDF</span>
-      <div class="material-document-copy">
-        <h2 id="regulation-title">Özel Eğitim Yönetmeliği</h2>
-        <p>Özel eğitim hizmetleri hakkında resmî yönetmelik.</p>
-      </div>
-      <div class="material-actions">
-        <a href="materyaller/06110901_yonetmelik06.02.2025.pdf" target="_blank" rel="noopener" aria-label="PDF’yi aç (yeni sekme)">PDF’yi aç</a>
-        <a href="materyaller/06110901_yonetmelik06.02.2025.pdf" download="ozel-egitim-yonetmeligi.pdf">PDF indir</a>
-      </div>
-    </article>
-
-    <section class="material-card activity-collection" data-category="activity" aria-labelledby="reading-worksheets-title">
-      <div class="activity-collection-heading">
-        <div>
-          <h2 id="reading-worksheets-title">Okuduğunu Anlama Cümleleri</h2>
-          <p>Önizlemek veya indirmek için bir sayfa seç.</p>
-        </div>
-        <div class="activity-collection-actions">
-          <span class="activity-count">10 sayfa</span>
-          <a class="activity-bundle" href="materyaller/okudugunu-anlama-cumleleri/okudugunu-anlama-cumleleri.pdf" download>Tümünü tek PDF olarak indir</a>
-        </div>
-      </div>
-      <ul class="activity-grid" role="list">
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-01.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-01.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-01.webp" alt="" width="537" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 1</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-02.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-02.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-02.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 2</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-03.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-03.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-03.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 3</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-04.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-04.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-04.webp" alt="" width="537" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 4</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-05.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-05.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-05.webp" alt="" width="537" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 5</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-06.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-06.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-06.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 6</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-07.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-07.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-07.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 7</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-08.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-08.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-08.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 8</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-09.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-09.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-09.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 9</span>
-          </a>
-        </li>
-        <li>
-          <a class="activity-page" href="materyaller/okudugunu-anlama-cumleleri/sayfa-10.jpg" data-pdf="materyaller/okudugunu-anlama-cumleleri/sayfa-10.pdf">
-            <img src="materyaller/okudugunu-anlama-cumleleri/sayfa-10.webp" alt="" width="538" height="760" loading="lazy" decoding="async">
-            <span>Sayfa 10</span>
-          </a>
-        </li>
-      </ul>
-    </section>
-  </div>
-
-  <div class="materials-empty" hidden>
-    <h2>Bu kategoride henüz materyal yok</h2>
-    <button type="button">Tüm materyalleri göster</button>
-  </div>
-
-  <dialog class="activity-dialog" aria-labelledby="activity-dialog-title">
-    <header class="activity-dialog-header">
-      <h3 id="activity-dialog-title"></h3>
-      <form method="dialog">
-        <button class="activity-close" type="submit" aria-label="Önizlemeyi kapat" autofocus>×</button>
-      </form>
-    </header>
-    <div class="activity-downloads" role="group" aria-label="İndirme seçenekleri">
-      <a data-download="pdf" download>PDF indir</a>
-      <a data-download="image" download>Görseli indir</a>
-      <a data-download="bundle" download hidden>Tümünü tek PDF olarak indir</a>
-    </div>
-    <div class="activity-preview"></div>
-  </dialog>
-</section>
+<!-- LEGACY FRAGMENTS -->
 
     <!-- Footer -->
     <footer class="site-footer">
         <div class="shell footer-inner">
-            <a class="footer-brand" href="#oyunlar"><img src="assets/images/oyun-vitrini-logo.webp" alt="" width="38" height="38">Telimen Eğitim</a>
+            <a class="footer-brand" href="#oyunlar"><img src="/assets/images/vitrin/logo.webp" alt="" width="38" height="38">Telimen Eğitim</a>
             <a class="footer-contact" href="mailto:ahmettelimen044@gmail.com">İletişim · Ahmet Telimen</a>
         </div>
     </footer>

@@ -656,3 +656,28 @@ input:focus-visible {
         grid-template-columns: 1fr;
     }
 }
+
+.worksheet-guide {
+    max-width: 70rem;
+    margin: 24px auto;
+    padding: 20px;
+}
+
+.worksheet-guide ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0 0 12px;
+    padding: 0;
+    list-style: none;
+}
+
+.worksheet-guide a {
+    text-underline-offset: 3px;
+}
+
+@media print {
+    .worksheet-guide {
+        display: none;
+    }
+}
