@@ -478,7 +478,7 @@ body:has(.activity-dialog[open]) {
 
 .activity-dialog-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
     padding: 12px clamp(12px, 3vw, 24px);
@@ -502,7 +502,6 @@ body:has(.activity-dialog[open]) {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 0 clamp(12px, 3vw, 24px) 12px;
 }
 
 .activity-downloads a,

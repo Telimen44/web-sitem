@@ -1,7 +1,6 @@
 const dialog = document.querySelector('.activity-dialog');
 
 if (dialog && typeof dialog.showModal === 'function') {
-    const title = dialog.querySelector('h2');
     const preview = document.createElement('img');
     const pdfDownload = dialog.querySelector('[data-download="pdf"]');
     const imageDownload = dialog.querySelector('[data-download="image"]');
@@ -14,7 +13,6 @@ if (dialog && typeof dialog.showModal === 'function') {
 
         event.preventDefault();
         const thumbnail = page.querySelector('img');
-        title.textContent = page.querySelector('span').textContent;
         preview.alt = thumbnail.alt;
         preview.width = Number(thumbnail.getAttribute('width'));
         preview.height = Number(thumbnail.getAttribute('height'));

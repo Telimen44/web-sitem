@@ -21,61 +21,51 @@ export const materials = [
         teaching: 'Önce bir cümleyi birlikte okuyun ve görselden yararlanın. Bir soruyu modelleyip yanıtın geçtiği sözcüğü işaretleyin. Öğrencinin sonraki soruyu sözlü veya yazılı yanıtlamasına fırsat verin. Bir çalışma kâğıdını birkaç kısa oturuma bölebilirsiniz.',
         pages: [
             {
-                name: 'Market alışverişi',
                 alt: 'Sude’nin marketten süt aldığı cümle ve diğer görselli 5N1K alıştırmaları',
                 text: 'Sude dün marketten süt aldı.',
                 questions: ['Kim süt aldı?', 'Ne zaman aldı?', 'Nereden aldı?']
             },
             {
-                name: 'Bisiklete binme',
                 alt: 'Emre’nin bisiklete binmesi ve başka günlük olaylara ilişkin 5N1K soruları',
                 text: 'Emre bugün bisikletine bindi.',
                 questions: ['Kim bisikletine bindi?', 'Ne zaman bindi?']
             },
             {
-                name: 'Pazara gitme',
                 alt: 'Mert’in annesiyle pazara gittiği cümle ve diğer kısa cümle alıştırmaları',
                 text: 'Mert sabah annesiyle pazara gitti.',
                 questions: ['Kim pazara gitti?', 'Mert ne zaman pazara gitti?', 'Mert kiminle pazara gitti?']
             },
             {
-                name: 'Park ve kitap',
                 alt: 'Parkta top oynama ve kitap okuma gibi durumları anlatan cümleler ve sorular',
                 text: 'Ali parkta arkadaşıyla top oynadı.',
                 questions: ['Kim top oynadı?', 'Ali nerede top oynadı?', 'Ali kiminle oynadı?']
             },
             {
-                name: 'Pazar ve şiir',
                 alt: 'Pazar alışverişi, okulda şiir okuma ve başka kısa cümleler üzerine alıştırmalar',
                 text: 'Ayşe sabah okulda şiir okudu.',
                 questions: ['Kim şiir okudu?', 'Ayşe ne zaman okudu?', 'Ayşe nerede okudu?']
             },
             {
-                name: 'Pazara yürüyüş',
                 alt: 'Rüya’nın babasıyla pazara yürümesi ve başka günlük olaylarla ilgili 5N1K alıştırmaları',
                 text: 'Rüya sabah babasıyla pazara yürüdü.',
                 questions: ['Kim yürüdü?', 'Rüya ne zaman yürüdü?', 'Rüya nereye yürüdü?']
             },
             {
-                name: 'Fidan dikme',
                 alt: 'Doruk’un fidan diktiği cümle ve diğer görselli kısa cümle alıştırmaları',
                 text: 'Doruk bahçede fidan dikti bugün.',
                 questions: ['Kim fidan dikti?', 'Doruk nerede fidan dikti?', 'Doruk ne zaman dikti?']
             },
             {
-                name: 'Süt ve top',
                 alt: 'Süt içme ve parkta top oynama gibi olayları anlatan kısa cümleler ve 5N1K soruları',
                 text: 'Taha parkta mavi topla oynadı.',
                 questions: ['Kim top oynadı?', 'Taha nerede top oynadı?', 'Taha ne ile oynadı?']
             },
             {
-                name: 'Simit ve resim',
                 alt: 'Simit yeme, sınıfta resim çizme ve başka günlük olaylarla ilgili alıştırmalar',
                 text: 'Bora sınıfta resim çizdi.',
                 questions: ['Kim resim çizdi?', 'Bora nerede resim çizdi?', 'Bora ne yaptı?']
             },
             {
-                name: 'Kedi ve muz',
                 alt: 'Kedi görme, muz yeme ve başka günlük olayları anlatan kısa cümleler ve sorular',
                 text: 'Mina sabah muz yedi.',
                 questions: ['Kim muz yedi?', 'Mina ne zaman muz yedi?', 'Mina ne yedi?']

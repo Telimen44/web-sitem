@@ -197,7 +197,7 @@ function layout(page, parent, body, { lead = '', schema = [], script = '', index
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     ${metadata(page, indexable ? [trail.schema, ...schema] : [], indexable)}
-    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-2">
+    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-3">
     <link rel="stylesheet" href="/css/icerik.css">
     ${script}
 </head>
@@ -238,8 +238,9 @@ function materialContent(page) {
     const directory = page.assetDirectory || page.slug;
     const assetPath = `/materyaller/${directory}/`;
     const bundle = `${assetPath}${directory}.pdf`;
-    const previews = page.pages.map((sheet, index) => {
-        const id = `sayfa-${String(index + 1).padStart(2, '0')}`;
+    const sheets = page.pages.map((sheet, index) => ({ ...sheet, number: index + 1 }));
+    const previews = sheets.map(sheet => {
+        const id = `sayfa-${String(sheet.number).padStart(2, '0')}`;
         const pdf = `${assetPath}${id}.pdf`;
         const full = `${assetPath}${id}.${page.imageExtension || 'webp'}`;
         const previewImage = `${assetPath}${id}.webp`;
@@ -250,14 +251,14 @@ function materialContent(page) {
         return `<li class="activity-item">
           <a class="activity-page" href="${full}" data-preview="${previewImage}" data-pdf="${pdf}">
             <img src="${thumb}" alt="${escape(sheet.alt)}" width="300" height="425" loading="lazy" decoding="async">
-            <span>${index + 1}. ${escape(sheet.name)}</span>
+            <span>Sayfa ${sheet.number}</span>
           </a>
-          <a href="${pdf}" download aria-label="${escape(sheet.name)} PDF indir">PDF indir</a>
+          <a href="${pdf}" download aria-label="Sayfa ${sheet.number} PDF indir">PDF indir</a>
         </li>`;
     }).join('\n');
     if (!existsSync(join(output, fileFor(bundle)))) throw new Error(`Eksik seri PDF’si: ${bundle}`);
-    const text = page.pages.filter(sheet => sheet.text).map(sheet => `<details>
-      <summary>${escape(sheet.name)}</summary>
+    const text = sheets.filter(sheet => sheet.text).map(sheet => `<details>
+      <summary>Sayfa ${sheet.number}</summary>
       <p>${escape(sheet.text)}</p>
       <ol>${sheet.questions.map(question => `<li>${escape(question)}</li>`).join('')}</ol>
     </details>`).join('\n');
@@ -277,22 +278,21 @@ function materialContent(page) {
     <section class="resource-section"><h2>İlgili etkinlikler</h2>
       ${links([reading, ...materialPages.filter(other => other.path !== page.path).map(other => other.path)])}
     </section>
-    <dialog class="activity-dialog" aria-labelledby="activity-dialog-title">
+    <dialog class="activity-dialog" aria-label="Çalışma kâğıdı önizlemesi">
       <header class="activity-dialog-header">
-        <h2 id="activity-dialog-title">Sayfa önizlemesi</h2>
+        <div class="activity-downloads">
+          <a data-download="pdf" download>PDF indir</a>
+          <a data-download="image" download>Görseli indir</a>
+          <a href="${bundle}" download>Tümünü tek PDF olarak indir</a>
+        </div>
         <form method="dialog"><button class="activity-close" type="submit" aria-label="Önizlemeyi kapat" autofocus>×</button></form>
       </header>
-      <div class="activity-downloads">
-        <a data-download="pdf" download>PDF indir</a>
-        <a data-download="image" download>Görseli indir</a>
-        <a href="${bundle}" download>Tümünü tek PDF olarak indir</a>
-      </div>
       <div class="activity-preview"></div>
     </dialog>`,
         schema: [learningResource(page, 'Çalışma kâğıdı', {
             encoding: { '@type': 'MediaObject', contentUrl: absolute(bundle), encodingFormat: 'application/pdf' }
         })],
-        script: '<script defer src="/js/materyal-onizleme.js"></script>'
+        script: '<script defer src="/js/materyal-onizleme.js?v=2"></script>'
     };
 }
 

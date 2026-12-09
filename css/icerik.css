@@ -131,11 +131,6 @@
     overflow-wrap: anywhere;
 }
 
-.activity-dialog h2 {
-    margin: 0;
-    font-size: clamp(1.125rem, 2.3vw, 1.5rem);
-}
-
 .reading-text li + li {
     margin-block-start: 8px;
 }
