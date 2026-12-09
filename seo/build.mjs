@@ -206,7 +206,7 @@ function layout(page, parent, body, { lead = '', schema = [], script = '', index
     <meta name="viewport" content="width=device-width, initial-scale=1">
     ${metadata(page, indexable ? [trail.schema, ...schema] : [], indexable)}
     <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-3">
-    <link rel="stylesheet" href="/css/icerik.css?v=2">
+    <link rel="stylesheet" href="/css/icerik.css?v=3">
     ${script}
 </head>
 <body>
@@ -252,9 +252,9 @@ function materialContent(page) {
     }
     const directory = materialDirectory(page);
     const bundle = `/materyaller/${directory}/${directory}.pdf`;
-    const sheets = page.pages.map((sheet, index) => ({ ...sheet, number: index + 1 }));
-    const previews = sheets.map(sheet => {
-        const asset = sheetAssetBase(page, sheet.number);
+    const previews = page.pages.map((sheet, index) => {
+        const number = index + 1;
+        const asset = sheetAssetBase(page, number);
         const pdf = `${asset}.pdf`;
         const full = `${asset}.${page.imageExtension || 'webp'}`;
         const previewImage = `${asset}.webp`;
@@ -265,43 +265,19 @@ function materialContent(page) {
         return `<li class="activity-item">
           <a class="activity-page" href="${full}" data-preview="${previewImage}" data-pdf="${pdf}">
             <img src="${thumb}" alt="${escape(sheet.alt)}" width="300" height="425" loading="lazy" decoding="async">
-            <span>Sayfa ${sheet.number}</span>
+            <span>Sayfa ${number}</span>
           </a>
-          <a href="${pdf}" download aria-label="Sayfa ${sheet.number} PDF indir">PDF indir</a>
+          <a href="${pdf}" download aria-label="Sayfa ${number} PDF indir">PDF indir</a>
         </li>`;
     }).join('\n');
     if (!existsSync(join(output, fileFor(bundle)))) throw new Error(`Eksik seri PDF’si: ${bundle}`);
-    const text = sheets.filter(sheet => sheet.text).map(sheet => `<details>
-      <summary>Sayfa ${sheet.number}</summary>
-      <p>${escape(sheet.text)}</p>
-      <ol>${sheet.questions.map(question => `<li>${escape(question)}</li>`).join('')}</ol>
-    </details>`).join('\n');
-    const reviewed = sheets.every(sheet => Number.isInteger(sheet.counts?.sentences) && Number.isInteger(sheet.counts?.questions));
-    const counts = reviewed ? sheets.reduce((totals, sheet) => ({
-        sentences: totals.sentences + sheet.counts.sentences,
-        questions: totals.questions + sheet.counts.questions
-    }), { sentences: 0, questions: 0 }) : null;
-    const facts = [
-        `${sheets.length} sayfa`,
-        ...(counts ? [`${counts.sentences} cümle`, `${counts.questions} soru`] : []),
-        page.format, 'Ücretsiz PDF', page.levelLabel
-    ].filter(Boolean);
     return {
-        lead: `<ul class="material-facts" aria-label="Seri bilgileri">
-        ${facts.map(fact => `<li>${escape(fact)}</li>`).join('')}
-      </ul>
-      <p class="material-byline"><strong>Hazırlayan</strong> ${escape(page.author.name)} – ${escape(page.author.jobTitle)}</p>
-      <a class="resource-play activity-bundle" href="${bundle}" download>Tümünü tek PDF olarak indir</a>
-      ${page.printNote ? `<p class="material-print-note">${escape(page.printNote)}</p>` : ''}`,
+        lead: `<p class="material-byline"><strong>Hazırlayan</strong> ${escape(page.author.name)} – ${escape(page.author.jobTitle)}</p>
+      <a class="resource-play activity-bundle" href="${bundle}" download>Tümünü tek PDF olarak indir</a>`,
         body: `<section class="resource-section activity-collection">
       <h2>Çalışma kâğıtları</h2>
       <p>Önizlemek için sayfanın görseline dokunun. Her sayfayı ayrıca PDF olarak indirebilirsiniz.</p>
       <ul class="activity-grid">${previews}</ul>
-    </section>
-    <section class="resource-section reading-text">
-      <h2>Okuduğunu anlama cümleleri ve soru örnekleri</h2>
-      <p>Her sayfadan bir örneği ve sorularını metin olarak okuyabilirsiniz.</p>
-      ${text}
     </section>
     ${learningSections(page)}
     <section class="resource-section"><h2>İlgili etkinlikler</h2>

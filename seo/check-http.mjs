@@ -104,15 +104,8 @@ await batches(paths, async path => {
             `${origin}${sheetAssetBase(series, index + 1)}.${series.imageExtension || 'webp'}`);
         assert.deepEqual(sitemapImages.get(path), originals, path);
         for (const image of originals) assert.ok(html.includes(`href="${new URL(image).pathname}"`), image);
-        const examples = [...html.matchAll(/<details>\s*<summary>Sayfa (\d+)<\/summary>\s*<p>([^<]+)<\/p>\s*<ol>(.*?)<\/ol>/gs)];
-        assert.equal(examples.length, series.pages.filter(sheet => sheet.text).length, path);
-        for (const [, number, , questions] of examples) {
-            assert.equal((questions.match(/<li>/g) || []).length, series.pages[Number(number) - 1].questions.length, path);
-        }
         if (series.slug === '5n1k-calisma-kagidi') {
-            const pageTwo = examples.find(([, number]) => number === '2');
-            assert.match(pageTwo[3], /<li>Neye bindi\?<\/li>/);
-            assert.equal(examples.find(([, number]) => number === '7')[2], 'Doruk bugün bahçede fidan dikti.');
+            assert.doesNotMatch(html, /material-facts|material-print-note|reading-text/, path);
         }
         assert.match(html, /<img[^>]+alt="[^"]+"/);
         for (const [, url] of html.matchAll(/(?:href|src|data-preview)="(\/materyaller\/[^"]+\.(?:jpe?g|webp))"/g)) {

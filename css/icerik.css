@@ -49,19 +49,7 @@
     margin: 12px 0 0;
 }
 
-.material-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 16px;
-    margin: 14px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: .925rem;
-    font-weight: 650;
-}
-
-.resource-header .material-byline,
-.resource-header .material-print-note {
+.resource-header .material-byline {
     color: var(--muted);
     font-size: .92rem;
 }
@@ -146,17 +134,4 @@
 
 .activity-page span {
     overflow-wrap: anywhere;
-}
-
-.reading-text li + li {
-    margin-block-start: 8px;
-}
-
-.reading-text details {
-    margin-block-start: 12px;
-}
-
-.reading-text summary {
-    padding-block: 7px;
-    font-weight: 700;
 }

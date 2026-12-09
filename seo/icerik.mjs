@@ -16,8 +16,6 @@ export function sheetAssetBase(material, number) {
     return `/materyaller/${materialDirectory(material)}/sayfa-${String(number).padStart(2, '0')}`;
 }
 
-const verified5n1kSheetCounts = { sentences: 6, questions: 18 };
-
 export const materials = [
     {
         slug: '5n1k-calisma-kagidi',
@@ -31,9 +29,6 @@ export const materials = [
         level: '1. sınıf ve özel eğitimde sözcük okumadan tek cümleyi anlamaya geçen öğrenciler. Bağımsız okumaya başlamadan önce aynı sayfayla dinlediğini anlama çalışılabilir.',
         teaching: 'Önce bir cümleyi birlikte okuyun ve görselden yararlanın. Bir soruyu modelleyip yanıtın geçtiği sözcüğü işaretleyin. Öğrencinin sonraki soruyu sözlü veya yazılı yanıtlamasına fırsat verin. Bir çalışma kâğıdını birkaç kısa oturuma bölebilirsiniz.',
         author: { name: 'Ahmet Telimen', jobTitle: 'Özel Eğitim Öğretmeni' },
-        levelLabel: '1. sınıf ve özel eğitim',
-        format: 'A4’e ölçeklenebilir',
-        printNote: 'Yazdırırken A4 kâğıt boyutunu ve “Sayfaya sığdır” seçeneğini kullanın.',
         socialImage: {
             path: '/assets/images/materyaller/5n1k-paylasim.png',
             alt: 'Telimen Eğitim’in resimli 5N1K serisinden iki çalışma kâğıdı',
@@ -47,66 +42,16 @@ export const materials = [
             { path: reading, description: 'Tek cümleden kısa paragrafa geçiş için uygulama önerilerini inceleyin.' }
         ],
         pages: [
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Sude’nin marketten süt aldığı cümle ve diğer görselli 5N1K alıştırmaları',
-                text: 'Sude dün marketten süt aldı.',
-                questions: ['Kim süt aldı?', 'Ne zaman aldı?', 'Nereden aldı?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Emre’nin bisiklete binmesi ve başka günlük olaylara ilişkin 5N1K soruları',
-                text: 'Emre bugün bisikletine bindi.',
-                questions: ['Kim bisikletine bindi?', 'Ne zaman bindi?', 'Neye bindi?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Mert’in annesiyle pazara gittiği cümle ve diğer kısa cümle alıştırmaları',
-                text: 'Mert sabah annesiyle pazara gitti.',
-                questions: ['Kim pazara gitti?', 'Mert ne zaman pazara gitti?', 'Mert kiminle pazara gitti?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Parkta top oynama ve kitap okuma gibi durumları anlatan cümleler ve sorular',
-                text: 'Ali parkta arkadaşıyla top oynadı.',
-                questions: ['Kim top oynadı?', 'Ali nerede top oynadı?', 'Ali kiminle oynadı?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Pazar alışverişi, okulda şiir okuma ve başka kısa cümleler üzerine alıştırmalar',
-                text: 'Ayşe sabah okulda şiir okudu.',
-                questions: ['Kim şiir okudu?', 'Ayşe ne zaman okudu?', 'Ayşe nerede okudu?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Rüya’nın babasıyla pazara yürümesi ve başka günlük olaylarla ilgili 5N1K alıştırmaları',
-                text: 'Rüya sabah babasıyla pazara yürüdü.',
-                questions: ['Kim yürüdü?', 'Rüya ne zaman yürüdü?', 'Rüya nereye yürüdü?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Doruk’un fidan diktiği cümle ve diğer görselli kısa cümle alıştırmaları',
-                text: 'Doruk bugün bahçede fidan dikti.',
-                questions: ['Kim fidan dikti?', 'Doruk nerede fidan dikti?', 'Doruk ne zaman dikti?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Süt içme ve parkta top oynama gibi olayları anlatan kısa cümleler ve 5N1K soruları',
-                text: 'Taha parkta mavi topla oynadı.',
-                questions: ['Kim top oynadı?', 'Taha nerede top oynadı?', 'Taha ne ile oynadı?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Simit yeme, sınıfta resim çizme ve başka günlük olaylarla ilgili alıştırmalar',
-                text: 'Bora sınıfta resim çizdi.',
-                questions: ['Kim resim çizdi?', 'Bora nerede resim çizdi?', 'Bora ne yaptı?']
-            },
-            {
-                counts: verified5n1kSheetCounts,
-                alt: 'Kedi görme, muz yeme ve başka günlük olayları anlatan kısa cümleler ve sorular',
-                text: 'Mina sabah muz yedi.',
-                questions: ['Kim muz yedi?', 'Mina ne zaman muz yedi?', 'Mina ne yedi?']
-            }
+            { alt: 'Sude’nin marketten süt aldığı cümle ve diğer görselli 5N1K alıştırmaları' },
+            { alt: 'Emre’nin bisiklete binmesi ve başka günlük olaylara ilişkin 5N1K soruları' },
+            { alt: 'Mert’in annesiyle pazara gittiği cümle ve diğer kısa cümle alıştırmaları' },
+            { alt: 'Parkta top oynama ve kitap okuma gibi durumları anlatan cümleler ve sorular' },
+            { alt: 'Pazar alışverişi, okulda şiir okuma ve başka kısa cümleler üzerine alıştırmalar' },
+            { alt: 'Rüya’nın babasıyla pazara yürümesi ve başka günlük olaylarla ilgili 5N1K alıştırmaları' },
+            { alt: 'Doruk’un fidan diktiği cümle ve diğer görselli kısa cümle alıştırmaları' },
+            { alt: 'Süt içme ve parkta top oynama gibi olayları anlatan kısa cümleler ve 5N1K soruları' },
+            { alt: 'Simit yeme, sınıfta resim çizme ve başka günlük olaylarla ilgili alıştırmalar' },
+            { alt: 'Kedi görme, muz yeme ve başka günlük olayları anlatan kısa cümleler ve sorular' }
         ],
         imageExtension: 'jpg'
     }

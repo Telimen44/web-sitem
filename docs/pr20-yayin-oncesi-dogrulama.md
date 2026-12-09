@@ -2,13 +2,13 @@
 
 9 Aralık 2026 · Dal `seo/teknik-seo-ve-icerik` · [PR #20](https://github.com/Telimen44/web-sitem/pull/20)
 
-## Özgün dosyalar ve HTML örnekleri
+## Özgün dosyalar ve önceki HTML örnekleri
 
 10 JPG çalışma kâğıdı görsel olarak incelendi. Her sayfada 6 cümle ve her cümlenin altında 3 soru var. Seride toplam **60 cümle ve 180 soru** bulunuyor. Görsel incelemede kullanılan Türkçe OCR, okunması güç görünen yerleri bulmaya yardımcı oldu. Yazım ve noktalama bulguları görsellerden doğrulandı.
 
-Tekil PDF’lerdeki JPEG’ler ve toplu PDF’nin sayfalarından aynı sırada çıkarılan JPEG’ler, özgün JPG dosyalarıyla on sayfanın tamamında bayt düzeyinde eşleşti. Tam boy WebP önizlemeleri ve küçük WebP görselleri aynı sayfa düzenini ve içeriği gösteriyor. HTML’de sayfa başına bir cümle ve o cümlenin soruları yer alıyor. On örneğin tamamındaki üçer soru denetlendi.
+Tekil PDF’lerdeki JPEG’ler ve toplu PDF’nin sayfalarından aynı sırada çıkarılan JPEG’ler, özgün JPG dosyalarıyla on sayfanın tamamında bayt düzeyinde eşleşti. Tam boy WebP önizlemeleri ve küçük WebP görselleri aynı sayfa düzenini ve içeriği gösteriyor. Önceki önizlemede sayfa başına bir HTML örneği vardı. Bu örnekler aşağıdaki denetim tablosunda kayıtlı.
 
-| Sayfa | HTML örneği | Özgün görsel ve PDF bulguları |
+| Sayfa | Önceki HTML örneği | Özgün görsel ve PDF bulguları |
 | --- | --- | --- |
 | 1 | Sude dün marketten süt aldı. Üç soru eşleşiyor. | Altı örnek ve on sekiz soru tamam. Belirgin bir yazım, noktalama veya içerik uyuşmazlığı görülmedi. |
 | 2 | Emre bugün bisikletine bindi. Önceki HTML’de eksik olan üçüncü soru **“Neye bindi?”** eklendi. | Özgün sayfada üçüncü soru zaten var. “Annem mutfakta kek yaptı bugün.” devrik sırada. “Elif okula yeni çantasını götürdü” cümlesinin sonunda nokta görünmüyor. |
@@ -21,12 +21,12 @@ Tekil PDF’lerdeki JPEG’ler ve toplu PDF’nin sayfalarından aynı sırada �
 | 9 | Bora sınıfta resim çizdi. Üç soru içerik olarak eşleşiyor. HTML’de “yaptı” yazımı korunuyor. | Üçüncü soruda “Bora ne yapti?” yazıyor. Doğru biçim “Bora ne yaptı?” |
 | 10 | Mina sabah muz yedi. Üç soru eşleşiyor. | Belirgin bir yazım, noktalama veya içerik uyuşmazlığı görülmedi. |
 
-**Baskı ölçüsü.** 10 tekil PDF’nin ve toplu PDF’deki 10 sayfanın MediaBox ölçüsü **210 × 297 pt**. Bu yaklaşık **74,1 × 104,8 mm**. A4 kâğıdının fiziksel ölçüsü **210 × 297 mm**. En-boy oranları aynı olduğu için sayfada “A4’e ölçeklenebilir” ifadesi ve “Sayfaya sığdır” yazdırma bilgisi kullanılıyor. Özgün PDF ve görseller bu değişiklikte düzenlenmedi.
+**Baskı ölçüsü.** 10 tekil PDF’nin ve toplu PDF’deki 10 sayfanın MediaBox ölçüsü **210 × 297 pt**. Bu yaklaşık **74,1 × 104,8 mm**. A4 kâğıdının fiziksel ölçüsü **210 × 297 mm**. A4 kâğıda yazdırırken aynı en-boy oranını korumak için “Sayfaya sığdır” seçilebilir. Özgün PDF ve görseller bu değişiklikte düzenlenmedi.
 
 ## SEO ve gezinme
 
 - Başlık **5N1K Çalışma Kağıtları PDF | Telimen Eğitim**. Meta açıklaması 1. sınıf, özel eğitim, resimli okuduğunu anlama, A4’e ölçekleme, ücretsiz PDF ve toplu indirmeyi kapsıyor.
-- Sayfa sayısı katalogdan, cümle ve soru toplamları her sayfa için özgün dosyadan doğrulanan sayılardan hesaplanıyor. Yeni bir sayfanın sayıları henüz doğrulanmamışsa eksik toplamlar gösterilmiyor.
+- Son önizlemede sayısal bilgi satırları, yazdırma notu ve açılır HTML örnekleri bölümü kaldırıldı. Denetimde doğrulanan sayılar ve örnekler bu raporda bulunuyor.
 - Görünür **Ahmet Telimen – Özel Eğitim Öğretmeni** bilgisi, `LearningResource.author` içindeki `Person.name` ve `Person.jobTitle` ile eşleşiyor.
 - 5N1K’ya özel **1200 × 630 PNG** kapak, serinin birinci ve altıncı özgün sayfalarını gösteriyor. Kapak Open Graph, Twitter kartı ve JSON-LD’de aynı URL’yi kullanıyor. Üzerinde sabit sayfa sayısı yer almıyor.
 - Tek `sitemap.xml` içindeki `image:image` kayıtları, kanonik 5N1K sayfasını 10 özgün JPG’ye bağlıyor. JPG, WebP ve PDF adresleri korunuyor. Görsel arama için tam çözünürlüklü JPG’ler seçildi, galeri küçük WebP görsellerini yüklemeyi sürdürüyor. [Google görsel site haritaları](https://developers.google.com/search/docs/crawling-indexing/sitemaps/image-sitemaps)
@@ -39,7 +39,7 @@ Tekil PDF’lerdeki JPEG’ler ve toplu PDF’nin sayfalarından aynı sırada �
 | Yerel üretim profili | `VERCEL_ENV=production npm run build` ile Vercel’in derleme komutu çalıştırıldı ve `.site` HTTP üzerinden sunuldu. 34 indekslenebilir HTML adresinin her birinde robots ve Googlebot metaları ile `X-Robots-Tag` başlığı denetlendi. Hiçbirinde `noindex` bulunmadı. Bu kontrol yeni içeriği üretime yüklemeden yapılan bir derleme testidir. |
 | Vercel Preview | 34 indekslenebilir URL için Preview koruması hem HTML meta hem `X-Robots-Tag` başlığında denetlendi. 20 oyun adresi, 12 PDF, 32 görsel, XML, robots, 404 ve 11 yönlendirme kontrol edildi. |
 | Tarayıcı | 320 × 800 ve 390 × 900 mobil, 1440 × 990 masaüstü ve 1920 × 1080 dokunmatik akıllı tahta profiliyle test edildi. Sayfa düzeni, başlıksız önizleme, kapatma, galeriden ve modaldan tekil PDF, toplu PDF ve özgün JPG indirme çalıştı. İndirilen dosyalar özgün dosyalarla bayt düzeyinde eşleşti. Akıllı tahta testi, fiziksel cihaz yerine dokunmatik tarayıcı profiliyle yapıldı. |
-| JavaScript kapalı | Okuduğunu anlama sayfasından 5N1K bağlantısı, ikinci sayfadaki üç soru, yedinci sayfadaki düzenlenmiş örnek ve JPG bağlantısı kullanılabildi. |
+| JavaScript kapalı | Okuduğunu anlama sayfasından 5N1K bağlantısı ve çalışma kâğıtlarının özgün JPG adresleri kullanılabildi. |
 
 ## Cloudflare Workers kontrolü
 
