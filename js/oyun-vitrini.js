@@ -208,6 +208,7 @@ if (typeof activityDialog.showModal === 'function') {
     const preview = document.createElement('img');
     const pdfDownload = activityDialog.querySelector('[data-download="pdf"]');
     const imageDownload = activityDialog.querySelector('[data-download="image"]');
+    const bundleDownload = activityDialog.querySelector('[data-download="bundle"]');
     activityDialog.querySelector('.activity-preview').append(preview);
 
     materials.addEventListener('click', event => {
@@ -218,6 +219,7 @@ if (typeof activityDialog.showModal === 'function') {
         event.preventDefault();
         const thumbnail = page.querySelector('img');
         const collection = page.closest('.activity-collection');
+        const bundle = collection.querySelector('.activity-bundle');
         title.textContent = `${collection.querySelector('h2').textContent} · ${page.querySelector('span').textContent}`;
         preview.alt = title.textContent;
         preview.width = Number(thumbnail.getAttribute('width'));
@@ -225,6 +227,8 @@ if (typeof activityDialog.showModal === 'function') {
         preview.src = thumbnail.currentSrc || thumbnail.src;
         pdfDownload.href = page.dataset.pdf;
         imageDownload.href = page.href;
+        bundleDownload.hidden = !bundle;
+        if (bundle) bundleDownload.href = bundle.href;
         activityDialog.showModal();
         activityDialog.scrollTop = 0;
     });

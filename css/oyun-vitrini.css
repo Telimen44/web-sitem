@@ -511,7 +511,8 @@ body:has(.activity-dialog[open]) {
     padding: 0 clamp(12px, 3vw, 24px) 12px;
 }
 
-.activity-downloads a {
+.activity-downloads a,
+.activity-bundle {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -531,7 +532,9 @@ body:has(.activity-dialog[open]) {
     border-color: var(--green);
 }
 
-.activity-downloads a:hover {
+.activity-downloads a:hover,
+.activity-bundle:hover {
+    border-color: var(--green);
     text-decoration: underline;
 }
 
@@ -1861,6 +1864,13 @@ body:has(.content-section:target) .games-container {
     align-items: baseline;
     gap: 8px 16px;
     margin-bottom: 16px;
+}
+
+.activity-collection-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
 }
 
 .activity-count {
