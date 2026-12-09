@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { games } from './oyunlar.mjs';
+import { materials, sheetAssetBase } from './icerik.mjs';
 
 const origin = 'https://www.telimenegitim.com';
 const [base, ...options] = process.argv.slice(2);
@@ -47,10 +48,19 @@ assert.match(robots, /^Sitemap: https:\/\/www\.telimenegitim\.com\/sitemap\.xml$
 assert.doesNotMatch(robots, /^Disallow:/mi);
 
 const links = new Set();
-const images = new Set();
+const images = new Set(['/assets/images/vitrin/paylasim.jpg']);
 const pdfs = new Set();
+const materialByPath = new Map(materials.map(material => [`/materyaller/${material.slug}/`, material]));
+const sitemapImages = new Map([...sitemap.matchAll(/<url><loc>([^<]+)<\/loc>([\s\S]*?)<\/url>/g)]
+    .map(([, url, entry]) => [
+        new URL(url).pathname,
+        [...entry.matchAll(/<image:loc>([^<]+)<\/image:loc>/g)].map(([, image]) => image)
+    ]));
+assert.match(sitemap, /xmlns:image="http:\/\/www\.google\.com\/schemas\/sitemap-image\/1\.1"/);
 await batches(paths, async path => {
-    const html = await (await get(path, /text\/html/)).text();
+    const response = await get(path, /text\/html/);
+    if (!expectedPreview) assert.doesNotMatch(response.headers.get('x-robots-tag') || '', /\b(?:noindex|none)\b/i, path);
+    const html = await response.text();
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, `${path} H1`);
     assert.match(html, /<html lang="tr">/, path);
     assert.match(html, /<title>[^<]+<\/title>/, path);
@@ -59,7 +69,8 @@ await batches(paths, async path => {
     assert.ok(html.includes(`property="og:url" content="${origin}${path}"`), path);
     assert.match(html, /property="og:image" content="https:\/\//, path);
     assert.match(html, /name="twitter:card" content="summary_large_image"/, path);
-    assert.equal(/<meta name="robots" content="noindex/.test(html), expectedPreview, path);
+    const robotsTags = html.match(/<meta\s+name="(?:robots|googlebot)"[^>]*>/gi) || [];
+    assert.equal(robotsTags.some(tag => /content="[^"]*\b(?:noindex|none)\b/i.test(tag)), expectedPreview, path);
     const schema = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)?.[1]);
     assert.equal(schema['@context'], 'https://schema.org');
     if (path === '/') {
@@ -78,13 +89,38 @@ await batches(paths, async path => {
         assert.equal(resource.url, origin + path, path);
         assert.ok(resource.educationalLevel && resource.teaches.length, path);
     }
-    if (path.startsWith('/materyaller/') && path !== '/materyaller/') {
-        assert.match(html, /<details>\s*<summary>[^<]+<\/summary>\s*<p>[^<]+/);
+    const series = materialByPath.get(path);
+    if (series) {
+        if (series.title) assert.ok(html.includes(`<title>${series.title}</title>`), path);
+        const resource = schema['@graph'].find(node => node['@type'] === 'LearningResource');
+        assert.deepEqual(resource.author, { '@type': 'Person', ...series.author }, path);
+        assert.ok(html.includes(`${series.author.name} – ${series.author.jobTitle}`), path);
+        const shareUrl = origin + series.socialImage.path;
+        assert.ok(html.includes(`property="og:image" content="${shareUrl}"`), path);
+        assert.ok(html.includes(`name="twitter:image" content="${shareUrl}"`), path);
+        assert.deepEqual([resource.image.url, resource.image.width, resource.image.height], [shareUrl, 1200, 630]);
+        images.add(series.socialImage.path);
+        const originals = series.pages.map((_, index) =>
+            `${origin}${sheetAssetBase(series, index + 1)}.${series.imageExtension || 'webp'}`);
+        assert.deepEqual(sitemapImages.get(path), originals, path);
+        for (const image of originals) assert.ok(html.includes(`href="${new URL(image).pathname}"`), image);
+        const examples = [...html.matchAll(/<details>\s*<summary>Sayfa (\d+)<\/summary>\s*<p>([^<]+)<\/p>\s*<ol>(.*?)<\/ol>/gs)];
+        assert.equal(examples.length, series.pages.filter(sheet => sheet.text).length, path);
+        for (const [, number, , questions] of examples) {
+            assert.equal((questions.match(/<li>/g) || []).length, series.pages[Number(number) - 1].questions.length, path);
+        }
+        if (series.slug === '5n1k-calisma-kagidi') {
+            const pageTwo = examples.find(([, number]) => number === '2');
+            assert.match(pageTwo[3], /<li>Neye bindi\?<\/li>/);
+            assert.equal(examples.find(([, number]) => number === '7')[2], 'Doruk bugün bahçede fidan dikti.');
+        }
         assert.match(html, /<img[^>]+alt="[^"]+"/);
         for (const [, url] of html.matchAll(/(?:href|src|data-preview)="(\/materyaller\/[^"]+\.(?:jpe?g|webp))"/g)) {
             images.add(url);
         }
-    }
+    } else assert.deepEqual(sitemapImages.get(path), [], path);
+    const game = games.find(game => path === `/oyunlar/${game.slug}/`);
+    for (const related of game?.related || []) assert.ok(html.includes(`href="${related}"`), path);
     for (const [, url] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#]*)"/g)) {
         if (url.endsWith('.pdf')) pdfs.add(url);
         else if (!/\.(?:jpe?g|webp)$/.test(url)) links.add(url);
@@ -93,7 +129,7 @@ await batches(paths, async path => {
 
 const launches = games.map(game => game.path);
 for (const path of links) assert.ok(paths.includes(path) || launches.includes(path), `Katalog dışındaki bağlantı: ${path}`);
-await batches([...images, '/assets/images/vitrin/paylasim.jpg'], async url => {
+await batches([...images], async url => {
     const response = await get(url, /image\//);
     await response.body.cancel();
 });
@@ -137,4 +173,4 @@ if (hasRedirects) {
     });
 }
 
-console.log(`${paths.length} HTML, ${launches.length} oyun, ${pdfs.size} PDF, ${images.size + 1} görsel, robots/sitemap, 404${hasRedirects ? ` ve ${redirectCount} yönlendirme` : ''} doğrulandı.`);
+console.log(`${paths.length} HTML, ${launches.length} oyun, ${pdfs.size} PDF, ${images.size} görsel, robots/sitemap, 404${hasRedirects ? ` ve ${redirectCount} yönlendirme` : ''} doğrulandı.`);

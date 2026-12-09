@@ -1,3 +1,5 @@
+import { fiveQuestions } from './icerik.mjs';
+
 export const games = [
     {
         slug: 'gor-ve-sec', path: '/gor-ve-sec.html', name: 'Gör ve Seç',
@@ -6,6 +8,7 @@ export const games = [
         intro: 'Öğrenci hedef kelimeyi okuyup seçenekler arasından ona karşılık gelen görseli seçer. Örneğin “elma” kelimesini meyve ve nesne resimleri arasından elma görseliyle eşleştirir.',
         skills: ['Yazılı kelimeyi tanıma', 'Kelime ile görsel arasında anlam ilişkisi kurma', 'Benzer seçenekleri ayırt etme'],
         level: 'Tanıdık nesne ve hayvanları adlandırabilen, tek kelime okumaya başlayan öğrenciler.',
+        related: [fiveQuestions],
         teaching: 'İlk turda hedef sözcüğü birlikte okuyun. Öğrenciden seçimden sonra resmi adlandırmasını ve sözcüğü kısa bir cümlede kullanmasını isteyin.'
     },
     {
@@ -33,6 +36,7 @@ export const games = [
         intro: 'Öğrenci düzeyine uygun bir modül seçer. Kısa metni okuduktan sonra metinle ilgili soruları yanıtlar ve modüldeki boşluk doldurma alıştırmalarını tamamlar.',
         skills: ['Metinde açıkça verilen bilgiyi bulma', 'Soruyu metne dayanarak yanıtlama', 'Bağlama uygun sözcüğü seçme'],
         level: 'Tek cümleyi okuyup anlayabilen ve kısa paragraflara geçen öğrenciler.',
+        related: [fiveQuestions],
         teaching: 'Bir soruyu birlikte okuyup metindeki kanıtı parmakla gösterin. Sonraki soruda öğrenci kanıtı bağımsız bulsun. Gerekirse önce sözlü yanıt alın.'
     },
     {

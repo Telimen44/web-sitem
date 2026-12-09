@@ -49,6 +49,23 @@
     margin: 12px 0 0;
 }
 
+.material-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: .925rem;
+    font-weight: 650;
+}
+
+.resource-header .material-byline,
+.resource-header .material-print-note {
+    color: var(--muted);
+    font-size: .92rem;
+}
+
 .resource-section,
 .activity-collection {
     margin-block-start: 24px;

@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 import { games } from './oyunlar.mjs';
 import {
-    articles, materials, materialsPath, overview, regulation, reading, fiveQuestions, visual, maths, worksheetTool
+    articles, materials, materialDirectory, sheetAssetBase, materialsPath, overview,
+    regulation, reading, fiveQuestions, visual, maths, worksheetTool
 } from './icerik.mjs';
 
 const origin = 'https://www.telimenegitim.com';
@@ -12,7 +13,11 @@ const siteName = 'Telimen Eğitim';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = join(root, '.site');
 const preview = ['preview', 'development'].includes(process.env.VERCEL_ENV);
-const image = '/assets/images/vitrin/paylasim.jpg';
+const defaultSocialImage = {
+    path: '/assets/images/vitrin/paylasim.jpg',
+    type: 'image/jpeg',
+    alt: 'Telimen Eğitim · Özel eğitim oyunları ve materyalleri'
+};
 
 const home = {
     path: '/', name: 'Ana sayfa', title: 'Özel Eğitim Akıllı Tahta Oyunları | Telimen Eğitim',
@@ -94,6 +99,9 @@ function metadata(page, schema = [], indexable = true) {
     const title = escape(pageTitle(page));
     const description = escape(page.description);
     const canonical = escape(absolute(page.path));
+    const socialImage = page.socialImage ? { ...page.socialImage, type: 'image/png' } : defaultSocialImage;
+    const imageUrl = escape(absolute(socialImage.path));
+    const imageAlt = escape(socialImage.alt);
     const jsonLd = JSON.stringify({
         '@context': 'https://schema.org',
         '@graph': schema
@@ -110,16 +118,16 @@ function metadata(page, schema = [], indexable = true) {
         `<meta property="og:title" content="${title}">`,
         `<meta property="og:description" content="${description}">`,
         `<meta property="og:url" content="${canonical}">`,
-        `<meta property="og:image" content="${absolute(image)}">`,
-        '<meta property="og:image:type" content="image/jpeg">',
+        `<meta property="og:image" content="${imageUrl}">`,
+        `<meta property="og:image:type" content="${socialImage.type}">`,
         '<meta property="og:image:width" content="1200">',
         '<meta property="og:image:height" content="630">',
-        '<meta property="og:image:alt" content="Telimen Eğitim · Özel eğitim oyunları ve materyalleri">',
+        `<meta property="og:image:alt" content="${imageAlt}">`,
         '<meta name="twitter:card" content="summary_large_image">',
         `<meta name="twitter:title" content="${title}">`,
         `<meta name="twitter:description" content="${description}">`,
-        `<meta name="twitter:image" content="${absolute(image)}">`,
-        '<meta name="twitter:image:alt" content="Telimen Eğitim · Özel eğitim oyunları ve materyalleri">',
+        `<meta name="twitter:image" content="${imageUrl}">`,
+        `<meta name="twitter:image:alt" content="${imageAlt}">`,
         ...(schema.length ? [`<script type="application/ld+json">${jsonLd}</script>`] : [])
     ].join('\n    ');
 }
@@ -198,7 +206,7 @@ function layout(page, parent, body, { lead = '', schema = [], script = '', index
     <meta name="viewport" content="width=device-width, initial-scale=1">
     ${metadata(page, indexable ? [trail.schema, ...schema] : [], indexable)}
     <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-3">
-    <link rel="stylesheet" href="/css/icerik.css">
+    <link rel="stylesheet" href="/css/icerik.css?v=2">
     ${script}
 </head>
 <body>
@@ -235,16 +243,22 @@ function cards(items) {
 }
 
 function materialContent(page) {
-    const directory = page.assetDirectory || page.slug;
-    const assetPath = `/materyaller/${directory}/`;
-    const bundle = `${assetPath}${directory}.pdf`;
+    if (!page.author?.name || !page.author.jobTitle) throw new Error(`Eksik hazırlayan bilgisi: ${page.path}`);
+    if (!page.socialImage?.path || !page.socialImage.alt) throw new Error(`Eksik paylaşım görseli: ${page.path}`);
+    const image = readFileSync(join(output, fileFor(page.socialImage.path)));
+    if (image.length < 24 || image.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a'
+        || image.readUInt32BE(16) !== 1200 || image.readUInt32BE(20) !== 630) {
+        throw new Error(`Paylaşım görseli 1200 × 630 PNG olmalı: ${page.socialImage.path}`);
+    }
+    const directory = materialDirectory(page);
+    const bundle = `/materyaller/${directory}/${directory}.pdf`;
     const sheets = page.pages.map((sheet, index) => ({ ...sheet, number: index + 1 }));
     const previews = sheets.map(sheet => {
-        const id = `sayfa-${String(sheet.number).padStart(2, '0')}`;
-        const pdf = `${assetPath}${id}.pdf`;
-        const full = `${assetPath}${id}.${page.imageExtension || 'webp'}`;
-        const previewImage = `${assetPath}${id}.webp`;
-        const thumb = `${assetPath}${id}-300.webp`;
+        const asset = sheetAssetBase(page, sheet.number);
+        const pdf = `${asset}.pdf`;
+        const full = `${asset}.${page.imageExtension || 'webp'}`;
+        const previewImage = `${asset}.webp`;
+        const thumb = `${asset}-300.webp`;
         for (const asset of new Set([pdf, full, previewImage, thumb])) {
             if (!existsSync(join(output, fileFor(asset)))) throw new Error(`Eksik materyal dosyası: ${asset}`);
         }
@@ -262,8 +276,23 @@ function materialContent(page) {
       <p>${escape(sheet.text)}</p>
       <ol>${sheet.questions.map(question => `<li>${escape(question)}</li>`).join('')}</ol>
     </details>`).join('\n');
+    const reviewed = sheets.every(sheet => Number.isInteger(sheet.counts?.sentences) && Number.isInteger(sheet.counts?.questions));
+    const counts = reviewed ? sheets.reduce((totals, sheet) => ({
+        sentences: totals.sentences + sheet.counts.sentences,
+        questions: totals.questions + sheet.counts.questions
+    }), { sentences: 0, questions: 0 }) : null;
+    const facts = [
+        `${sheets.length} sayfa`,
+        ...(counts ? [`${counts.sentences} cümle`, `${counts.questions} soru`] : []),
+        page.format, 'Ücretsiz PDF', page.levelLabel
+    ].filter(Boolean);
     return {
-        lead: `<a class="resource-play activity-bundle" href="${bundle}" download>Tümünü tek PDF olarak indir (${page.pages.length} sayfa)</a>`,
+        lead: `<ul class="material-facts" aria-label="Seri bilgileri">
+        ${facts.map(fact => `<li>${escape(fact)}</li>`).join('')}
+      </ul>
+      <p class="material-byline"><strong>Hazırlayan</strong> ${escape(page.author.name)} – ${escape(page.author.jobTitle)}</p>
+      <a class="resource-play activity-bundle" href="${bundle}" download>Tümünü tek PDF olarak indir</a>
+      ${page.printNote ? `<p class="material-print-note">${escape(page.printNote)}</p>` : ''}`,
         body: `<section class="resource-section activity-collection">
       <h2>Çalışma kâğıtları</h2>
       <p>Önizlemek için sayfanın görseline dokunun. Her sayfayı ayrıca PDF olarak indirebilirsiniz.</p>
@@ -276,7 +305,7 @@ function materialContent(page) {
     </section>
     ${learningSections(page)}
     <section class="resource-section"><h2>İlgili etkinlikler</h2>
-      ${links([reading, ...materialPages.filter(other => other.path !== page.path).map(other => other.path)])}
+      ${page.related ? cards(page.related.map(item => ({ ...item, name: labels.get(item.path) }))) : links([reading])}
     </section>
     <dialog class="activity-dialog" aria-label="Çalışma kâğıdı önizlemesi">
       <header class="activity-dialog-header">
@@ -290,6 +319,8 @@ function materialContent(page) {
       <div class="activity-preview"></div>
     </dialog>`,
         schema: [learningResource(page, 'Çalışma kâğıdı', {
+            author: { '@type': 'Person', ...page.author },
+            image: { '@type': 'ImageObject', url: absolute(page.socialImage.path), width: 1200, height: 630, caption: page.socialImage.alt },
             encoding: { '@type': 'MediaObject', contentUrl: absolute(bundle), encodingFormat: 'application/pdf' }
         })],
         script: '<script defer src="/js/materyal-onizleme.js?v=2"></script>'
@@ -363,7 +394,7 @@ for (const page of gamePages) {
     const topic = topics[page.topic];
     write(page.path, layout(page, gamesIndex.path, `${learningSections(page)}
       <section class="resource-section"><h2>İlgili oyun ve etkinlikler</h2>
-        ${links([gamesIndex.path, ...(topic.path ? [topic.path] : [])])}
+        ${links([...(page.related || []), ...(topic.path ? [topic.path] : []), gamesIndex.path])}
       </section>`, {
         lead: `<a class="resource-play" href="${page.launch}">${page.topic === 'fen' ? 'Simülasyonu aç' : 'Oyunu aç'}</a>`,
         schema: [learningResource(page, page.topic === 'fen' ? 'Simülasyon' : 'Eğitici oyun')]
@@ -426,8 +457,14 @@ const adminPath = '/yonetici.html';
 write(adminPath, read(adminPath).replace('</head>', '    <meta name="robots" content="noindex, nofollow">\n</head>'));
 
 write('/robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`);
-const sitemap = pages.map(page => `  <url><loc>${escape(absolute(page.path))}</loc></url>`).join('\n');
-write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`);
+const sitemap = pages.map(page => {
+    const images = page.pages?.map((_, index) => {
+        const imagePath = `${sheetAssetBase(page, index + 1)}.${page.imageExtension || 'webp'}`;
+        return `\n    <image:image><image:loc>${escape(absolute(imagePath))}</image:loc></image:image>`;
+    }).join('') || '';
+    return `  <url><loc>${escape(absolute(page.path))}</loc>${images}${images ? '\n  ' : ''}</url>`;
+}).join('\n');
+write('/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${sitemap}\n</urlset>\n`);
 write('/404.html', layout({
     path: '/404.html', name: 'Sayfa Bulunamadı', description: 'Aradığınız sayfa bulunamadı.',
     intro: 'Ana sayfaya dönebilir veya materyal arşivini açabilirsiniz.'

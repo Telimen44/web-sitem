@@ -2,9 +2,14 @@
   "name": "telimen-egitim",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node seo/build.mjs",
     "test:seo": "node seo/check-http.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
   }
 }
