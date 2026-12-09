@@ -16,8 +16,8 @@ if (dialog && typeof dialog.showModal === 'function') {
         const thumbnail = page.querySelector('img');
         title.textContent = page.querySelector('span').textContent;
         preview.alt = thumbnail.alt;
-        preview.width = thumbnail.width;
-        preview.height = thumbnail.height;
+        preview.width = Number(thumbnail.getAttribute('width'));
+        preview.height = Number(thumbnail.getAttribute('height'));
         preview.src = page.dataset.preview;
         pdfDownload.href = page.dataset.pdf;
         imageDownload.href = page.href;

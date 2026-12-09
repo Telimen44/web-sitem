@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { games } from './oyunlar.mjs';
 import {
-    articles, materials, materialsPath, overview, regulation, reading, visual, maths, worksheetTool
+    articles, materials, materialsPath, overview, regulation, reading, fiveQuestions, visual, maths, worksheetTool
 } from './icerik.mjs';
 
 const origin = 'https://www.telimenegitim.com';
@@ -304,11 +304,13 @@ function replaceHead(html, head) {
 }
 
 function copyPublicFiles() {
-    for (const directory of [
-        'assets', 'css', 'img', 'js', 'materyaller', 'gorsel-algi-oyunu', 'mahalle-postasi',
-        'ne-eksildi', 'sayi-treni-seferi', 'sihirli-bardaklar', 'mahalle-marketi/art',
-        'mahalle-marketi/dist', 'renk-atolyesi/art', 'renk-atolyesi/dist', 'renk-atolyesi/licenses'
-    ]) copy(directory);
+    const gameDirectories = gamePages
+        .filter(page => page.launch.endsWith('/'))
+        .map(page => page.launch.slice(1, -1));
+    for (const directory of new Set([
+        'assets', 'css', 'img', 'js', 'materyaller', ...gameDirectories,
+        'mahalle-marketi/art', 'renk-atolyesi/art', 'renk-atolyesi/dist', 'renk-atolyesi/licenses'
+    ])) copy(directory);
     for (const path of [
         'matematik-calisma-kagidi.js', 'matematik-calisma-kagidi.css', 'matematik-calisma-kagidi-print.css',
         'math-grid.js', 'math-grid.css', 'okuma-anlama-modulleri.json'
@@ -334,7 +336,7 @@ const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
         ['disabilities', '/ozel-egitim/yetersizlik-turleri/'], ['bep', '/ozel-egitim/bep/'], ['rights', '/ozel-egitim/yasal-haklar/']
     ].map(([id, path]) => `<section id="${id}" class="content-section">
       <h2>${escape(labels.get(path))}</h2>
-      <p>${anchor(path, 'Sayfayı aç')}${id === 'materials' ? ` · ${anchor(materialPages[0].path)}` : ''} · <a href="/">Oyunlara dön</a></p>
+      <p>${anchor(path, 'Sayfayı aç')}${id === 'materials' ? ` · ${anchor(fiveQuestions)}` : ''} · <a href="/">Oyunlara dön</a></p>
     </section>`).join('\n'))
     .replace(/(<article class="card\b[\s\S]*?<\/article>)/g, card => {
         const launch = card.match(/class="card-foot">[\s\S]*?<a href="([^"]+)"/)?.[1];
@@ -349,9 +351,13 @@ write('/', verificationToken && !homeHtml.includes(escape(verificationToken))
     ? homeHtml.replace('</head>', `    <meta name="google-site-verification" content="${escape(verificationToken)}">\n</head>`)
     : homeHtml);
 
-write(gamesIndex.path, layout(gamesIndex, '/', Object.entries(topics).map(([key, topic]) =>
-    `<section class="resource-section"><h2>${escape(topic.name)}</h2>${cards(gamePages.filter(game => game.topic === key))}</section>`
-).join(''), { schema: [collection(gamesIndex, gamePages)] }));
+const gameGroups = Object.entries(topics).map(([key, topic]) => ({
+    name: topic.name,
+    pages: gamePages.filter(game => game.topic === key)
+}));
+write(gamesIndex.path, layout(gamesIndex, '/', gameGroups.map(group =>
+    `<section class="resource-section"><h2>${escape(group.name)}</h2>${cards(group.pages)}</section>`
+).join(''), { schema: [collection(gamesIndex, gameGroups.flatMap(group => group.pages))] }));
 
 for (const page of gamePages) {
     const topic = topics[page.topic];
