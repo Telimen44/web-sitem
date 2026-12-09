@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-
 export const reading = '/etkinlikler/okudugunu-anlama/';
 export const visual = '/etkinlikler/gorsel-algi/';
 export const maths = '/etkinlikler/matematik/';
@@ -8,48 +6,80 @@ export const overview = '/ozel-egitim/';
 export const materialsPath = '/materyaller/';
 export const worksheetTool = '/matematik-calisma-kagidi.html';
 export const regulation = '/materyaller/06110901_yonetmelik06.02.2025.pdf';
-const sentences = 'okudugunu-anlama-cumleleri';
-const questions = '5n1k-calisma-kagidi';
-const stories = JSON.parse(readFileSync(new URL('./5n1k.json', import.meta.url), 'utf8'));
+export const fiveQuestions = '/materyaller/5n1k-calisma-kagidi/';
 
 export const materials = [
     {
-        slug: questions,
+        slug: '5n1k-calisma-kagidi',
+        assetDirectory: 'okudugunu-anlama-cumleleri',
         name: '5N1K Çalışma Kâğıdı PDF',
-        description: 'Beş kısa Türkçe metinle kim, ne, nerede, ne zaman, neden ve nasıl sorularını çalışın. 5N1K çalışma kâğıtlarını ve cevap anahtarını PDF indirin.',
-        intro: 'Beş kısa metnin her biri altı 5N1K sorusu ve yazılı cevap alanları içerir. İlk iki sayfa ikişer cümleden oluşur. Sonraki üç sayfa kısa paragraflar içerir. Altıncı sayfa cevap anahtarıdır.',
-        skills: ['Kim, ne, nerede ve ne zaman sorularına metinden yanıt bulma', 'Olayın nedenini ve nasıl gerçekleştiğini açıklama', 'Cevabı kısa ve anlaşılır biçimde yazma'],
-        level: 'Kısa cümleleri bağımsız okuyabilen veya yetişkinin okuduğu bir metni dinleyip yanıtlayabilen öğrenciler. Tek cümleyle çalışan öğrenciler için önce Okuduğunu Anlama Cümleleri serisi kullanılabilir.',
-        teaching: 'İlk metinde iki soruyu birlikte çözün. Öğrenciden yanıtın geçtiği yeri işaretlemesini isteyin. Gerektiğinde yanıtı sözlü alın ve aynı metni daha sonra yazılı olarak tekrar edin.',
-        pages: [...stories.map(story => ({
-            name: story.title,
-            alt: `“${story.title}” başlıklı metin, altı soru ve cevap satırları`,
-            text: story.text,
-            questions: story.answers.map(([question]) => question)
-        })), {
-            name: 'Cevap anahtarı',
-            alt: 'Beş kısa metnin 5N1K soruları için örnek yanıtlar'
-        }]
-    },
-    {
-        slug: sentences,
-        name: 'Okuduğunu Anlama Cümleleri',
-        description: 'Günlük yaşamı anlatan kısa, görselli cümleleri okuyup soruları cevaplayın. On sayfalık okuduğunu anlama etkinliğini PDF indirin.',
-        intro: 'On çalışma kâğıdı, günlük yaşamdan kısa cümleler ve resimlerle başlar. Öğrenci cümleyi okur, kim, ne, nerede ve ne zaman gibi soruların cevaplarını ilgili satıra yazar.',
-        skills: ['Basit cümledeki kişiyi ve eylemi belirleme', 'Yer ve zaman bilgisini bulma', 'Kısa cevap yazma'],
-        level: 'Sözcük okumadan tek cümleyi anlamaya geçen öğrenciler. Bağımsız okuma öncesinde aynı sayfayla dinlediğini anlama çalışılabilir.',
-        teaching: 'İlk cümleyi sesli okuyup resme bakın. Sonra aynı cümlede bir kişi ve bir yer sorusunun yanıtını buldurun. Öğrenci için gerekli olduğunda, yazmadan önce işaretleme veya sözlü yanıt kullanın.',
+        listingName: 'Okuduğunu Anlama Cümleleri – 5N1K PDF',
+        description: 'Mevcut 10 sayfalık 5N1K etkinliğiyle kısa, resimli cümleleri okuyup soruları yanıtlayın. Çalışma kâğıtlarını tek tek veya toplu PDF indirin.',
+        intro: 'Okuduğunu Anlama Cümleleri arşivindeki “5N1K Etkinliği” serisi, günlük yaşamı anlatan kısa, resimli cümlelerden oluşur. Öğrenci cümleyi okur ve her cümlenin altındaki üç sorunun cevaplarını yazar. Sorular kişi, eylem, yer, zaman, neden veya oluş biçimi üzerine çalışır.',
+        skills: ['Kısa bir cümlede kişiyi ve eylemi belirleme', 'Yer, zaman, neden ve oluş biçimi hakkında verilen bilgiyi bulma', 'Cevabı kısa ve anlaşılır biçimde yazma'],
+        level: 'Sözcük okumadan tek cümleyi anlamaya geçen öğrenciler. Bağımsız okumaya başlamadan önce aynı sayfayla dinlediğini anlama çalışılabilir.',
+        teaching: 'Önce bir cümleyi birlikte okuyun ve görselden yararlanın. Bir soruyu modelleyip yanıtın geçtiği sözcüğü işaretleyin. Öğrencinin sonraki soruyu sözlü veya yazılı yanıtlamasına fırsat verin. Bir çalışma kâğıdını birkaç kısa oturuma bölebilirsiniz.',
         pages: [
-            { name: 'Market alışverişi', alt: 'Sude’nin marketten süt almasıyla ilgili cümle ve sorular', text: 'Sude dün marketten süt aldı.', questions: ['Kim süt aldı?', 'Ne zaman aldı?', 'Nereden aldı?'] },
-            { name: 'Bisiklete binme', alt: 'Bisiklete binmeyle ilgili kısa cümle ve okuduğunu anlama soruları' },
-            { name: 'Pazara gitme', alt: 'Mert’in annesiyle pazara gitmesini anlatan cümle ve sorular' },
-            { name: 'Park ve kitap', alt: 'Ali’nin parkta top oynaması ve Ayşe’nin kitap okumasıyla ilgili cümleler' },
-            { name: 'Pazar ve şiir', alt: 'Pazardan elma alma ve okulda şiir okuma üzerine iki kısa alıştırma' },
-            { name: 'Pazara yürüyüş', alt: 'Rüya’nın babasıyla pazara yürümesine ilişkin cümle ve sorular' },
-            { name: 'Fidan dikme', alt: 'Doruk’un bahçede fidan dikmesine ilişkin cümle ve sorular' },
-            { name: 'Süt ve top', alt: 'Ekin’in süt içmesi ve Taha’nın top oynamasıyla ilgili cümleler' },
-            { name: 'Simit ve resim', alt: 'Lale’nin simit yemesi ve Bora’nın resim çizmesiyle ilgili cümleler' },
-            { name: 'Kedi ve muz', alt: 'Kedi görme ve muz yeme hakkında iki kısa okuma alıştırması' }
+            {
+                name: 'Market alışverişi',
+                alt: 'Sude’nin marketten süt aldığı cümle ve diğer görselli 5N1K alıştırmaları',
+                text: 'Sude dün marketten süt aldı.',
+                questions: ['Kim süt aldı?', 'Ne zaman aldı?', 'Nereden aldı?']
+            },
+            {
+                name: 'Bisiklete binme',
+                alt: 'Emre’nin bisiklete binmesi ve başka günlük olaylara ilişkin 5N1K soruları',
+                text: 'Emre bugün bisikletine bindi.',
+                questions: ['Kim bisikletine bindi?', 'Ne zaman bindi?']
+            },
+            {
+                name: 'Pazara gitme',
+                alt: 'Mert’in annesiyle pazara gittiği cümle ve diğer kısa cümle alıştırmaları',
+                text: 'Mert sabah annesiyle pazara gitti.',
+                questions: ['Kim pazara gitti?', 'Mert ne zaman pazara gitti?', 'Mert kiminle pazara gitti?']
+            },
+            {
+                name: 'Park ve kitap',
+                alt: 'Parkta top oynama ve kitap okuma gibi durumları anlatan cümleler ve sorular',
+                text: 'Ali parkta arkadaşıyla top oynadı.',
+                questions: ['Kim top oynadı?', 'Ali nerede top oynadı?', 'Ali kiminle oynadı?']
+            },
+            {
+                name: 'Pazar ve şiir',
+                alt: 'Pazar alışverişi, okulda şiir okuma ve başka kısa cümleler üzerine alıştırmalar',
+                text: 'Ayşe sabah okulda şiir okudu.',
+                questions: ['Kim şiir okudu?', 'Ayşe ne zaman okudu?', 'Ayşe nerede okudu?']
+            },
+            {
+                name: 'Pazara yürüyüş',
+                alt: 'Rüya’nın babasıyla pazara yürümesi ve başka günlük olaylarla ilgili 5N1K alıştırmaları',
+                text: 'Rüya sabah babasıyla pazara yürüdü.',
+                questions: ['Kim yürüdü?', 'Rüya ne zaman yürüdü?', 'Rüya nereye yürüdü?']
+            },
+            {
+                name: 'Fidan dikme',
+                alt: 'Doruk’un fidan diktiği cümle ve diğer görselli kısa cümle alıştırmaları',
+                text: 'Doruk bahçede fidan dikti bugün.',
+                questions: ['Kim fidan dikti?', 'Doruk nerede fidan dikti?', 'Doruk ne zaman dikti?']
+            },
+            {
+                name: 'Süt ve top',
+                alt: 'Süt içme ve parkta top oynama gibi olayları anlatan kısa cümleler ve 5N1K soruları',
+                text: 'Taha parkta mavi topla oynadı.',
+                questions: ['Kim top oynadı?', 'Taha nerede top oynadı?', 'Taha ne ile oynadı?']
+            },
+            {
+                name: 'Simit ve resim',
+                alt: 'Simit yeme, sınıfta resim çizme ve başka günlük olaylarla ilgili alıştırmalar',
+                text: 'Bora sınıfta resim çizdi.',
+                questions: ['Kim resim çizdi?', 'Bora nerede resim çizdi?', 'Bora ne yaptı?']
+            },
+            {
+                name: 'Kedi ve muz',
+                alt: 'Kedi görme, muz yeme ve başka günlük olayları anlatan kısa cümleler ve sorular',
+                text: 'Mina sabah muz yedi.',
+                questions: ['Kim muz yedi?', 'Mina ne zaman muz yedi?', 'Mina ne yedi?']
+            }
         ],
         imageExtension: 'jpg'
     }
@@ -70,7 +100,7 @@ export const articles = [
         description: 'Tek cümle, kısa metin ve 5N1K sorularıyla okuduğunu anlama çalışın. PDF çalışma kâğıtlarını ve etkileşimli oyunları inceleyin.',
         intro: 'Tek kelimeyle görsel eşleştirmeden kısa metin sorularına geçin. Önce öğrencinin metni okuyup okumadığını ve okuduğu bilgiyi anlayıp anlamadığını ayrı ayrı gözlemleyin.',
         sections: [
-            { title: 'Cümleden paragrafa geçiş', text: 'Tek cümlede kişiyi ve eylemi bulmayla başlayın. Birden fazla cümleyi anlamaya hazır öğrencilerle 5N1K sorularındaki yer, zaman, neden ve oluş biçimine geçin. Yanıtın dayandığı ifadeyi birlikte işaretleyin.', links: [`/materyaller/${sentences}/`, `/materyaller/${questions}/`] },
+            { title: 'Okuduğunu anlama cümleleri', text: 'Kısa cümlede kişiyi ve eylemi bulmayla başlayın. 5N1K çalışma kâğıdında farklı sorularla yer, zaman, neden ve oluş biçimine geçin. Paragrafa geçmeye hazır öğrencilerle Okuma Serüveni’nde aynı stratejiyi uygulayın.', links: [fiveQuestions, '/oyunlar/okuma-seruveni/'] },
             { title: 'Akıllı tahtada okuma pratiği', text: 'Bir kelimenin görsel karşılığını seçmek için Gör ve Seç’i açın. Kısa paragrafı okuyup soruya kanıt göstermeye hazır öğrencilerle Okuma Serüveni’ne geçin.', links: ['/oyunlar/gor-ve-sec/', '/oyunlar/okuma-seruveni/', '/oyunlar/anlam-koprusu/'] }
         ]
     },

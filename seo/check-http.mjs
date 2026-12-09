@@ -7,12 +7,13 @@ const [base, ...options] = process.argv.slice(2);
 if (!base) throw new Error('Kullanım: npm run test:seo -- http://127.0.0.1:3010 [--vercel] [--preview]');
 const expectedPreview = options.includes('--preview');
 const hasRedirects = options.includes('--vercel');
-const bypass = process.env.VERCEL_PREVIEW_SHARE;
-const bypassHeader = bypass ? { 'x-vercel-protection-bypass': bypass } : {};
+const headers = {};
+if (process.env.VERCEL_OIDC_TOKEN) headers['x-vercel-trusted-oidc-idp-token'] = process.env.VERCEL_OIDC_TOKEN;
+if (process.env.SEO_PREVIEW_COOKIE) headers.cookie = process.env.SEO_PREVIEW_COOKIE;
 
 function request(path) {
     return fetch(new URL(path, base), {
-        redirect: 'manual', headers: bypassHeader, signal: AbortSignal.timeout(20000)
+        redirect: 'manual', headers, signal: AbortSignal.timeout(20000)
     });
 }
 
@@ -20,6 +21,7 @@ async function get(path, mime) {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     assert.match(response.headers.get('content-type') ?? '', mime, path);
+    if (expectedPreview && hasRedirects) assert.match(response.headers.get('x-robots-tag') ?? '', /noindex/i, path);
     return response;
 }
 
@@ -79,7 +81,7 @@ await batches(paths, async path => {
     if (path.startsWith('/materyaller/') && path !== '/materyaller/') {
         assert.match(html, /<details>\s*<summary>[^<]+<\/summary>\s*<p>[^<]+/);
         assert.match(html, /<img[^>]+alt="[^"]+"/);
-        for (const [, url] of html.matchAll(/(?:href|src)="(\/materyaller\/[^"]+\.(?:jpe?g|webp))"/g)) {
+        for (const [, url] of html.matchAll(/(?:href|src|data-preview)="(\/materyaller\/[^"]+\.(?:jpe?g|webp))"/g)) {
             images.add(url);
         }
     }
@@ -112,10 +114,13 @@ assert.match(admin, /name="robots" content="noindex, nofollow"/);
 const missing = await request('/seo-dogrulama-yok/');
 assert.equal(missing.status, 404);
 
+let redirectCount = 0;
 if (hasRedirects) {
     const redirects = [
         ['/index.html', '/'],
         ['/materyaller', '/materyaller/'],
+        ['/materyaller/okudugunu-anlama-cumleleri/', '/materyaller/5n1k-calisma-kagidi/'],
+        ['/materyaller/okudugunu-anlama-cumleleri/index.html', '/materyaller/5n1k-calisma-kagidi/'],
         ['/materyaller/5n1k-calisma-kagidi/index.html?ornek=1', '/materyaller/5n1k-calisma-kagidi/?ornek=1'],
         ['/oyunlar/mahalle-marketi', '/oyunlar/mahalle-marketi/'],
         ['/ne-eksildi/index.html', '/ne-eksildi/'],
@@ -124,6 +129,7 @@ if (hasRedirects) {
         ['/mahalle-marketi/dist/index.html', '/mahalle-marketi/dist/'],
         ['/oyun.html/', '/oyun.html']
     ];
+    redirectCount = redirects.length;
     await batches(redirects, async ([from, to]) => {
         const response = await request(from);
         assert.equal(response.status, 308, from);
@@ -131,4 +137,4 @@ if (hasRedirects) {
     });
 }
 
-console.log(`${paths.length} HTML, ${launches.length} oyun, ${pdfs.size} PDF, ${images.size + 1} görsel, robots/sitemap, 404${hasRedirects ? ' ve 9 yönlendirme' : ''} doğrulandı.`);
+console.log(`${paths.length} HTML, ${launches.length} oyun, ${pdfs.size} PDF, ${images.size + 1} görsel, robots/sitemap, 404${hasRedirects ? ` ve ${redirectCount} yönlendirme` : ''} doğrulandı.`);

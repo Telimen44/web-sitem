@@ -17,6 +17,8 @@
       "destination": "https://www.telimenegitim.com/:path*",
       "permanent": true
     },
+    { "source": "/materyaller/okudugunu-anlama-cumleleri/index.html", "destination": "/materyaller/5n1k-calisma-kagidi/", "permanent": true },
+    { "source": "/materyaller/okudugunu-anlama-cumleleri/", "destination": "/materyaller/5n1k-calisma-kagidi/", "permanent": true },
     { "source": "/index.html", "destination": "/", "permanent": true },
     { "source": "/mahalle-marketi/index.html", "destination": "/mahalle-marketi/dist/", "permanent": true },
     { "source": "/mahalle-marketi/", "destination": "/mahalle-marketi/dist/", "permanent": true },

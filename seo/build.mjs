@@ -26,8 +26,8 @@ const gamesIndex = {
 const materialsIndex = {
     path: materialsPath, name: 'Özel Eğitim Çalışma Kâğıtları ve Materyalleri',
     title: 'Özel Eğitim Çalışma Kâğıtları PDF | Telimen Eğitim',
-    description: 'Özel eğitim için 5N1K ve okuduğunu anlama çalışma kâğıtlarını önizleyin, tek tek veya seri hâlinde PDF olarak indirin.',
-    intro: '5N1K ve okuduğunu anlama çalışma kâğıtlarını yazdırabilir, öğrencinin düzeyine göre tek sayfa veya tüm seriyi indirebilirsiniz.'
+    description: 'Özel eğitim için 5N1K okuduğunu anlama çalışma kâğıtlarını önizleyin, tek tek veya toplu PDF olarak indirin. Matematik çalışma kâğıdı aracına ulaşın.',
+    intro: 'Okuduğunu anlama için 5N1K çalışma kâğıtlarını önizleyin ve tek sayfa veya tüm seri olarak indirin. Öğrencinin düzeyine göre matematik çalışma kâğıdı da hazırlayabilirsiniz.'
 };
 const worksheet = {
     path: worksheetTool, name: 'Matematik Çalışma Kâğıdı Oluşturucu',
@@ -46,7 +46,7 @@ const topics = {
 const gamePages = games.map(game => ({ ...game, launch: game.path, path: `/oyunlar/${game.slug}/` }));
 const materialPages = materials.map(material => ({ ...material, path: `/materyaller/${material.slug}/` }));
 const pages = [home, gamesIndex, ...gamePages, materialsIndex, ...materialPages, ...articles, worksheet];
-const labels = new Map(pages.map(page => [page.path, page.name]));
+const labels = new Map(pages.map(page => [page.path, page.listingName || page.name]));
 labels.set(regulation, 'Özel Eğitim Hizmetleri Yönetmeliği PDF');
 
 function escape(value) {
@@ -146,7 +146,7 @@ function collection(page, items) {
         mainEntity: {
             '@type': 'ItemList',
             itemListElement: items.map((item, index) => ({
-                '@type': 'ListItem', position: index + 1, url: absolute(item.path), name: item.name
+                '@type': 'ListItem', position: index + 1, url: absolute(item.path), name: item.listingName || item.name
             }))
         }
     };
@@ -197,7 +197,7 @@ function layout(page, parent, body, { lead = '', schema = [], script = '', index
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     ${metadata(page, indexable ? [trail.schema, ...schema] : [], indexable)}
-    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-1">
+    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-2">
     <link rel="stylesheet" href="/css/icerik.css">
     ${script}
 </head>
@@ -229,23 +229,26 @@ function layout(page, parent, body, { lead = '', schema = [], script = '', index
 
 function cards(items) {
     return `<ul class="resource-card-list">${items.map(item => `<li>
-      ${anchor(item.path, item.name)}
+      ${anchor(item.path, item.listingName || item.name)}
       <p>${escape(item.description)}</p>
     </li>`).join('')}</ul>`;
 }
 
 function materialContent(page) {
-    const bundle = `${page.path}${page.slug}.pdf`;
+    const directory = page.assetDirectory || page.slug;
+    const assetPath = `/materyaller/${directory}/`;
+    const bundle = `${assetPath}${directory}.pdf`;
     const previews = page.pages.map((sheet, index) => {
         const id = `sayfa-${String(index + 1).padStart(2, '0')}`;
-        const pdf = `${page.path}${id}.pdf`;
-        const full = `${page.path}${id}.${page.imageExtension || 'webp'}`;
-        const thumb = `${page.path}${id}-300.webp`;
-        for (const asset of [pdf, full, thumb]) {
+        const pdf = `${assetPath}${id}.pdf`;
+        const full = `${assetPath}${id}.${page.imageExtension || 'webp'}`;
+        const previewImage = `${assetPath}${id}.webp`;
+        const thumb = `${assetPath}${id}-300.webp`;
+        for (const asset of new Set([pdf, full, previewImage, thumb])) {
             if (!existsSync(join(output, fileFor(asset)))) throw new Error(`Eksik materyal dosyası: ${asset}`);
         }
         return `<li class="activity-item">
-          <a class="activity-page" href="${full}" data-pdf="${pdf}">
+          <a class="activity-page" href="${full}" data-preview="${previewImage}" data-pdf="${pdf}">
             <img src="${thumb}" alt="${escape(sheet.alt)}" width="300" height="425" loading="lazy" decoding="async">
             <span>${index + 1}. ${escape(sheet.name)}</span>
           </a>
@@ -266,7 +269,8 @@ function materialContent(page) {
       <ul class="activity-grid">${previews}</ul>
     </section>
     <section class="resource-section reading-text">
-      <h2>Metinler ve soru örnekleri</h2>
+      <h2>Okuduğunu anlama cümleleri ve soru örnekleri</h2>
+      <p>Her sayfadan bir örneği ve sorularını metin olarak okuyabilirsiniz.</p>
       ${text}
     </section>
     ${learningSections(page)}
@@ -330,7 +334,7 @@ const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
         ['disabilities', '/ozel-egitim/yetersizlik-turleri/'], ['bep', '/ozel-egitim/bep/'], ['rights', '/ozel-egitim/yasal-haklar/']
     ].map(([id, path]) => `<section id="${id}" class="content-section">
       <h2>${escape(labels.get(path))}</h2>
-      <p>${anchor(path, 'Sayfayı aç')} · <a href="/">Oyunlara dön</a></p>
+      <p>${anchor(path, 'Sayfayı aç')}${id === 'materials' ? ` · ${anchor(materialPages[0].path)}` : ''} · <a href="/">Oyunlara dön</a></p>
     </section>`).join('\n'))
     .replace(/(<article class="card\b[\s\S]*?<\/article>)/g, card => {
         const launch = card.match(/class="card-foot">[\s\S]*?<a href="([^"]+)"/)?.[1];
@@ -370,8 +374,13 @@ for (const page of gamePages) {
 write(materialsIndex.path, layout(materialsIndex, '/', `
     <section class="resource-section"><h2>PDF çalışma kâğıdı serileri</h2>${cards(materialPages)}</section>
     <section class="resource-section"><h2>Öğretmen kaynakları</h2>
-      ${cards([worksheet, { path: regulation, name: labels.get(regulation),
-          description: 'Millî Eğitim Bakanlığı Özel Eğitim Hizmetleri Yönetmeliği dosyası (6 Şubat 2025).' }])}
+      ${cards([worksheet])}
+      <h3>Özel Eğitim Hizmetleri Yönetmeliği</h3>
+      <p>Millî Eğitim Bakanlığı yönetmelik dosyası (6 Şubat 2025).</p>
+      <ul class="resource-links">
+        <li><a href="${regulation}">Yönetmelik PDF’sini aç</a></li>
+        <li><a href="${regulation}" download="ozel-egitim-yonetmeligi.pdf">Yönetmelik PDF’sini indir</a></li>
+      </ul>
     </section>`, { schema: [collection(materialsIndex, [...materialPages, worksheet])] }));
 
 for (const page of materialPages) {

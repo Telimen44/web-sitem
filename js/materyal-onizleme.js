@@ -18,7 +18,7 @@ if (dialog && typeof dialog.showModal === 'function') {
         preview.alt = thumbnail.alt;
         preview.width = thumbnail.width;
         preview.height = thumbnail.height;
-        preview.src = page.href;
+        preview.src = page.dataset.preview;
         pdfDownload.href = page.dataset.pdf;
         imageDownload.href = page.href;
         dialog.showModal();
