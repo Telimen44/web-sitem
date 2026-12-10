@@ -1,0 +1,16 @@
+{
+  "name": "telimen-egitim",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node seo/build.mjs",
+    "test:seo": "node seo/check-http.mjs",
+    "test:materials": "node seo/test-materials.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.58.2"
+  }
+}
