@@ -1,0 +1,20 @@
+{
+  "name": "sayi-kasabasi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && esbuild src/app.ts --bundle --format=esm --minify --legal-comments=eof --outfile=assets/game.js",
+    "test": "node --experimental-strip-types --test tests/learning.test.mjs",
+    "test:browser": "python tests/browser.py"
+  },
+  "dependencies": {
+    "pixi.js": "8.14.3"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12",
+    "typescript": "5.9.3",
+    "@fontsource/fraunces": "5.2.8",
+    "@fontsource/dm-sans": "5.2.8"
+  }
+}
