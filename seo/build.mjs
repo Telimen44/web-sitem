@@ -175,7 +175,7 @@ function write(path, contents) {
     else showChoices(choice !== 'denied');
 })();
 </script>`;
-        contents = contents.replace(/<\\/body>/i, closing => ga4 + '\\n' + closing);
+        contents = contents.replace('</body>', () => ga4 + '</body>');
     }
     writeFileSync(destination, contents);
 }
