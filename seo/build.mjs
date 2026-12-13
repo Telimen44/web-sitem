@@ -105,6 +105,78 @@ function write(path, contents) {
     <script defer src="/_vercel/insights/script.js"></script>`;
         contents = contents.replace(/<\/head>/i, closing => analytics + '\n' + closing);
     }
+    // GA4 only on public material pages, after explicit analytics consent.
+    // Enhanced measurement supplies file_download events; do not duplicate them.
+    if (process.env.VERCEL_ENV === 'production' && path.startsWith(materialsPath)
+        && path.endsWith('/') && !contents.includes('G-RLPS9JW040')) {
+        const ga4 = `<aside id="te-analytics-preferences" aria-label="İstatistik tercihleri" style="max-width:64rem;margin:1rem auto;padding:0 1rem;font:inherit;color:inherit">
+    <p id="te-analytics-description" style="margin:.4rem 0">İzin verirseniz PDF bağlantılarına yapılan tıklamaları Google Analytics ile ölçeriz. Reddetmeniz materyalleri kullanmanızı engellemez.</p>
+    <button type="button" id="te-analytics-yes" style="padding:.55rem .8rem;margin:.25rem">İstatistiklere izin ver</button>
+    <button type="button" id="te-analytics-no" style="padding:.55rem .8rem;margin:.25rem">Reddet</button>
+    <button type="button" id="te-analytics-change" hidden style="padding:.55rem .8rem">İstatistik tercihleri</button>
+</aside>
+<script>
+(function () {
+    if (location.hostname !== 'www.telimenegitim.com') {
+        document.getElementById('te-analytics-preferences').hidden = true;
+        return;
+    }
+    const id = 'G-RLPS9JW040';
+    const key = 'te-analytics-consent-v1';
+    const description = document.getElementById('te-analytics-description');
+    const yes = document.getElementById('te-analytics-yes');
+    const no = document.getElementById('te-analytics-no');
+    const change = document.getElementById('te-analytics-change');
+    let started = false;
+    const denyAds = {ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+    function readChoice() { try { return localStorage.getItem(key); } catch { return null; } }
+    function storeChoice(value) { try { localStorage.setItem(key,value); } catch {} }
+    function showChoices(open) {
+        description.hidden = !open; yes.hidden = !open; no.hidden = !open; change.hidden = open;
+    }
+    function start() {
+        if (started) return;
+        started = true;
+        window['ga-disable-' + id] = false;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
+        window.gtag('consent','default',{...denyAds,analytics_storage:'denied'});
+        window.gtag('consent','update',{...denyAds,analytics_storage:'granted'});
+        window.gtag('js',new Date());
+        let referrer = '';
+        try { if (document.referrer) referrer = new URL(document.referrer).origin; } catch {}
+        window.gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,
+            page_location:location.origin+location.pathname,page_referrer:referrer});
+        const tag = document.createElement('script');
+        tag.async = true; tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+        document.head.appendChild(tag);
+    }
+    yes.addEventListener('click',function () { storeChoice('granted'); start(); showChoices(false); });
+    no.addEventListener('click',function () {
+        storeChoice('denied');
+        if (started) {
+            window['ga-disable-' + id] = true;
+            window.gtag('consent','update',{...denyAds,analytics_storage:'denied'});
+            // Remove analytics cookies set on the site and its parent domain.
+            document.cookie.split(';').forEach(function (item) {
+                const name = item.split('=')[0].trim();
+                if (name === '_ga' || name.startsWith('_ga_')) {
+                    ['', '; domain=www.telimenegitim.com', '; domain=telimenegitim.com'].forEach(function (domain) {
+                        document.cookie = name+'=; Max-Age=0; path=/'+domain;
+                    });
+                }
+            });
+            location.reload();
+        } else showChoices(false);
+    });
+    change.addEventListener('click',function () { showChoices(true); });
+    const choice = readChoice();
+    if (choice === 'granted') { start(); showChoices(false); }
+    else showChoices(choice !== 'denied');
+})();
+</script>`;
+        contents = contents.replace('</body>', () => ga4 + '</body>');
+    }
     writeFileSync(destination, contents);
 }
 
