@@ -21,6 +21,18 @@ export const games = [
         teaching: 'Üç nesneyle başlayın ve öğrenciye nesneleri tek tek adlandırması için yeterli süre verin. Başarılı turlardan sonra yalnızca bir değişkeni değiştirin: nesne sayısını ya da süreyi.'
     },
     {
+        slug: 'sayma-bahcesi',
+        path: '/sayma-bahcesi/',
+        name: 'Sayma Bahçesi',
+        topic: 'matematik',
+        title: 'Sayma Bahçesi | 1–9 Rakam Öğretimi ve Nesne Sayma Oyunu',
+        description: 'Duru ile 1’den 9’a kadar rakamları tanıyın, nesneleri tek tek sayın ve istenen miktarı kasaya koyun.',
+        intro: 'Öğreniyorum bölümünde bir rakam seçin. Duru önce rakamı tanıtır, ardından nesneleri tek tek sayar. Öğrenci nesnelere dokunarak sayı ile miktarı eşler. Alıştırma Yapıyorum bölümünde sayı aralığını ve sekiz etkinlikten birini seçebilirsiniz.',
+        skills: ['Rakam öğretimi','Rakam tanıma','Bire bir sayma','Toplam miktarı belirleme','Rakam ve miktarı eşleme'],
+        level: 'Rakamları ve nesne saymayı öğrenen okul öncesi, ilkokul ve özel eğitim öğrencileri.',
+        teaching: 'Örneğin 3 için Duru ile birlikte sayın. Sonra Kasaya Koy etkinliğinde öğrencinin üç nesne seçmesini bekleyin. Hazır düğmesine basmadan önce fazla nesneyi geri alabilir. Öğretmen panelinde bağımsız ve destekli yanıtları ayrı inceleyin. Kayıtlar bu tarayıcıda tutulur. Cihaz değiştirirken profil yedeğini kullanın.'
+    },
+    {
         slug: 'ritmik-sayma', path: '/ritmik-sayma.html', name: 'Ritmik Sayma',
         topic: 'matematik', title: 'Ritmik Sayma Oyunu | Eksik Sayıyı Bul',
         description: 'Ritmik Uzay Yolu’nda sayı dizilerinin kuralını bulup eksik sayıyı seçin. Akıllı tahtada ritmik sayma pratiği yapın.',

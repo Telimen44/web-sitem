@@ -1617,3 +1617,12 @@ body:has(.content-section:target) .games-container {
     min-height: 44px;
     text-underline-offset: .22em;
 }
+
+.garden-art > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 35% 46%;
+}

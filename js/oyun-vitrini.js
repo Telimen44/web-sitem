@@ -8,7 +8,7 @@ function setupFilters(group, filterData, cards, onChange) {
             filter.setAttribute('aria-pressed', String(filter === button));
         }
         for (const card of cards) {
-            card.hidden = category !== 'all' && card.dataset.category !== category;
+            card.hidden = category !== 'all' && card.dataset.category !== category && card.dataset.skill !== category;
             card.classList.remove('is-playing');
             visibleCount += Number(!card.hidden);
         }
