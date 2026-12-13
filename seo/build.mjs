@@ -82,6 +82,27 @@ function fileFor(path) {
     return path.endsWith('/') ? `${path.slice(1)}index.html` : path.slice(1);
 }
 
+const measurementId = process.env.GA4_MEASUREMENT_ID?.trim();
+const googleAnalytics = /^G-[A-Z0-9]+$/.test(measurementId ?? '') ? `
+    <script>
+    if (location.hostname === 'www.telimenegitim.com') {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('js', new Date());
+        window.gtag('config', '${measurementId}', {
+            page_location: location.origin + location.pathname,
+            page_referrer: document.referrer.split(/[?#]/)[0],
+            allow_google_signals: false,
+            allow_ad_personalization_signals: false
+        });
+        // GA4 Enhanced Measurement handles file_download for PDF links.
+        const tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=${measurementId}';
+        document.head.appendChild(tag);
+    }
+    </script>` : '';
+
 function write(path, contents) {
     const destination = join(output, fileFor(path));
     mkdirSync(dirname(destination), { recursive: true });
@@ -102,7 +123,7 @@ function write(path, contents) {
         } catch { return null; }
     });
     </script>
-    <script defer src="/_vercel/insights/script.js"></script>`;
+    <script defer src="/_vercel/insights/script.js"></script>${googleAnalytics}`;
         contents = contents.replace(/<\/head>/i, closing => analytics + '\n' + closing);
     }
     writeFileSync(destination, contents);
