@@ -85,6 +85,26 @@ function fileFor(path) {
 function write(path, contents) {
     const destination = join(output, fileFor(path));
     mkdirSync(dirname(destination), { recursive: true });
+    // Measure only public pages on the production deployment. Never send URL parameters or hashes.
+    if (process.env.VERCEL_ENV === 'production'
+        && path !== '/yonetici.html' && path !== '/404.html'
+        && (path.endsWith('/') || path.endsWith('.html'))
+        && !contents.includes('/_vercel/insights/script.js')) {
+        const analytics = `<script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    window.va('beforeSend', function (event) {
+        try {
+            const url = new URL(event.url, location.origin);
+            if (url.hostname !== 'www.telimenegitim.com' || url.pathname === '/yonetici.html') return null;
+            url.search = '';
+            url.hash = '';
+            return { ...event, url: url.toString() };
+        } catch { return null; }
+    });
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>`;
+        contents = contents.replace(/<\/head>/i, closing => analytics + '\n' + closing);
+    }
     writeFileSync(destination, contents);
 }
 
