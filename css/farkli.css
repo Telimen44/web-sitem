@@ -968,3 +968,226 @@ body.reduce * {
   line-height: 0;
   filter: drop-shadow(0 2px 1px #87520645);
 }
+
+[data-wait] {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+}
+[data-wait] > .tile {
+  opacity: 0.38;
+  pointer-events: none;
+}
+[data-wait]::after {
+  content: 'Şimdi bekle  ·  ' attr(data-wait) ' sn';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  background: #a83618
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='white' d='M7 22L2 15Q1 11 5 12L9 16V6a2 2 0 0 1 4 0v8h1V3a2 2 0 0 1 4 0v11h1V5a2 2 0 0 1 4 0v10h1V9a2 2 0 0 1 4 0v11Q28 30 18 30Q11 30 7 22Z'/%3E%3C/svg%3E")
+    0.42em center / 1.42em no-repeat;
+  border: 3px solid white;
+  color: white;
+  border-radius: 20px;
+  padding: 0.45em 0.65em 0.45em 2.1em;
+  font-size: clamp(18px, 3.8vmin, 42px);
+  font-weight: 1000;
+  box-shadow: 0 4px 12px #49201944;
+}
+#feedback.choose-now,
+.message.choose-now {
+  color: white;
+  background: #087253;
+  border-radius: 14px;
+  padding: 0 12px;
+  display: grid;
+  align-items: center;
+}
+
+/* Geniş tahtalarda kartlara ekran yüksekliğinin tamamına yakınını ayır. */
+@media (min-width: 960px) and (min-height: 541px) and (orientation: landscape) {
+  body.playing {
+    --top: clamp(60px, 7dvh, 90px);
+  }
+  body.playing:not(.racing) .stats {
+    position: absolute;
+    top: 0;
+    height: var(--top);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(50vw, 980px);
+    font-size: clamp(18px, 2.3dvh, 38px);
+  }
+  #game {
+    width: 100%;
+    height: calc(100dvh - var(--top) - 10px);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: minmax(0, 1fr) max(58px, 7dvh);
+    gap: 8px;
+    align-items: center;
+    padding-inline: 1vw;
+    --space: calc(100dvh - var(--top) - 22px - max(58px, 7dvh));
+  }
+  #grid {
+    grid-area: 1 / 1 / 2 / 4;
+    --gap: clamp(6px, 1dvh, 16px);
+    width: min(100%, calc((var(--space) + var(--gap)) / var(--rows) * var(--cols) - var(--gap)));
+    min-width: 0;
+  }
+  #prompt,
+  #feedback,
+  #game .actions {
+    grid-row: 2;
+    margin: 0;
+  }
+  #prompt {
+    grid-column: 1;
+    font-size: clamp(21px, 3dvh, 46px);
+  }
+  #feedback {
+    grid-column: 2;
+    min-height: 0;
+    font-size: clamp(17px, 2.3dvh, 36px);
+  }
+  #game .actions {
+    grid-column: 3;
+  }
+  #game .tool {
+    font-size: clamp(17px, 2.2dvh, 36px);
+    min-height: max(46px, 5.6dvh);
+  }
+  #race {
+    width: 100%;
+    gap: 1vw;
+  }
+  .lane {
+    padding: clamp(5px, 0.9dvh, 16px);
+    gap: clamp(6px, 1dvh, 14px);
+  }
+  .board {
+    --space-between: clamp(5px, 1cqmin, 14px);
+    gap: var(--space-between);
+    width: min(
+      100cqw,
+      calc((100cqh + var(--space-between)) / var(--rows) * var(--cols) - var(--space-between))
+    );
+  }
+  #grid .tile,
+  .board .tile {
+    border: 0;
+    box-shadow: 0 2px 0 #113f3933;
+  }
+  #grid .tile > *,
+  #race .board .tile > * {
+    width: 100%;
+    height: 100%;
+    inset: 0;
+  }
+}
+@media (min-width: 960px) and (min-height: 541px) and (min-aspect-ratio: 3/2) {
+  #grid[data-count='36'] {
+    --cols: 9 !important;
+    --rows: 4 !important;
+  }
+  .lane {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .arena {
+    grid-area: 1 / 1 / 2 / 3;
+  }
+  .laneTitle,
+  .laneFoot {
+    grid-row: 2;
+  }
+  .laneTitle h2,
+  .score,
+  .match,
+  .message {
+    font-size: clamp(16px, 1.46vw, 38px);
+  }
+  .score,
+  .match {
+    padding-inline: 0.6em;
+  }
+  .message {
+    flex: 1;
+    text-align: center;
+  }
+}
+
+#options {
+  width: min(508px, 94vw);
+  padding: clamp(16px, 3vh, 28px);
+}
+#optionsTitle {
+  margin-bottom: 6px;
+}
+#guidance {
+  margin: 0 0 14px;
+  font-size: 16px;
+}
+#presets {
+  display: grid;
+  gap: 8px;
+}
+#presets button {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 1px 10px;
+  text-align: left;
+  border-radius: 15px;
+  border: 2px solid #d1e1db;
+  padding: 9px 12px;
+  background: white;
+}
+#presets button::before {
+  content: '';
+  grid-row: 1 / 3;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid #87aa9e;
+}
+#presets button[aria-pressed='true'] {
+  background: #e1f6eb;
+  border-color: var(--green);
+}
+#presets button[aria-pressed='true']::before {
+  background: var(--green);
+  box-shadow: inset 0 0 0 4px white;
+  border-color: var(--green);
+}
+#presets span,
+#selection,
+.raceGuide {
+  font-size: 15px;
+  color: #38594e;
+}
+#selection {
+  text-align: center;
+  margin: 12px 0;
+}
+#custom summary {
+  color: var(--green);
+  cursor: pointer;
+  padding: 10px;
+  font-size: 16px;
+  background: #eff6ef;
+  border-radius: 12px;
+}
+#custom label {
+  padding: 6px 0;
+}
+#options .text {
+  margin-top: 8px;
+  font-size: 16px;
+}
+@media (max-height: 740px) {
+  #custom[open] ~ .primary {
+    position: sticky;
+    bottom: 0;
+  }
+}

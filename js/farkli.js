@@ -75,16 +75,62 @@ function apply() {
 }
 populate({ ...defaults, ...read('farkli.settings') })
 apply()
-$('settings').onclick = () => {
-  populate(prefs)
-  $('options').showModal()
+const levels = {
+  begin: { cards: 3, type: 'color', same: false },
+  auto: { cards: 0, type: 'all', same: true },
+  advanced: { cards: -1, type: 'all', same: true },
 }
-$('reset').onclick = () => populate(defaults)
+let pendingMode
+function describeSettings() {
+  const { cards, type, same } = form.elements
+  let name = 'Özel'
+  for (const button of $('presets').children) {
+    const level = levels[button.dataset.level]
+    const selected = level.cards === +cards.value && level.type === type.value && level.same === same.checked
+    button.setAttribute('aria-pressed', String(selected))
+    if (selected) name = button.querySelector('b').textContent
+  }
+  const count = +cards.value > 0 ? cards.value + ' kart' : cards.selectedOptions[0].text
+  const mode = pendingMode === 'timed' ? '60 saniye' : form.elements.namedItem('length').value + ' soru'
+  $('selection').textContent = [
+    name === 'Özel' ? count : name,
+    type.value === 'all' ? 'Karışık' : types[type.value],
+    mode,
+  ].join(' · ')
+}
+for (const button of $('presets').children) {
+  button.onclick = () => {
+    const level = levels[button.dataset.level]
+    form.elements.cards.value = level.cards
+    form.elements.type.value = level.type
+    form.elements.same.checked = level.same
+    describeSettings()
+  }
+}
+form.onchange = describeSettings
+function prepare(mode) {
+  pendingMode = mode
+  populate(prefs)
+  $('optionsTitle').textContent =
+    mode === 'calm' ? 'Rahat Oyun' : mode === 'timed' ? 'Zamana Karşı' : 'Öğretmen ayarları'
+  $('playOrSave').textContent = mode ? 'Oyunu başlat' : 'Kaydet'
+  $('custom').open = !mode
+  form.elements.namedItem('length').closest('label').hidden = mode === 'timed'
+  describeSettings()
+  $('options').showModal()
+  $('options').scrollTop = 0
+}
+$('settings').onclick = () => prepare(null)
+$('reset').onclick = () => {
+  populate(defaults)
+  describeSettings()
+}
 form.onsubmit = (e) => {
   e.preventDefault()
   apply()
   save('farkli.settings', prefs)
   $('options').close()
+  if (pendingMode) start(pendingMode === 'timed')
 }
 for (const id of ['options', 'info', 'setup']) {
   const close = document.createElement('button')
@@ -210,6 +256,9 @@ function start(timed) {
   tone(550)
   game = {
     timed,
+    grid: $('grid'),
+    message: $('feedback'),
+    waitSeconds: 0,
     started: performance.now(),
     done: 0,
     first: 0,
@@ -236,7 +285,7 @@ function start(timed) {
   $('progress').max = timed ? 60 : prefs.length
   $('progress').setAttribute('aria-label', timed ? 'Kalan süre' : 'Tamamlanan soru')
   ask()
-  if (timed) interval = setInterval(tick, 100)
+  interval = setInterval(tick, 100)
   say(prefs.same ? 'Farklı olanı bul. Fark yoksa hepsi aynıya dokun.' : 'Farklı olanı bul.')
 }
 
@@ -274,6 +323,7 @@ function choosePuzzle(count, previousName) {
 
 function renderBoard(grid, count, puzzle, target, onSelect) {
   grid.classList.toggle('dense', count >= 20)
+  grid.dataset.count = count
   grid.style.setProperty('--cols', columns[count])
   grid.style.setProperty('--rows', count / columns[count])
   grid.replaceChildren()
@@ -318,13 +368,31 @@ function update() {
   $('points').textContent = timed ? points + ' puan' : done + ' çözüldü'
 }
 function tick() {
-  if (!game || game.paused || !game.timed) return
+  if (!game || game.paused) return
   if (game.players) return raceTick()
-  game.remaining = Math.max(0, 60000 - (performance.now() - game.started))
-  update()
-  if (game.remaining <= 0) finish()
+  const now = performance.now()
+  if (game.timed) {
+    game.remaining = Math.max(0, 60000 - (now - game.started))
+    update()
+    if (game.remaining <= 0) return finish()
+  }
+  if (!round.waitUntil) return
+  const left = Math.ceil((round.waitUntil - now) / 1000)
+  if (left > 0) return showWait(game, left)
+  round.waitUntil = 0
+  if (game.timed) ask()
+  else {
+    round.started += game.waitSeconds * 1000
+    for (const btn of document.querySelectorAll('.actions button,#grid button')) {
+      btn.disabled = false
+      btn.classList.remove('wrong')
+    }
+  }
+  readyToChoose(game)
+  say('Şimdi seç.')
 }
 function feedback(message) {
+  $('feedback').classList.remove('choose-now')
   $('feedback').textContent = message
   if (!game.timed) say(message)
 }
@@ -344,9 +412,10 @@ function adapt(success) {
 }
 
 function answer(index, btn) {
-  if (!game || game.paused || round.locked) return
+  if (!game || game.paused || round.waitUntil || round.locked) return
   tick()
   if (!game) return
+  game.message.classList.remove('choose-now')
   const correct = index === round.answer
   game.attempts++
   for (const tile of document.querySelectorAll('.actions button,#grid button')) tile.classList.remove('wrong')
@@ -355,10 +424,14 @@ function answer(index, btn) {
     round.missed = true
     btn.classList.add('wrong')
     tone(290)
-    if (!game.timed) {
-      feedback('Bir daha bakalım. ' + round.puzzle[2])
-      return
-    }
+    game.waitSeconds = nextWait(game.waitSeconds)
+    round.waitUntil = performance.now() + game.waitSeconds * 1000
+    for (const tile of document.querySelectorAll('.actions button,#grid button')) tile.disabled = true
+    showWait(game, game.waitSeconds)
+    say('Yanlış seçim. Şimdi bekle.')
+    if (!game.timed) return
+  } else {
+    game.waitSeconds = 0
   }
   round.locked = true
   game.elapsed += performance.now() - round.started
@@ -377,11 +450,10 @@ function answer(index, btn) {
   if (correct) sparkle(target)
   for (const tile of document.querySelectorAll('.actions button,#grid button')) tile.disabled = true
   const explanation = round.answer === -1 ? 'Tüm resimler aynı.' : round.puzzle[3]
-  feedback(
-    game.timed && correct ? (game.streak % 3 === 0 ? 'Seri bonusu! +15 puan' : '+10 puan') : explanation,
-  )
   update()
-  nextTimer = setTimeout(advance, game.timed ? (correct ? 350 : 1200) : prefs.voice && sound ? 2900 : 1750)
+  if (!correct) return
+  feedback(game.timed ? (game.streak % 3 === 0 ? 'Seri bonusu! +15 puan' : '+10 puan') : explanation)
+  nextTimer = setTimeout(advance, game.timed ? 350 : prefs.voice && sound ? 2900 : 1750)
 }
 function advance() {
   if (!game || game.paused) return
@@ -396,6 +468,8 @@ $('hint').onclick = () => {
   feedback(round.answer === -1 ? 'Hepsinin aynı olup olmadığını kontrol et.' : round.puzzle[2])
 }
 function stop() {
+  for (const board of document.querySelectorAll('[data-wait]')) delete board.dataset.wait
+  for (const msg of document.querySelectorAll('.choose-now')) msg.classList.remove('choose-now')
   clearInterval(interval)
   clearTimeout(nextTimer)
   speech?.cancel()
@@ -457,7 +531,8 @@ function resumeGame() {
     return
   }
   round.started += pausedFor
-  if (round.locked) advance()
+  if (round.waitUntil) round.waitUntil += pausedFor
+  else if (round.locked) advance()
 }
 $('quit').onclick = () => {
   stop()
@@ -480,8 +555,8 @@ document.addEventListener('keydown', (e) => {
 })
 $('pause').onclick = $('exit').onclick = pause
 $('home').onclick = () => show('menu')
-$('calm').onclick = () => start(false)
-$('timed').onclick = () => start(true)
+$('calm').onclick = () => prepare('calm')
+$('timed').onclick = () => prepare('timed')
 
 // Her iki öğrenci aynı soru dizisinde kendi hızında ilerler.
 function raceQuestion(index) {
@@ -527,6 +602,7 @@ function startRace() {
       done: 0,
       correct: 0,
       nextAt: 0,
+      waitSeconds: 0,
     })),
   }
   show('race')
@@ -578,6 +654,7 @@ function raceAnswer(player, btn, index) {
   const now = performance.now()
   if (now < game.started) return
   if (now >= game.started + game.limit) return finishRace()
+  player.message.classList.remove('choose-now')
   const correct = index === player.answer
   player.done++
   if (correct) player.correct++
@@ -587,21 +664,35 @@ function raceAnswer(player, btn, index) {
     return
   }
   player.score.textContent = game.goal ? player.correct + ' / ' + game.goal : player.correct * 10 + ' puan'
-  player.message.textContent = game.goal
-    ? correct
-      ? 'Doğru!'
-      : 'Tekrar dene.'
-    : correct
-      ? 'Doğru! +10 puan'
-      : 'Doğru cevap yeşille işaretli.'
+  player.waitSeconds = correct ? 0 : nextWait(player.waitSeconds)
+  if (correct) player.message.textContent = game.goal ? 'Doğru!' : 'Doğru! +10 puan'
+  else showWait(player, player.waitSeconds)
   const target = player.answer === -1 ? player.same : player.grid.children[player.answer]
   if (!correct) btn.classList.add('wrong')
   if (correct || !game.goal) target.classList.add('correct')
   if (correct) sparkle(target)
-  player.nextAt = now + (correct ? 400 : game.goal ? 800 : 1500)
+  player.nextAt = now + (correct ? 400 : player.waitSeconds * 1000)
   for (const tile of player.grid.children) tile.disabled = true
   player.same.disabled = true
   tone(correct ? (player.id === 0 ? 660 : 880) : 290)
+}
+
+function nextWait(previous) {
+  return Math.min(8, previous + 2)
+}
+
+function readyToChoose(player) {
+  delete player.grid.dataset.wait
+  player.message.classList.add('choose-now')
+  player.message.textContent = game.goal ? 'Şimdi seç · Seviye ' + (player.correct + 1) : 'Şimdi seç!'
+  tone(620)
+}
+
+function showWait(player, seconds) {
+  if (player.grid.dataset.wait === String(seconds)) return
+  player.grid.dataset.wait = seconds
+  const label = 'Bekle · ' + seconds + ' sn'
+  if (player.message.textContent !== label) player.message.textContent = label
 }
 
 function raceTick() {
@@ -614,7 +705,10 @@ function raceTick() {
   if ($('raceClock').textContent !== label) $('raceClock').textContent = label
   for (const player of game.players) {
     if (elapsed < 0) player.lane.querySelector('.ready').textContent = Math.ceil(-elapsed / 1000)
-    else if (player.grid.hidden || (player.nextAt && now >= player.nextAt)) raceTurn(player)
+    else if (player.grid.hidden || (player.nextAt && now >= player.nextAt)) {
+      raceTurn(player)
+      if (player.waitSeconds) readyToChoose(player)
+    } else if (player.nextAt && player.waitSeconds) showWait(player, Math.ceil((player.nextAt - now) / 1000))
   }
 }
 
