@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+ <style>#wink {display:none} #wink:target{display:block} #wink:target + g{display:none}</style>
+ <defs>
+  <linearGradient id="fur" x2="0" y2="1"><stop stop-color="#ffa12c"/><stop offset="1" stop-color="#f3691a"/></linearGradient>
+  <g id="ear">
+   <path fill="#df541b" d="M23 88Q6 43 19 15Q28 2 73 54Z"/>
+   <path fill="#ff9229" d="M25 82Q11 35 21 15Q34 4 75 54Z"/>
+   <path fill="#71382b" d="M32 72Q22 43 27 27Q37 24 61 54Z"/>
+   <path fill="#ffb394" d="M33 69Q29 50 33 42Q43 42 57 56Z"/>
+  </g>
+  <g id="eye">
+   <ellipse fill="#402635" cx="57" cy="91" rx="10" ry="13"/>
+   <circle fill="white" cx="54" cy="86" r="4"/>
+   <circle fill="white" cx="61" cy="95" r="1.7"/>
+  </g>
+ </defs>
+ <use href="#ear"/><use href="#ear" transform="translate(180) scale(-1 1)"/>
+ <path fill="url(#fur)" d="M16 90Q24 48 77 42L69 32Q81 31 89 38Q89 29 86 25Q100 29 105 42Q154 46 165 92L176 99L166 103L173 111Q149 152 90 157Q28 152 7 111L14 103L4 99Z"/>
+ <path fill="#ffdaaa" d="M7 111Q22 153 90 159Q157 153 173 111Q129 84 90 125Q46 89 7 111"/>
+ <path fill="#fff8df" d="M7 111Q54 81 90 121Q129 80 173 111Q143 148 90 154Q38 148 7 111"/>
+ <path fill="#fff6d8" d="M65 113Q91 93 115 113L119 135H62"/>
+ <path stroke="#582b29" fill="none" stroke-width="4" stroke-linecap="round" d="M90 120V125Q79 137 72 125M90 125Q101 137 108 125"/>
+ <path fill="#442835" d="M79 111Q83 105 101 110Q106 114 93 122Q88 126 79 115Z"/>
+ <path stroke="#ffe1a3" stroke-linecap="round" stroke-width="6" d="M51 68L60 65M120 65L129 68"/>
+ <g fill="#ff9181"><ellipse cx="41" cy="112" rx="11" ry="6"/><ellipse cx="139" cy="112" rx="11" ry="6"/></g>
+ <use href="#eye"/>
+ <path id="wink" d="M112 96Q121 80 134 93" stroke="#402635" stroke-width="7" fill="none" stroke-linecap="round"/>
+ <g><use href="#eye" x="66"/></g>
+</svg>

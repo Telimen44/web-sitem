@@ -1626,3 +1626,42 @@ body:has(.content-section:target) .games-container {
     object-fit: cover;
     object-position: 35% 46%;
 }
+
+.game-art.fox-meadow {
+    background: url(/assets/farkli/meadow.svg) center / 100% 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3%;
+    padding-top: 30px;
+}
+.fox-meadow::before, .fox-meadow::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 23%;
+    aspect-ratio: 420 / 330;
+    background: url(/assets/farkli/shrubs.svg) center / contain no-repeat;
+    z-index: -1;
+}
+.fox-meadow::after {
+    left: auto;
+    right: 0;
+    transform: scaleX(-1);
+}
+.fox-meadow img {
+    width: min(24%, 92px);
+    height: auto;
+    background: #fffef8;
+    padding: 1%;
+    border-radius: 20%;
+    box-shadow: 0 3px 0 #afceba, 0 6px 12px #16533c26;
+}
+.fox-meadow img:first-child { transform: rotate(-9deg) translateY(5%); }
+.fox-meadow img:last-of-type { transform: rotate(9deg) translateY(5%); }
+.fox-meadow svg {
+    position: absolute;
+    width: min(14%, 50px);
+    top: 5px;
+}

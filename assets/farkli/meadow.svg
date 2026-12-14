@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+ <defs>
+  <radialGradient id="sky" cy=".5" r=".68"><stop stop-color="#fffde9"/><stop offset=".58" stop-color="#edfae9"/><stop offset="1" stop-color="#c7efe6"/></radialGradient>
+  <linearGradient id="hill" x2="0" y2="1"><stop stop-color="#c9e997"/><stop offset="1" stop-color="#8fd4a1"/></linearGradient>
+  <path id="cloud" fill="white" d="M0 30Q-7 8 26 12C27-24 76-31 87 1Q114-11 121 14Q155 10 153 28Q92 37 0 30"/>
+  <g id="tree" fill="#9cd8ba"><path d="M0 0C-91 6-42-174-10-182C28-197 91-7 0 0"/><path d="M0 49L-3-116L5 49M0-38L24-68L2-26M0-72L-20-95L0-83" fill="#76c7aa"/></g>
+  <g id="tuft" fill="#69bc88"><path d="M0 0Q-16-26 8-4Q3-44 15-6Q40-31 22 0"/></g>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H1440V900H0Z"/>
+ <g opacity=".77">
+  <use href="#cloud" transform="translate(97 221) scale(1.25)"/>
+  <use href="#cloud" transform="translate(1165 164) scale(.91)"/>
+  <use href="#cloud" transform="translate(1332 321) scale(.6)"/>
+  <use href="#cloud" transform="translate(337 113) scale(.55)"/>
+ </g>
+ <path fill="#cfedd0" d="M0 446Q200 511 336 640Q938 818 1169 561Q1326 431 1440 458V900H0"/>
+ <g opacity=".58">
+  <use href="#tree" transform="translate(100 606) scale(1.28)"/>
+  <use href="#tree" transform="translate(195 648) scale(.9)"/>
+  <use href="#tree" transform="translate(258 650) scale(.53)"/>
+  <use href="#tree" transform="translate(1300 602) scale(1.1)"/>
+  <use href="#tree" transform="translate(1215 640) scale(.75)"/>
+  <use href="#tree" transform="translate(1166 676) scale(.52)"/>
+ </g>
+ <path fill="#a8dfb6" d="M0 557Q235 562 486 752Q803 781 1086 676Q1318 543 1440 513V900H0"/>
+ <path fill="url(#hill)" d="M0 590C441 691 456 814 908 736S1351 561 1440 590V900H0"/>
+ <path fill="#b8e48e" d="M0 702Q220 654 523 768T1440 803V900H0"/>
+ <path fill="#96d892" d="M0 831Q143 748 472 807T1015 817T1440 700V900H0"/>
+ <use href="#tuft" x="318" y="748"/><use href="#tuft" x="1080" y="777"/><use href="#tuft" x="869" y="867"/><use href="#tuft" x="515" y="850"/>
+ <g fill="#fffbca"><ellipse cx="374" cy="803" rx="9" ry="4"/><ellipse cx="398" cy="797" rx="6" ry="3"/><ellipse cx="979" cy="810" rx="8" ry="4"/><ellipse cx="790" cy="853" rx="6" ry="3"/></g>
+</svg>
