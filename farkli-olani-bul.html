@@ -141,36 +141,56 @@
     <dialog id="options" aria-labelledby="optionsTitle">
       <form id="preferences">
         <h2 id="optionsTitle">Öğretmen ayarları</h2>
-        <label
-          >Kart sayısı<select name="cards">
-            <option value="0">Otomatik (3–36)</option>
-            <option value="-1">İleri (16–36)</option>
-          </select></label
-        >
-        <label
-          >Fark türü<select name="type">
-            <option value="all">Karışık</option>
-          </select></label
-        >
-        <label
-          >Rahat oyun soru sayısı<select name="length">
-            <option>5</option>
-            <option>10</option>
-            <option>15</option>
-            <option>20</option>
-          </select></label
-        >
-        <label>“Hepsi aynı” soruları<input type="checkbox" name="same" /></label>
-        <label>Sesli yönerge<input type="checkbox" name="voice" /></label>
-        <small id="speechInfo">Cihazın Türkçe sesini kullanır. Ses açıkken çalışır.</small>
-        <label>Hareketi azalt<input type="checkbox" name="reduce" /></label>
-        <button class="primary">Kaydet</button>
+        <p id="guidance">Öğrencinize uygun bir başlangıç seçin.</p>
+        <div id="presets" role="group" aria-label="Seviye seçimi">
+          <button type="button" data-level="begin">
+            <b>Başlangıç</b><span>3 kart · Sadece renk farkı</span>
+          </button>
+          <button type="button" data-level="auto">
+            <b>Otomatik</b><span>4 kartla başlar, yanıtlara göre değişir.</span>
+          </button>
+          <button type="button" data-level="advanced">
+            <b>İleri</b><span>16–36 kart · İnce ayrıntılar</span>
+          </button>
+        </div>
+        <p id="selection" role="status"></p>
+        <details id="custom">
+          <summary>Kart sayısı ve diğer ayarlar</summary>
+          <label
+            >Kart sayısı<select name="cards">
+              <option value="0">Otomatik (3–36)</option>
+              <option value="-1">İleri (16–36)</option>
+            </select></label
+          >
+          <label
+            >Fark türü<select name="type">
+              <option value="all">Karışık</option>
+            </select></label
+          >
+          <label
+            >Rahat oyun soru sayısı<select name="length">
+              <option>5</option>
+              <option>10</option>
+              <option>15</option>
+              <option>20</option>
+            </select></label
+          >
+          <label>“Hepsi aynı” soruları<input type="checkbox" name="same" /></label>
+          <label>Sesli yönerge<input type="checkbox" name="voice" /></label>
+          <small id="speechInfo">Cihazın Türkçe sesini kullanır. Ses açıkken çalışır.</small>
+          <label>Hareketi azalt<input type="checkbox" name="reduce" /></label>
+        </details>
+        <button class="primary" id="playOrSave">Kaydet</button>
         <button type="button" class="text" id="reset">Varsayılana dön</button>
       </form>
     </dialog>
     <dialog id="info" aria-labelledby="infoTitle">
       <h2 id="infoTitle">Nasıl oynanır?</h2>
       <p>Resimleri karşılaştır. Diğerlerinden farklı olana dokun. Tümü aynıysa “Hepsi aynı”yı seç.</p>
+      <p>
+        Yanlış seçimde el işareti çıkınca bekle. “Şimdi seç” yazınca tekrar dokun. Üst üste yanlışlarda
+        bekleme 2, 4, 6 ve en fazla 8 saniye sürer.
+      </p>
       <p><strong>Rahat Oyun</strong><br />Acele etmeden incele. İpucu alabilir, tekrar deneyebilirsin.</p>
       <p>
         <strong>Zamana Karşı</strong><br />60 saniyede bulabildiğin kadar fark bul. Her doğru cevap 10 puan.
@@ -181,7 +201,7 @@
         tarafınızda oynayın. Süreli veya sürekli puan yarışı yapabilir, süresiz “İlk bitiren” modunda tüm
         seviyeleri tamamlamak için yarışabilirsiniz.
       </p>
-      <p>Dişli simgesinden kart sayısını, fark türünü ve sesli yönergeyi ayarlayabilirsin.</p>
+      <p>Oyun modunu seçtikten sonra seviyeyi ve kart sayısını ayarlayabilirsin.</p>
       <button class="primary" id="ok">Anladım</button>
     </dialog>
     <dialog id="setup" aria-labelledby="setupTitle">
@@ -193,6 +213,14 @@
           <label><input type="radio" name="mode" value="free" /><span>Sürekli</span></label>
         </div>
         <p id="rules"></p>
+        <p class="raceGuide">
+          İki öğrenci için ortak bir seviye seçin. İlk kez oynuyorlarsa 4 sabit kart ve kolay zorlukla
+          başlayın.
+        </p>
+        <small
+          >Üst üste yanlışlarda bekleme süresi 2, 4, 6 ve en fazla 8 saniyedir. Doğru cevapla
+          sıfırlanır.</small
+        >
         <label id="timeRow"
           >Yarış süresi<select name="seconds">
             <option value="30">30 saniye</option>
