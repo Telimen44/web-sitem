@@ -501,7 +501,7 @@ const gameGroups = Object.entries(topics).map(([key, topic]) => ({
     name: topic.name,
     pages: gamePages.filter(game => game.topic === key)
 }));
-write(gamesIndex.path, layout(gamesIndex, '/', gameGroups.map(group =>
+write(gamesIndex.path, layout(gamesIndex, '/', panelFeed('games') + gameGroups.map(group =>
     `<section class="resource-section"><h2>${escape(group.name)}</h2>${cards(group.pages)}</section>`
 ).join(''), { schema: [collection(gamesIndex, gameGroups.flatMap(group => group.pages))] }));
 
@@ -533,10 +533,76 @@ const teacherResources = `<section class="resource-section"><h2>Öğretmen kayna
       </ul>
     </section>`;
 
+
+/** Published copies only. Keep the static archive usable if storage is unavailable. */
+function publicPanel(kind) {
+    const target = document.querySelector('[data-telimen-feed]');
+    if (!target) return;
+    const origin = 'https://oa5qn48k8kkipxob.public.blob.vercel-storage.com';
+    const element = (tag, label) => {
+        const el = document.createElement(tag);
+        if (label) el.textContent = label;
+        return el;
+    };
+    const link = (url, label, download = false) => {
+        const u = new URL(url);
+        if (u.protocol !== 'https:') throw Error();
+        const a = element('a', label);
+        if (download && u.origin === origin) u.searchParams.set('download','1');
+        a.href = u.href;
+        if (download) a.setAttribute('download','');
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        return a;
+    };
+    fetch(origin + '/yayin/katalog.json', {credentials:'omit',cache:'no-store'})
+        .then(r => r.ok ? r.json() : [])
+        .then(rows => {
+            const selected = rows.filter(row => (row.cat === 0) === (kind === 'games'));
+            if (!selected.length) return;
+            const ul = element('ul');
+            ul.className = 'resource-card-list';
+            const more = element('button', 'Daha fazla göster');
+            more.type = 'button';
+            more.style.cssText='padding:12px 18px;cursor:pointer;border:1px solid #b1d8cf;background:white;border-radius:10px;font:inherit';
+            let index=0;
+            function show() {
+                for (const row of selected.slice(index,index+24)) {
+                    const li = element('li');
+                    const first = row.cat === 0 ? row.url : row.pdf || row.pages[0].pdf;
+                    li.append(link(first,row.name),element('p',[row.level,row.skill].join(' · ')));
+                    if (row.cat === 0 && row.guide) li.append(link(row.guide,'Oyun rehberi'));
+                    if (row.pdf) li.append(link(row.pdf,row.pages.length?'Tümünü PDF indir':'PDF indir',true));
+                    if (row.pages.length) {
+                        const list=element('details');
+                        list.append(element('summary','Sayfalar (' + row.pages.length + ')'));
+                        for (const page of row.pages) {
+                            const p=element('p');
+                            p.append(link(page.pdf,page.name),document.createTextNode(' · '),link(page.pdf,'İndir',true));
+                            list.append(p);
+                        }
+                        li.append(list);
+                    }
+                    ul.append(li);
+                }
+                index+=24;
+                more.hidden=index>=selected.length;
+            }
+            more.onclick=show;
+            show();
+            target.append(element('h2',kind==='games'?'Yeni ve güncellenen oyunlar':'Yeni ve güncellenen materyaller'),ul,more);
+            target.hidden=false;
+        }).catch(()=>{});
+}
+function panelFeed(kind) {
+    return '<section class="resource-section" hidden data-telimen-feed></section><script>(' + publicPanel.toString() + ')(' + JSON.stringify(kind) + ')</script>';
+}
+
 for (const page of [...archivePages, ...categoryPages]) {
     const parent = page.path === materialsPath ? '/' : page.pagination.current === 1 ? materialsPath : page.pagination.path;
     write(page.path, layout(page, parent, `
       ${categoryNav(page)}
+      ${page.path === materialsPath ? panelFeed('materials') : ''}
       ${page.entries.length ? `<section class="resource-section"><h2>Materyaller</h2>
         ${cards(page.entries)}
         ${paginationNav(page)}
