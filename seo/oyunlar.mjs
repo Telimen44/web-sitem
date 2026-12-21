@@ -61,6 +61,24 @@ export const games = [
         teaching: 'Eş veya zıt anlamdan yalnızca birini seçerek başlayın. “Büyük–küçük” gibi somut bir çifti sınıftan iki nesneyle gösterin, ardından öğrenciden bir örnek cümle alın.'
     },
     {
+        slug: 'deney-topu', path: '/deney-topu/', name: 'Renk Laboratuvarı',
+        topic: 'gorsel', title: 'Renk Laboratuvarı | Renkleri Ayırma ve Planlama Oyunu',
+        description: 'Renkli topları tüpler arasında taşıyıp her rengi bir araya getirin. Renk Laboratuvarı ile 24 seviyede hamlelerinizi planlayın.',
+        intro: 'Öğrenci önce bir tüpü, ardından boş veya en üstte aynı rengi taşıyan bir tüpü seçer. Üst üste duran aynı renkli toplar hedefteki boş yer kadar taşınır. Dört eş renk bir araya geldiğinde tüp kapanır.',
+        skills: ['Renkleri sınıflandırma', 'Hamle sırasını planlama', 'Bir seçimin sonucunu öngörme'],
+        level: 'Renkleri ayırt edebilen ve iki aşamalı yönergeleri izleyebilen ilkokul öğrencileri.',
+        teaching: 'İlk hamleden önce öğrenciden boş tüpe hangi rengi koyacağını ve altında hangi rengin açılacağını söylemesini isteyin. Sonraki turda iki hamleyi birlikte planlayın.'
+    },
+    {
+        slug: 'durma-ciz', path: '/durma-ciz/', name: 'Tek Çizgi',
+        topic: 'gorsel', title: 'Tek Çizgi | Tek Çizgi ve El-Göz Koordinasyonu Oyunu',
+        description: 'Her yoldan bir kez geçerek şekli tamamlayın. 18 şekille görsel takip ve çizgi kontrolü çalışın.',
+        intro: 'Öğrenci önce şeklin yollarını inceler. Başlangıç noktası işaretliyse oradan başlayıp çizgileri izler. Her yoldan bir kez geçer ve gerekirse mavi noktadan devam eder.',
+        skills: ['El-göz koordinasyonu', 'Görsel takip', 'Bir rota planlama'],
+        level: 'Parmağıyla veya fareyle çizgi takip edebilen okul öncesi ve ilkokul öğrencileri.',
+        teaching: 'Önce öğrencinin şekli havada çizmesini isteyin. Birden çok yolun birleştiği noktada hangi yöne gideceğini birlikte konuşun. Ardından ekranda aynı yolu denemesine fırsat verin.'
+    },
+    {
         slug: 'sihirli-bardaklar', path: '/sihirli-bardaklar/', name: 'Sihirli Bardaklar',
         topic: 'gorsel', title: 'Sihirli Bardaklar | Görsel Takip ve Dikkat Oyunu',
         description: 'Yer değiştiren bardakların altında saklanan topu takip edin. Sekiz seviyeli görsel takip oyunu.',
