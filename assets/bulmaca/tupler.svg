@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 102">
+ <defs>
+  <linearGradient id="glass"><stop stop-color="#d9f6ff"/><stop offset=".35" stop-color="white"/><stop offset="1" stop-color="#afe3ff"/></linearGradient>
+  <g id="tube"><path d="M-15 17h30v67a15 10 0 0 1-30 0Z" fill="url(#glass)" stroke="#52599b" stroke-width="2.5"/><rect x="-19" y="13" width="38" height="6" rx="3" fill="white" stroke="#52599b" stroke-width="2"/></g>
+  <g id="ball"><circle r="11.5"/><circle cx="4" cy="-5" r="3" fill="white" opacity=".55"/></g>
+  <g id="pair"><use href="#ball" fill="#ff3757" y="80"/><use href="#ball" fill="#00c8ed" y="56"/></g>
+ </defs>
+ <use href="#tube" x="46"/><use href="#tube" x="100"/><use href="#tube" x="154"/>
+ <use href="#pair" x="46"/><use href="#pair" x="100"/>
+ <use href="#ball" x="46" y="32" fill="#00c8ed"/><use href="#ball" x="100" y="32" fill="#ff3757"/>
+ <use href="#ball" x="154" y="80" fill="#ff3757"/>
+ <path d="M120 26q23-5 28 17m-9-4 10 6 5-11" stroke="#7046de" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>
