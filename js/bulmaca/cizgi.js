@@ -1,7 +1,8 @@
+import { icon } from './simgeler.js';
 import { pop } from './ses.js';
 
 export const task = 'Bütün yolları tek hamlede birleştir.';
-export const help = 'Bir çizgiye dokun. Parmağını kaldırmadan ya da fareyi bırakmadan bütün çizgileri izle. Aynı yoldan ikinci kez geçme. Takılırsan bırakıp başka bir noktadan başla.';
+export const help = 'Bir çizgiye dokun. Parmağını kaldırmadan ya da fareyi bırakmadan bütün çizgileri izle. Aynı yoldan ikinci kez geçme. İki yeşil nokta varsa birinden başla. Elini kaldırırsan mavi noktadan devam edebilirsin. Yanlış dönüşü geri alabilirsin.';
 export const duration = level => 60 + level * 4;
 
 const demoPath = 'M64 238L168 76L272 238Q168 328 64 238';
@@ -45,7 +46,10 @@ function traceGraph(path) {
             const p = path.getPointAtLength(length + (end - length) * j / (count || 1));
             const key = Math.round(p.x) + ',' + Math.round(p.y);
             const node = (j === count && nodes.get(key)) || { x:p.x, y:p.y, edges:[] };
-            if (j === count) nodes.set(key, node);
+            if (j === count) {
+                node.corner = true;
+                nodes.set(key, node);
+            }
             if (previous) {
                 const step = { a:previous, b:node, used:false };
                 previous.edges.push(step);
@@ -68,6 +72,7 @@ export function mount({board, level, demo, win, error, skip}) {
         </svg>${demo ? '<i class="hand" aria-hidden="true"></i>' : ''}
         </div>${demo ? '<button class="skip">Örneği geç</button>' : ''}`;
     const svg = board.querySelector('.drawing');
+    svg.oncontextmenu = event => event.preventDefault();
     const path = svg.querySelector('.line');
     const ink = svg.querySelector('.ink');
     const tip = svg.querySelector('.tip');
@@ -92,7 +97,31 @@ export function mount({board, level, demo, win, error, skip}) {
     }
 
     const steps = traceGraph(path);
-    let pointer = null, current, last, covered, data, done = false;
+    // Açık bir Euler yolunun uçları tek sayıda kenarın birleştiği noktalardır.
+    const nodes = [...new Set(steps.flatMap(step => [step.a, step.b]))];
+    const starts = nodes.filter(node => node.edges.length % 2);
+    for (const node of starts) {
+        path.insertAdjacentHTML('afterend', `<circle class="start-dot" cx="${node.x}" cy="${node.y}" r="9"/>`);
+    }
+    board.insertAdjacentHTML('beforeend', `<footer>
+        <button class="square" id="undo" aria-label="Geri al">${icon('undo')}</button>
+        <span class="hint" role="status"></span>
+        <button class="square" id="reset" aria-label="Baştan başla">${icon('reset')}</button>
+    </footer>`);
+    const hint = board.querySelector('.hint');
+    const undo = board.querySelector('#undo');
+    const reset = board.querySelector('#reset');
+    const trail = [];
+    let pointer = null, current, last, data, done = false;
+    function feedback() {
+        const started = trail.length > 0;
+        undo.disabled = reset.disabled = !started;
+        svg.classList.toggle('started', started);
+        if (!started) hint.textContent = starts.length ? 'Yeşil noktadan başla' : 'Çizgiye dokun ve sürükle';
+        else if (!current.edges.some(edge => !edge.used)) hint.textContent = 'Çıkmaz! Geri al';
+        else hint.textContent = pointer == null ? 'Mavi noktadan devam et' : '%' + Math.floor(100 * trail.length / steps.length);
+    }
+    feedback();
     function coords(event) {
         const box = svg.getBoundingClientRect();
         return {x:(event.clientX-box.left)*336/box.width, y:(event.clientY-box.top)*336/box.height};
@@ -102,33 +131,45 @@ export function mount({board, level, demo, win, error, skip}) {
         tip.setAttribute('cy', p.y);
         tip.setAttribute('visibility','visible');
     }
-    function release(report = false) {
-        if (pointer == null || done) return;
+    function release() {
         pointer = null;
-        steps.forEach(step => step.used = false);
-        tip.setAttribute('visibility','hidden');
-        ink.setAttribute('d', 'M0 0');
-        if (report && covered > 2) {
-            error();
-            path.animate([{stroke:'#ffcc52'}, {stroke:'#68809b'}], {duration:380});
-        }
+        if (done) return;
+        if (trail.length) showTip(current);
+        else tip.setAttribute('visibility','hidden');
+        feedback();
     }
+
+    function rewind(all) {
+        if (done || pointer != null) return;
+        while (trail.length) {
+            const { edge, from, length } = trail.pop();
+            edge.used = false;
+            current = from;
+            data = data.slice(0, length);
+            if (!all && current.corner) break;
+        }
+        ink.setAttribute('d', trail.length ? data : 'M0 0');
+        release();
+        pop(350);
+    }
+    undo.onclick = () => rewind(false);
+    reset.onclick = () => rewind(true);
+
     svg.onpointerdown = e => {
         if (pointer != null || done || e.button !== 0) return;
         const p = coords(e);
-        let nearest = 21;
-        for (const {a,b} of steps) {
-            for (const node of [a,b]) {
-                const d = distance(node,p);
-                if (d < nearest) { nearest = d; current = node; }
-            }
+        const candidates = trail.length ? [current] : starts.length ? starts : nodes;
+        const nearest = candidates.reduce((a,b) => distance(a,p) < distance(b,p) ? a : b);
+        if (distance(nearest,p) > 32) {
+            feedback();
+            hint.animate([{transform:'scale(1.1)'}, {transform:'scale(1)'}], {duration:280});
+            return;
         }
-        if (nearest === 21) return;
+        current = nearest;
         pointer = e.pointerId;
         svg.setPointerCapture(pointer);
-        covered = 0;
-        last = p;
-        data = 'M' + point(current);
+        last = current;
+        if (!trail.length) data = 'M' + point(current);
         showTip(current);
         pop(570);
     };
@@ -139,9 +180,9 @@ export function mount({board, level, demo, win, error, skip}) {
         let best = distance(current,p), route = [];
         const candidate = [];
         function search(node) {
-            if (candidate.length === 9) return;
+            if (candidate.length === 14) return;
             // Kavşakta yön belli olana kadar yeni kola girme.
-            if (node.edges.length > 2 && distance(node,p) < 11) return;
+            if (node.edges.length > 2 && distance(node,p) < 14) return;
             for (const edge of node.edges) {
                 if (edge.used || candidate.includes(edge)) continue;
                 candidate.push(edge);
@@ -157,22 +198,31 @@ export function mount({board, level, demo, win, error, skip}) {
         }
         search(current);
         for (const edge of route) {
+            trail.push({ edge, from:current, length:data.length });
             edge.used = true;
             current = edge.a === current ? edge.b : edge.a;
             data += 'L' + point(current);
-            covered++;
-            if (covered % 65 === 0) pop(470 + covered % 240);
+            if (trail.length % 65 === 0) pop(470 + trail.length % 240);
         }
-        if (covered === steps.length || (steps.length - covered <= 4 && covered > 0)) {
+        if (steps.length - trail.length <= 4) {
             done = true;
+            hint.textContent = '%100';
+            undo.disabled = reset.disabled = true;
             tip.setAttribute('visibility','hidden');
             ink.setAttribute('d',shape);
             win();
-        } else if (distance(current,p) > 28) release(true);
+        }
     }
     function draw(event) {
         if (event.pointerId !== pointer || done) return;
         const p = coords(event);
+        if (!distance(last,p)) return;
+        // İzden uzaklaşıldığında son geçerli noktayı koru.
+        if (distance(last,current) > 34) {
+            last = p;
+            if (distance(p,current) > 34) return;
+            last = current;
+        }
         const count = Math.ceil(distance(last,p)/3);
         for (let i=1; i<=count && pointer != null && !done; i++) {
             advance({x:last.x+(p.x-last.x)*i/count, y:last.y+(p.y-last.y)*i/count});
@@ -180,13 +230,19 @@ export function mount({board, level, demo, win, error, skip}) {
         if (pointer == null || done) return;
         last = p;
         ink.setAttribute('d',data);
-        showTip(p);
+        showTip(current);
+        feedback();
     }
-    svg.onpointermove = draw;
+    svg.onpointermove = event => {
+        const samples = event.getCoalescedEvents?.() || [];
+        for (const sample of samples) draw(sample);
+        draw(event);
+    };
     svg.onpointerup = e => {
         if (pointer !== e.pointerId) return;
         draw(e);
-        release(true);
+        if (trail.length && !done && !current.edges.some(edge => !edge.used)) error();
+        release();
     };
     svg.onlostpointercapture = svg.onpointercancel = e => { if (pointer === e.pointerId) release(); };
     return { release };

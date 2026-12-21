@@ -20,7 +20,7 @@ function solvable(board, seen = new Set()) {
 }
 
 assert.equal(levels.length, 24);
-levels.forEach((level,i) => assert.ok(solvable(level), 'Deney Topu ' + (i + 1)));
+levels.forEach((level,i) => assert.ok(solvable(level), 'Renk Laboratuvarı ' + (i + 1)));
 assert.deepEqual(move(['0011', '221', ''], 0, 1), ['001', '2211', '']);
 assert.equal(move(['0011', '222', ''], 0, 1), null);
 
@@ -86,9 +86,18 @@ try {
                     }));
                 }
                 pointer('pointerdown',0);
-                for (let i=8; i<length; i+=8) pointer('pointermove',i);
+                for (let i=8; i<length; i+=8) {
+                    pointer('pointermove',i);
+                    // Ev şeklinin ortasında parmak kalksa da çizim kaybolmamalı.
+                    if (level === 14 && i === 536) {
+                        pointer('pointerup', i);
+                        const saved = svg.querySelector('.ink').getAttribute('d');
+                        if (saved === 'M0 0') failures.push({level, reverse, reason:'iz silindi'});
+                        pointer('pointerdown',i);
+                    }
+                }
                 pointer('pointerup',length);
-                if (!won) failures.push({level, reverse});
+                if (!won || board.querySelector('.hint').textContent !== '%100') failures.push({level, reverse});
             }
         }
         return failures;

@@ -24,7 +24,7 @@ main.innerHTML = `
             <div class="timer pill" role="timer">${icon('time')}<div><i></i></div></div>
             <div class="score pill"><span>0</span> puan</div>
         </header>
-        <div id="task">${game.task}</div>
+        <div id="level-name"></div><div id="task">${game.task}</div>
 
         <section id="board" aria-label="Oyun alanı"></section>
     </div>
@@ -76,6 +76,7 @@ function overlay(kind) {
     $('#menu').hidden = kind !== 'menu';
     dialog.hidden = kind === 'menu' || !kind;
     panel.setAttribute('aria-labelledby', kind === 'menu' ? 'heading' : 'dialog-title');
+    if (kind) panel.scrollTop = 0;
     if (kind) panel.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], {duration:180});
 }
 
@@ -131,6 +132,7 @@ $('#start').onclick = start;
 function beginRound() {
     scene.className = '';
     state = 'play';
+    $('#level-name').textContent = demo ? 'Alıştırma' : level + '. seviye';
     board.inert = false;
     board.replaceChildren();
     elapsed = 0;
@@ -222,20 +224,21 @@ function result() {
     const stars = Math.max(1, 3 - Math.floor(mistakes / 2) - Number(remaining < 10));
     const id = 'level' + level;
     saved[id] = Math.max(saved[id] || 0, stars);
-    saved.next = Math.min(total, level + 1);
+    saved.next = Math.max(saved.next || 1, Math.min(total, level + 1));
     save();
     overlay('result');
     dialog.innerHTML = `
         <div class="stars" aria-label="${stars} yıldız">${icon('star').repeat(3)}</div>
-        <div class="stats"><span>${points} puan</span><span aria-label="Doğru"><b>✓</b>1</span><span aria-label="Hata"><b>×</b>${mistakes}</span></div>
+        <div class="stats"><span>${level}. seviye</span><span>${points} puan</span></div>
         <h2 id="dialog-title">Seviye tamamlandı!</h2>
-        <button id="again" aria-label="Tekrar oyna">${icon('reset')}</button>
-        <button id="exit" class="close-link" aria-label="Seviye seç">${icon('close')}</button>
+        <button id="again" aria-label="Tekrar oyna">${icon('reset')} Tekrar</button>
+        <button id="exit" aria-label="Seviye seç">Seviye seç</button>
         <button id="next" class="go">${level < total ? 'Sonraki seviye' : 'Seviye seç'} ${icon('next')}</button>`;
     [...dialog.querySelectorAll('.star')].slice(0,stars).forEach((star, i) => {
         star.style.animationDelay = (0.2 + i * 0.39) + 's';
         star.classList.add('earned');
     });
+    $('#exit').hidden = level === total;
     $('#again').onclick = start;
     $('#exit').onclick = menu;
     $('#next').onclick = () => {

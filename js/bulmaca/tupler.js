@@ -121,11 +121,16 @@ export function mount({ board, level, demo, win, error, skip }) {
                 { transform: transform(0, 0) }
             ], {duration:330, delay:j*80, fill:'backwards', easing:'ease-in-out'}).finished;
         });
-        Promise.all(flights).then(() => {
+        Promise.allSettled(flights).then(() => {
             if (!rack.isConnected) return;
             busy = false;
             balls.forEach(ball => ball.style.zIndex = '');
-            if (complete(tubes[i])) pop(950);
+            if (complete(tubes[i])) {
+                pop(950);
+                buttons[i].animate([
+                    { transform: 'scale(1)' }, { transform: 'scale(1.09)' }, { transform: 'scale(1)' }
+                ], {duration: 340});
+            }
             if (tubes.every(t => !t || complete(t))) win();
         });
     }

@@ -72,8 +72,8 @@ export const games = [
     {
         slug: 'durma-ciz', path: '/durma-ciz/', name: 'Tek Çizgi',
         topic: 'gorsel', title: 'Tek Çizgi | Tek Çizgi ve El-Göz Koordinasyonu Oyunu',
-        description: 'Parmağınızı veya fareyi kaldırmadan beyaz yolları kırmızıya dönüştürün. 18 şekille görsel takip ve çizgi kontrolü çalışın.',
-        intro: 'Öğrenci önce şeklin yollarını inceler. Bir başlangıç noktası seçip beyaz çizgileri tek harekette izler. Kırmızıya dönen yollardan tekrar geçmeden şekli tamamlamaya çalışır.',
+        description: 'Her yoldan bir kez geçerek şekli tamamlayın. 18 şekille görsel takip ve çizgi kontrolü çalışın.',
+        intro: 'Öğrenci önce şeklin yollarını inceler. Başlangıç noktası işaretliyse oradan başlayıp çizgileri izler. Her yoldan bir kez geçer ve gerekirse mavi noktadan devam eder.',
         skills: ['El-göz koordinasyonu', 'Görsel takip', 'Bir rota planlama'],
         level: 'Parmağıyla veya fareyle çizgi takip edebilen okul öncesi ve ilkokul öğrencileri.',
         teaching: 'Önce öğrencinin şekli havada çizmesini isteyin. Birden çok yolun birleştiği noktada hangi yöne gideceğini birlikte konuşun. Ardından ekranda aynı yolu denemesine fırsat verin.'
