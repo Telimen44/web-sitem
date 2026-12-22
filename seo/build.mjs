@@ -530,7 +530,8 @@ for (const page of gamePages) {
     write(page.path, layout(page, gamesIndex.path, `${learningSections(page)}
       <section class="resource-section"><h2>İlgili oyun ve etkinlikler</h2>
         ${links([...(page.related || []), ...(topic.path ? [topic.path] : []), gamesIndex.path])}
-      </section>`, {
+      </section>
+      ${page === forestPuzzle ? '<p><a href="/assets/atolye/ses/kaynaklar.txt">Ses kayıtlarının kaynakları ve lisansları</a></p>' : ''}`, {
         lead: `<a class="resource-play" href="${page.launch}">${page.topic === 'fen' ? 'Simülasyonu aç' : 'Oyunu aç'}</a>`,
         schema: [learningResource(page, page.topic === 'fen' ? 'Simülasyon' : 'Eğitici oyun')]
     }));
