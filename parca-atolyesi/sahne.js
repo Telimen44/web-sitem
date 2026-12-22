@@ -5,6 +5,7 @@ const clamp=t=>Math.min(1,Math.max(0,t));
 const ease=t=>t*t*(3-2*t);
 const wave=t=>Math.sin(Math.PI*clamp(t));
 const birds=new Set([8,28,29,31,32,33,34,35,36,41,44]);
+const facingLeft=new Set([3,9,12,18,21,23,24,28,36,38,39,45]);
 const swimmers=new Set([14,16,19,21,22,23,24,25,26,27,30]);
 const hoppers=new Set([3,4,5,7,17,37,45]);
 
@@ -64,6 +65,7 @@ export function celebrate(board,level,reduce,advance){
     source.width=source.height=420;
     source.getContext('2d').drawImage(board,0,0);
     const animate=reduce ? null : level===4 ? kitten(ctx,source) : animal(ctx,source,level);
+    const direction=facingLeft.has(level) ? -1 : 1;
     const fly=birds.has(level), swim=swimmers.has(level), hop=hoppers.has(level);
     const finish=document.querySelector('#finish');
     const scene=document.querySelector('#game');
@@ -119,7 +121,7 @@ export function celebrate(board,level,reduce,advance){
         const left=bounds.left+bounds.width/2;
         const floor=bounds.top+bounds.height/2+w*.47;
         // Dönüş merkezi ayaklarda. Eğik çıkışta başın da kadrajdan çıkması gerekir.
-        const distance=innerWidth-left+w*1.12;
+        const distance=direction*((direction===1 ? innerWidth-left : left)+w*1.12);
         let x=0,y=0,tilt=0,sx=1,sy=1;
         const bounce=wave(t/.52);
         const breath=Math.sin(t*3.45);
@@ -132,12 +134,12 @@ export function celebrate(board,level,reduce,advance){
             const flap=Math.sin(t*13);
             y=-w*(.055+.036*flap)*ease(clamp(t/.7))-u*u*innerHeight*.72;
             x=distance*u*u;
-            tilt+=flap*3+u*16;
+            tilt+=direction*(flap*3+u*16);
             sx+=flap*.028;
         }else if(swim){
             x=distance*ease(u)+w*.032*Math.sin(t*3);
             y=w*.057*Math.sin(4.2*t)-w*.18*Math.sin(u*2*Math.PI);
-            tilt+=Math.cos(t*4.2)*5-Math.cos(2*Math.PI*u)*u*20;
+            tilt+=direction*(Math.cos(t*4.2)*5-Math.cos(2*Math.PI*u)*u*20);
         }else{
             // İki sıçrayış. Her yayda düşey hız sabit yerçekimiyle azalır.
             const v=u<.53?u/.53:(u-.53)/.47;
@@ -145,7 +147,7 @@ export function celebrate(board,level,reduce,advance){
             const lift=hop ? .34 : .21;
             x=distance*u;
             y=-arc*w*lift;
-            tilt+=arc*(2*v-1)*25;
+            tilt+=direction*arc*(2*v-1)*25;
             const compression=wave((u-.485)/.105);
             sx+=compression*.12-arc*.045;
             sy+=arc*.06-compression*.15;
