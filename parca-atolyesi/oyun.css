@@ -117,7 +117,4 @@ dialog p{margin:.5em 0}
 #wait[hidden],#look:disabled{display:none}
 #wait{border-radius:2em;min-width:6em}
 #wait[aria-pressed=true]{background:#ffd65d}
-@media(max-height:500px) and (orientation:landscape){
-}
-
 #finish small{display:block;letter-spacing:normal;font-size:.85em}
