@@ -9,7 +9,8 @@ export const duration = level => 90 + Math.max(0, levels[level-1].length - 3) * 
 const colors = ['kırmızı','turkuaz','sarı','mor','yeşil','turuncu','mavi','pembe','beyaz','kahverengi'];
 const tutorial = [0, 2, 1, 3, 0, 3, 1, 2];
 const complete = tube => tube.length === 4 && tube === tube[0].repeat(4);
-const glass = '<svg viewBox="0 0 44 123" class="glass" aria-hidden="true"><path d="M5 2H39C44 2 44 10 39 10H37V116C37 123 7 123 7 116V10H5C0 10 0 2 5 2Z"/></svg>';
+const marks = ['★','●','▲','◆','✚','■','☾','♥','✿','⬟'];
+const glass = `<div class="glass" aria-hidden="true"><i></i></div>`;
 
 export function move(tubes, from, to) {
     const source = tubes[from], target = tubes[to];
@@ -29,12 +30,13 @@ export function mount({ board, level, demo, win, error, skip }) {
     let selected = -1, step = 0, bonus = 100, busy = false;
     const history = [];
     const cols = tubes.length <= 5 ? tubes.length : Math.ceil(tubes.length/2);
-    board.innerHTML = `<div class="tubes" style="--cols:${cols}"></div>
+    board.innerHTML = `<div class="tubes ${tubes.length > 5 ? 'double' : ''}" style="--cols:${cols}"></div>
         <footer>
             <button class="square" id="undo" aria-label="Geri al">${icon('undo')}</button>
             <div class="bonus">Bonus <span>100</span></div>
             <button class="square" id="reset" aria-label="Baştan başla">${icon('reset')}</button>
         </footer>`;
+    const timed = !!board.closest(".timed");
     const rack = board.querySelector('.tubes');
     const undo = board.querySelector('#undo');
     const reset = board.querySelector('#reset');
@@ -61,7 +63,7 @@ export function mount({ board, level, demo, win, error, skip }) {
         tubes.forEach((tube, i) => {
             const button = buttons[i];
             button.innerHTML = glass + Array.from(tube, (color, j) =>
-                `<i class="ball c${color}" style="--row:${j}"></i>`).join('') +
+                `<i class="ball c${color}" style="--row:${j}" data-mark="${marks[color]}"></i>`).join('') +
                 (complete(tube) ? '<i class="cork"></i>' : '');
             button.setAttribute('aria-label', (i+1) + '. tüp, ' +
                 (tube ? 'üstten alta ' + [...tube].reverse().map(c => colors[c]).join(', ') : 'boş') +
@@ -69,6 +71,7 @@ export function mount({ board, level, demo, win, error, skip }) {
             button.setAttribute('aria-pressed', selected === i);
             button.disabled = demo && tutorial[step] !== i;
             button.classList.toggle('lit', demo && !button.disabled);
+            button.classList.toggle('available', selected >= 0 && !!move(tubes, selected, i));
             if (demo && !button.disabled) button.insertAdjacentHTML('beforeend', '<span class="marker" aria-hidden="true">↓</span>');
         });
         undo.disabled = demo || (!history.length && selected === -1);
@@ -108,7 +111,7 @@ export function mount({ board, level, demo, win, error, skip }) {
         const balls = Array.from(buttons[i].querySelectorAll('.ball')).slice(-count);
         const flights = balls.map((ball, j) => {
             const rect = ball.getBoundingClientRect();
-            const y = dest.top - rect.top - rect.height * 1.2;
+            const y = dest.top - rect.top - rect.height * 1.08;
             const dy = Math.min(0,origin.top - dest.top);
             const dx = origin.left - dest.left;
             const transform = (x,y) => 'translate('+ x +'px,'+ y +'px)';
@@ -116,8 +119,10 @@ export function mount({ board, level, demo, win, error, skip }) {
             pop(475 + j * 100, j*0.08);
             return ball.animate([
                 { transform: transform(dx, y + origin.top - dest.top) },
-                { transform: transform(dx/2, y + dy - rect.height), offset:0.34 },
+                { transform: transform(dx/2, y + dy - rect.height * 0.45), offset:0.34 },
                 { transform: transform(0, y), offset:0.62 },
+                { transform: transform(0, 0), offset:0.86 },
+                { transform: transform(0, -rect.height * 0.08), offset:0.93 },
                 { transform: transform(0, 0) }
             ], {duration:330, delay:j*80, fill:'backwards', easing:'ease-in-out'}).finished;
         });
@@ -153,6 +158,7 @@ export function mount({ board, level, demo, win, error, skip }) {
     render();
     return {
         tick(seconds) {
+            if (!timed) return;
             bonus = demo ? 100 : Math.max(10, 100 - Math.floor(seconds * 1.25));
             if (reward.textContent !== String(bonus)) reward.textContent = bonus;
         },

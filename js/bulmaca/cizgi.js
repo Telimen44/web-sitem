@@ -153,6 +153,12 @@ export function mount({board, level, demo, win, error, skip}) {
         pop(350);
     }
     undo.onclick = () => rewind(false);
+    // Bazı dokunmatik ekranlarda sürüklemeden hemen sonraki dokunuş click üretmez.
+    // Parmağın düğme üzerinde kalktığını doğrula. rewind düğmeyi devre dışı bırakır.
+    reset.onpointerup = e => {
+        if (e.pointerType === 'mouse' || !e.isPrimary) return;
+        if (reset.contains(document.elementFromPoint(e.clientX, e.clientY))) rewind(true);
+    };
     reset.onclick = () => rewind(true);
 
     svg.onpointerdown = e => {
