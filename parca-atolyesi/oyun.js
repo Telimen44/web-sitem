@@ -269,7 +269,13 @@ function album(page=Math.floor((level-1)/9)){
     $('#back').onclick=()=>dialog.close();
     if(!dialog.open) dialog.showModal();
 }
-$('#levels').onclick=()=>album();
+// Sürüklemenin ardından ilk dokunuşta bazı ekranlar click göndermiyor.
+const levelsButton=$('#levels');
+levelsButton.onpointerup=e=>{
+    if(e.pointerType==='mouse' || !e.isPrimary || gesture) return;
+    if(levelsButton.contains(document.elementFromPoint(e.clientX,e.clientY))) album();
+};
+levelsButton.onclick=()=>{ if(!dialog.open) album(); };
 const updateSound=()=>$('#sound').setAttribute('aria-pressed',sound);
 $('#sound').onclick=()=>{sound=!sound; updateSound();persist();tone(620);};
 $('#expand').onclick=async()=>{
