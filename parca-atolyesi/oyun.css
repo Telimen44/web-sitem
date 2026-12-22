@@ -1,0 +1,97 @@
+@font-face{font-family:Lilita;src:url(/assets/farkli/lilita.ttf)}
+@font-face{font-family:Nunito;src:url(/assets/farkli/nunito.woff2);font-weight:200 1000}
+@font-face{font-family:Nunito;src:url(/assets/farkli/nunito-ext.woff2);font-weight:200 1000;unicode-range:U+0100-024F}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#082f1d url(/assets/atolye/orman.webp) center/100% 100% no-repeat;color:#fff5d8;font:900 clamp(16px,3.2vmin,56px)/1.16 Nunito,sans-serif;user-select:none;-webkit-user-select:none;--btn:clamp(52px,10.4vmin,178px)}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:16% 64% 7% 13%;overflow:hidden;touch-action:none}
+header,footer,.row{display:flex;align-items:center;justify-content:center;gap:2vmin}
+header{justify-content:space-between;padding:0 4vw;text-align:center}
+.title,#message,#progress{text-shadow:0 .09em .12em #052514}
+small{color:#ffdb82;letter-spacing:.12em;font-size:.78em}
+h1,h2{font:400 7.4vmin/1.04 Lilita,sans-serif;margin:0}
+h1{text-shadow:0 .045em #b97431,0 .1em .12em #011d12}
+button,a{font:inherit;color:#492716;border:none;background:linear-gradient(#fffce2,#ffe4a4);border-radius:50%;height:var(--btn);min-width:var(--btn);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:inset 0 .09em #fffce7,0 .16em #bb7836,0 .24em #542c15,0 .38em .55em #0c1f19a6;touch-action:manipulation;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:4px solid #ffca49;outline-offset:5px}
+button:active:not(.piece){transform:translateY(3px)}
+svg{width:calc(.46 * var(--btn));height:auto;fill:none;stroke:currentColor;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#levels svg{fill:currentColor;stroke-width:1}
+#sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
+#look,.row button,.row a,#next{gap:.4em;padding:0 1em;border-radius:2em}
+#look,#next,.active{background:linear-gradient(#ffe775,#ffb536);box-shadow:inset 0 .1em #fff4b2,0 .16em #c2611b,0 .24em #532c15,0 .36em .48em #0a1f1980}
+footer{padding-bottom:1.6vmin}
+#progress{font:400 4.8vmin Lilita;text-align:center;min-width:3em}
+#message{align-self:center;text-align:center}
+#game{display:grid;grid-template-columns:1fr 1fr;gap:3vw;margin:auto;width:min(86vw,151dvh);height:100%;align-items:center}
+#board{height:100%;width:100%;display:grid;place-items:center;container-type:size}
+#picture{width:min(98cqw,98cqh);cursor:pointer;filter:drop-shadow(0 .16em #956033) drop-shadow(0 .33em .22em #001d14ce)}
+#tray{display:grid;align-items:stretch;height:100%;gap:1vmin;position:relative}
+.piece{min-width:0;min-height:0;width:100%;height:100%;background:none;box-shadow:none;border-radius:1em;touch-action:none;position:relative;cursor:grab}
+.piece canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;transition:scale .15s;transform-origin:0 0}
+.tile{filter:drop-shadow(0 2px #ffebbb) drop-shadow(0 .15em #a36229) drop-shadow(0 .27em .15em #001809dc)}
+.selected canvas{scale:1.05;filter:drop-shadow(0 0 3px #ffe373) drop-shadow(0 0 10px #ffcb28)}
+.selected{outline:3px dashed #ffda73;outline-offset:-3px}
+.floating{position:fixed;pointer-events:none;z-index:5;transform:translate(-50%,-50%)}
+.moving{opacity:.2}
+.placed{visibility:hidden}
+dialog{background:#fff3d3 url(/assets/bulmaca/paper.svg);border:solid .17em #ffda8e;color:#422514;border-radius:1.2em;padding:3vmin 4vmin;text-align:center;max-width:96vw;max-height:95dvh;box-shadow:0 .28em #bc783d,0 .8em 2em #001d18ab}
+dialog::backdrop{background:#01221cd9}
+dialog h2{font-size:1.75em;color:#105238;margin-bottom:.25em}
+dialog p{margin:.5em 0}
+.album{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6vmin;margin:2vmin auto 3vmin}
+.album button{width:min(24vw,21dvh);height:min(23vw,18dvh);min-width:0;display:flex;align-items:center;border-radius:.6em;background:#fffcf0;position:relative}
+.album img{height:85%;max-width:78%;object-fit:contain;pointer-events:none}
+.album span{position:absolute;top:0;left:.22em;font-size:.74em;text-shadow:0 0 4px white,0 0 4px white}
+.album .here{outline:.15em solid #23916d}
+.album b{position:absolute;right:0;bottom:0;border-radius:50%;background:#167a4e;color:white;width:1.25em}
+.row{margin:1.6vmin 0}
+.row a,.row button{font-size:.86em;padding:0 .8em;height:max(44px,8vmin);min-width:44px}
+#next{margin:.3em auto}
+#finish{grid-column:2;align-self:center;text-align:center;animation:pop .4s both}
+#finish h2{color:#ffdf80;text-shadow:0 .06em #81320c}
+#finish p{margin:.6em auto;max-width:18em;text-wrap:balance}
+.spark{position:fixed;color:#ffda62;pointer-events:none;z-index:8}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+@media(max-aspect-ratio: 11/10){
+ body{--btn:clamp(46px,12vmin,108px);font-size:clamp(15px,4.1vw,42px)}
+ main{grid-template-rows:12% 72% 6% 10%}
+ h1{font-size:min(8vw,5dvh)}
+ #game{grid-template:55% 42%/1fr;gap:3%;width:92%}
+ #finish{grid-column:1;grid-row:2}
+ #finish h2{font-size:9vw}
+ #tray{gap:1vw}
+ #progress{font-size:6vw}
+ footer{gap:2.5vw}
+ #look{padding:0 .68em}
+ #message{font-size:min(4vw,3dvh)}
+ .album button{height:min(23vw,16dvh)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ body{--btn:42px;font-size:14px}
+ main{grid-template-rows:16% 61% 8% 15%}
+ dialog{padding:1vmin 3vmin}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#look:disabled{opacity:.55;cursor:default}
+@media(orientation:portrait){
+ body{background:#082f1d}
+ body::before{content:'';position:fixed;z-index:-1;width:100dvh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:url(/assets/atolye/orman.webp) center/100% 100%}
+ #finish p{font-size:min(4.1vw,2.6dvh);max-width:86%;margin:.38em auto}
+ #finish h2{font-size:min(8vw,5dvh)}
+ #finish button{height:max(44px,7.6dvh)}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #finish p{font-size:3.7dvh}
+}
+@media(orientation:portrait){
+ body::before{background-size:111% 115%}
+ .title{max-width:65vw}
+ h1{font-size:min(7.6vw,4.8dvh)}
+ #message{background:#042f22db;justify-self:center;padding:.35em .65em;border-radius:1em}
+}
+@media(max-width:365px) and (orientation:portrait){
+ footer{gap:1.7vw}
+ #message{font-size:3.85vw}
+}
+@media(min-width:1200px) and (min-height:700px){
+ body{--btn:clamp(80px,10.4vmin,210px)}
+}

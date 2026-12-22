@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Parça Atölyesi | Telimen Eğitim</title>
+<link rel="icon" href="/assets/atolye/1.webp">
+<link rel="stylesheet" href="./oyun.css">
+<script type="module" src="./oyun.js"></script>
+</head>
+<body>
+<main>
+<header>
+<button id="levels" aria-label="Bölümler"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
+<div class="title"><small id="chapter"></small><h1>Parça Atölyesi</h1></div>
+<button id="expand" aria-label="Tam ekran"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button>
+</header>
+<section id="game">
+<div id="board"><canvas id="picture" width="420" height="420" aria-label="Parçaların yerleşeceği şekil"></canvas></div>
+<div id="tray" aria-label="Parçalar"></div>
+</section>
+<div id="message" role="status"></div>
+<footer>
+<button id="sound" aria-label="Ses"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="waves" d="M17 8q4 4 0 8m3-11q6 7 0 14"/><path class="silent" d="M17 9l5 6m0-6-5 6"/></svg></button>
+<button id="look"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Örneği gör</button>
+<div id="progress"></div>
+<button id="reset" aria-label="Baştan başla"><svg viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 6 18M4 4v6h6"/></svg></button>
+</footer>
+</main>
+<dialog></dialog>
+</body>
+</html>
