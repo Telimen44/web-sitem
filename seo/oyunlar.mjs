@@ -2,6 +2,19 @@ import { fiveQuestions } from './icerik.mjs';
 
 export const games = [
     {
+        slug: 'parca-atolyesi', path: '/parca-atolyesi/', name: 'Parça Atölyesi',
+        topic: 'gorsel', title: 'Parça Atölyesi | 45 Hayvan Yapbozu',
+        description: 'Hayvan resimlerini 3 parçadan 14 parçaya ilerleyen 45 bölümde tamamlayın. Akıllı tahtada parçaları sürükleyin veya seçip yerlerine dokunun.',
+        socialImage: {
+            path: '/assets/atolye/kapak.webp', type: 'image/webp', width: 840, height: 420,
+            alt: 'Orman yapbozundaki baykuş, tilki ve sincap'
+        },
+        intro: 'Öğrenci parçaların dış çizgilerini ve renklerini karşılaştırarak hayvanı tamamlar. Öğretmen, bölümler menüsünden silik görseli açabilir. Son dokuz bölümde parça sınırları kaybolur. Örneği gör düğmesi tamamlanmış resmi üç saniye gösterir.',
+        skills: ['Parça ve bütün ilişkisi kurma', 'Görsel ayrıntıları karşılaştırma', 'El-göz koordinasyonu'],
+        level: 'Okul öncesi ve ilkokul öğrencileri ile görsel eşleştirme çalışan öğrenciler.',
+        teaching: 'Önce kulak veya kuyruk gibi ayırt edici bir ayrıntıyı buldurun. Öğrenci parçayı yerleştirmeden önce hangi kenarın uyduğunu göstersin. Sırayla birer parça yerleştirerek sınıfça oynayın.'
+    },
+    {
         slug: 'gor-ve-sec', path: '/gor-ve-sec.html', name: 'Gör ve Seç',
         topic: 'okuma', title: 'Gör ve Seç | Kelime–Görsel Eşleştirme Oyunu',
         description: 'Gösterilen Türkçe kelimeye uygun resmi bulun. Gör ve Seç, kelime tanıma ve görsel eşleştirme için akıllı tahta etkinliğidir.',
