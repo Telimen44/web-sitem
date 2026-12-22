@@ -16,8 +16,8 @@ button:active:not(.piece){transform:translateY(3px)}
 svg{width:calc(.46 * var(--btn));height:auto;fill:none;stroke:currentColor;stroke-width:2.45;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 #levels svg{fill:currentColor;stroke-width:1}
 #sound[aria-pressed=true] .silent,#sound[aria-pressed=false] .waves{display:none}
-#look,.row button,.row a,#next{gap:.4em;padding:0 1em;border-radius:2em}
-#look,#next,.active{background:linear-gradient(#ffe775,#ffb536);box-shadow:inset 0 .1em #fff4b2,0 .16em #c2611b,0 .24em #532c15,0 .36em .48em #0a1f1980}
+#look,.row button,.row a{gap:.4em;padding:0 1em;border-radius:2em}
+#look,.active{background:linear-gradient(#ffe775,#ffb536);box-shadow:inset 0 .1em #fff4b2,0 .16em #c2611b,0 .24em #532c15,0 .36em .48em #0a1f1980}
 footer{padding-bottom:1.6vmin}
 #progress{font:400 4.8vmin Lilita;text-align:center;min-width:3em}
 #message{align-self:center;text-align:center}
@@ -45,7 +45,7 @@ dialog p{margin:.5em 0}
 .album b{position:absolute;right:0;bottom:0;border-radius:50%;background:#167a4e;color:white;width:1.25em}
 .row{margin:1.6vmin 0}
 .row a,.row button{font-size:.86em;padding:0 .8em;height:max(44px,8vmin);min-width:44px}
-#next{margin:.3em auto}
+
 #finish{grid-column:2;align-self:center;text-align:center;animation:pop .4s both}
 #finish h2{color:#ffdf80;text-shadow:0 .06em #81320c}
 #finish p{margin:.6em auto;max-width:18em;text-wrap:balance}
@@ -76,7 +76,7 @@ dialog p{margin:.5em 0}
  body::before{content:'';position:fixed;z-index:-1;width:100dvh;height:100vw;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:url(/assets/atolye/orman.webp) center/100% 100%}
  #finish p{font-size:min(4.1vw,2.6dvh);max-width:86%;margin:.38em auto}
  #finish h2{font-size:min(8vw,5dvh)}
- #finish button{height:max(44px,7.6dvh)}
+
 }
 @media(max-height:500px) and (orientation:landscape){
  #finish p{font-size:3.7dvh}
@@ -121,3 +121,5 @@ dialog .credit{display:inline;color:#4c3725;background:none;box-shadow:none;font
 @media(max-height:500px) and (orientation:landscape){
  dialog .credit{font-size:12px}
 }
+
+#finish small{display:block;letter-spacing:normal;font-size:.85em}

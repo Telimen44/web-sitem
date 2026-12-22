@@ -1,4 +1,5 @@
-import {playVoice,stopVoice} from './ses.js';
+import {animal} from './hareket.js';
+import {playVoice,stopVoice,voiceLevel,speaking} from './ses.js';
 
 const clamp=t=>Math.min(1,Math.max(0,t));
 const ease=t=>t*t*(3-2*t);
@@ -62,7 +63,7 @@ export function celebrate(board,level,reduce,advance){
     const source=document.createElement('canvas');
     source.width=source.height=420;
     source.getContext('2d').drawImage(board,0,0);
-    const cat=level===4 && !reduce ? kitten(ctx,source) : null;
+    const animate=reduce ? null : level===4 ? kitten(ctx,source) : animal(ctx,source,level);
     const fly=birds.has(level), swim=swimmers.has(level), hop=hoppers.has(level);
     const finish=document.querySelector('#finish');
     const scene=document.querySelector('#game');
@@ -89,19 +90,25 @@ export function celebrate(board,level,reduce,advance){
         board.style.transform='';
         scene.style.opacity='';
         finish.style.opacity='';
-        if(cat){ ctx.clearRect(0,0,420,420);ctx.drawImage(source,0,0); }
+        if(animate){ ctx.clearRect(0,0,420,420);ctx.drawImage(source,0,0); }
     };
     function tick(now){
         const dt=Math.min(.2,Math.max(0,(now-previous)/1000));
         previous=now;
         frame=requestAnimationFrame(tick);
-        if(document.hidden || document.querySelector('dialog').open) return;
-        if(hold && elapsed>=3) return;
+        if(document.hidden) return;
+        if(document.querySelector('dialog').open && (!called || !speaking())) return;
+        if(hold && elapsed>=3 && !speaking()) return;
+        if(elapsed>=duration-.45 && speaking()) return;
         elapsed+=dt;
         if(elapsed>duration-.4) wait.hidden=true;
         const t=elapsed;
         if(!called && t>=.78){ called=true; playVoice(); }
-        if(t>=duration+1.25){ stop(); advance(); return; }
+        if(t>=duration+1.48){
+            stop();
+            advance();
+            return;
+        }
         const u=clamp((t-duration)/1.25);
         if(reduce){
             scene.style.opacity=String(1-ease(clamp((u-.75)*4)));
@@ -111,7 +118,8 @@ export function celebrate(board,level,reduce,advance){
         const w=Math.min(bounds.width,bounds.height)*.98;
         const left=bounds.left+bounds.width/2;
         const floor=bounds.top+bounds.height/2+w*.47;
-        const distance=innerWidth-left+w*.7;
+        // Dönüş merkezi ayaklarda. Eğik çıkışta başın da kadrajdan çıkması gerekir.
+        const distance=innerWidth-left+w*1.12;
         let x=0,y=0,tilt=0,sx=1,sy=1;
         const bounce=wave(t/.52);
         const breath=Math.sin(t*3.45);
@@ -145,7 +153,7 @@ export function celebrate(board,level,reduce,advance){
             if(!landed && u>.53){landed=true;puff(left+.53*distance,floor);}
             if(hop) y-=w*.047*wave((t-.48)/.62);
         }
-        cat?.(t,wave(u));
+        animate?.(t,wave(u),voiceLevel());
         board.style.transform='translate('+x+'px,'+y+'px) rotate('+tilt+'deg) scale('+sx+','+sy+')';
     }
     frame=requestAnimationFrame(tick);

@@ -62,26 +62,43 @@ export function stopVoice(){
 }
 export async function playVoice(){
     if(!enabled || !context || !current?.ready) return;
-    const ticket=call={};
+    const ticket=call={requested:context.currentTime,wallTime:performance.now()};
     mix();
     const buffer=await current.ready;
     if(call!==ticket) return;
-    if(!buffer){stopVoice();return;}
+    if(!buffer || context.currentTime-ticket.requested>1.25){stopVoice();return;}
     const source=ticket.source=context.createBufferSource();
     source.buffer=buffer;
     const gain=context.createGain();
     gain.gain.value=.56;
     source.connect(gain).connect(master);
     source.onended=()=>{ if(call===ticket){call=null;mix();} };
+    // 30 ms ses pencerelerinin enerjisini çıkar, çizimi ses saatinden sür.
+    const samples=buffer.getChannelData(0);
+    const stride=Math.round(buffer.sampleRate*.03);
+    const levels=[];
+    for(let i=0;i<samples.length;i+=stride){
+        let power=0;
+        for(let j=i;j<Math.min(samples.length,i+stride);j++) power+=samples[j]**2;
+        levels.push(Math.sqrt(power/stride));
+    }
+    const peak=Math.max(...levels,.001);
+    ticket.envelope=levels.map((v,i)=>Math.min(1,Math.max(0,((levels[i-1]||0)+2*v+(levels[i+1]||0))/(3*peak)-.12)));
+    // Kısa darbelerde çenenin bir karede tamamen kapanmasını önle.
+    for(let i=1;i<ticket.envelope.length;i++){
+        ticket.envelope[i]=Math.max(ticket.envelope[i],ticket.envelope[i-1]*.72);
+    }
+    ticket.start=context.currentTime;
     source.start();
 }
-export function tone(freq,delay=0){
-    if(!enabled || !context) return;
-    const osc=context.createOscillator(), gain=context.createGain(), t=context.currentTime+delay;
-    osc.frequency.value=freq;
-    gain.gain.setValueAtTime(.001,t);
-    gain.gain.exponentialRampToValueAtTime(.086,t+.012);
-    gain.gain.exponentialRampToValueAtTime(.001,t+.31);
-    osc.connect(gain).connect(master);
-    osc.start(t); osc.stop(t+.32);
+export function voiceLevel(){
+    if(!call?.envelope) return 0;
+    const frame=(context.currentTime-call.start)/.03;
+    const i=Math.floor(frame), f=frame-i;
+    return (call.envelope[i]||0)*(1-f)+(call.envelope[i+1]||0)*f;
+}
+export function speaking(){
+    // Bağlantı kesilirse veya ses bağlamı durursa geçişi kilitleme.
+    if(call && performance.now()-call.wallTime>4300) stopVoice();
+    return Boolean(call);
 }

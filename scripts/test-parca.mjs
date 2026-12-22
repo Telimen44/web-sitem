@@ -69,10 +69,10 @@ try {
             await page.touchscreen.tap(x,y);
             total++;
         }
-        await page.waitForSelector('#next');
-        if(n===4){
-            await page.waitForFunction(()=>document.querySelector('h1').textContent==='Köpek',null,{timeout:20000});
-        } else if(n<45) await page.tap('#next');
+        await page.waitForSelector('#finish');
+        assert.equal(await page.locator('#next').count(),0);
+        if(n===45) await page.waitForSelector('dialog[open]',{timeout:20000});
+        else await page.waitForSelector('#finish',{state:'detached',timeout:20000});
     }
     assert.deepEqual(errors,[]);
     console.log(total+' parça doğrulandı.');

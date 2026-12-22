@@ -1,9 +1,10 @@
 Parça Atölyesi • Ses kaynakları
 
-Orman müziği bu oyun için bestelendi. Aşağıda belirtilmeyen bölüm sesleri
-oyun için sentezlenmiş temsili çağrılar, kanat, su ve hareket efektleridir.
-
-Kayıtlar kırpıldı, ses düzeyleri düzenlendi ve MP3 biçimine dönüştürüldü.
+Orman müziği bu oyun için bestelendi. Bölüm sonlarında doğal kayıtlar kullanılır.
+19, 22, 26 ve 27. bölümlerde dalgalar, 41 ve 43. bölümlerde yapraklar duyulur.
+Bu altı bölümdeki kayıtlar hayvanın yaşam alanını temsil eder.
+Kayıtlar kırpıldı, bazı kayıtlarda arka plan gürültüsü filtrelendi.
+Ses düzeyleri düzenlendi ve MP3 biçimine dönüştürüldü.
 Uyarlamalar aşağıdaki ilgili kaynakla aynı lisansı taşır.
 
 CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
@@ -32,3 +33,72 @@ GPL-3.0-only • © 2000, 2008 Bruno Coudoin, GCompris
 https://github.com/KDE/gcompris/tree/master/src/activities/explore_farm_animals/resource/animals
 Lisans ve özgün ses dosyaları bu dizindedir: GPL-3.txt
 8 owl.ogg, 31 duck.ogg, 38 cow.ogg, 39 sheep.ogg, 40 horse.ogg
+
+
+Ek kayıtlar • Wikimedia Commons
+
+CC BY 2.0 https://creativecommons.org/licenses/by/2.0/
+6. LWYang • Bambu yiyen dev panda
+https://commons.wikimedia.org/wiki/File:Giant_panda_feeding_-_Dujiangyan_Research_Center_of_Giant_Panda_Breeding_and_Release_-_China_-_Nov._2014.webm
+
+CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+15. Safari Chey • Leopar
+https://commons.wikimedia.org/wiki/File:Sept_17%2C_2015-_Kwatile_Mating_with_Tingana.webm
+22, 26. mnalis • Kıyıdaki küçük dalgalar
+https://commons.wikimedia.org/wiki/File:Small_sea_waves_at_rocky_beach.opus
+
+CC BY-SA 2.5 https://creativecommons.org/licenses/by-sa/2.5/
+16. Borisblue • Amerikan aligatörü
+https://commons.wikimedia.org/wiki/File:Alligatorbellowedit.ogg
+
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+34. Olaf Oliviero Riemer
+https://commons.wikimedia.org/wiki/File:Phoenicopterus_roseus_%28Rosaflamingo_-_Greater_Flamingo%29_%E2%80%94_Weltvogelpark_Walsrode_2013.ogg
+
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+7. Aubrey John Williams, © The British Library Board, British Wildlife Recordings
+https://commons.wikimedia.org/wiki/File:Grey_Squirrel_%28Sciurus_carolinensis%29_%28W1CDR0001470_BD12%29.ogg
+19, 27. Ganesh Mohan T https://commons.wikimedia.org/wiki/File:Sea_waves.wav
+28. Ganesh Mohan T https://commons.wikimedia.org/wiki/File:Scarlet_macaw_01.wav
+36. Filo gèn' https://commons.wikimedia.org/wiki/File:Rooster_crowing.ogg
+
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+23. Olivier Colleye ve Eric Parmentier (2012). Overview on the Diversity of Sounds
+Produced by Clownfishes (Pomacentridae), PLOS ONE 7(11): e49179, Video S1.
+https://doi.org/10.1371/journal.pone.0049179.s001
+41, 43. Gravity Sound • Yaprak hışırtısı
+https://commons.wikimedia.org/wiki/File:Rustling_leaves_%28Gravity_Sound%29.wav
+
+Kamu malı veya CC0 https://creativecommons.org/publicdomain/zero/1.0/
+18. Zagzav12 https://commons.wikimedia.org/wiki/File:Rhinoceros_sound_effect.wav
+25. Wilfredo Rodríguez (Wilfredor)
+https://commons.wikimedia.org/wiki/File:Whales_and_Dolphins_whale_nature_sounds_songs_nueva_esparta.ogg
+37. Rabe19 https://commons.wikimedia.org/wiki/File:Grasfrosch_Paarungsrufe.OGG
+45. Mizunoryu https://commons.wikimedia.org/wiki/File:Red_panda_twittering.ogg
+
+iNaturalist • Saha kayıtları
+CC BY https://creativecommons.org/licenses/by/4.0/
+CC0 (no rights reserved) https://creativecommons.org/publicdomain/zero/1.0/
+11. Loxodonta africana • (c) Tuoichen, some rights reserved (CC BY) https://www.inaturalist.org/observations/48825579
+https://static.inaturalist.org/sounds/103908.mp3?1591559784
+12. Equus quagga • no rights reserved https://www.inaturalist.org/observations/293825875
+https://static.inaturalist.org/sounds/1547380.m4a?1751223470
+14. Hippopotamus amphibius • (c) Tuoichen, some rights reserved (CC BY) https://www.inaturalist.org/observations/47189274
+https://static.inaturalist.org/sounds/96727.mp3?1590508788
+17. Macaca • (c) Wich’yanan (Jay) Limparungpatthanakij, some rights reserved (CC BY) https://www.inaturalist.org/observations/347992535
+https://static.inaturalist.org/sounds/1845170.wav?1775534850
+20. Hemigrapsus nudus • (c) emma reader-lee, some rights reserved (CC BY) https://www.inaturalist.org/observations/119893121
+https://static.inaturalist.org/sounds/459219.m4a?1654189186
+24. Mirounga leonina • no rights reserved https://www.inaturalist.org/observations/336552827
+https://static.inaturalist.org/sounds/1752898.m4a?1769671452
+30. Aptenodytes forsteri • no rights reserved https://www.inaturalist.org/observations/420633081
+https://static.inaturalist.org/sounds/2263749.wav?1797528510
+33. Ramphastos toco • (c) André Ambrozio, some rights reserved (CC BY) https://www.inaturalist.org/observations/373540050
+https://static.inaturalist.org/sounds/2032558.m4a?1781959682
+35. Cygnus buccinator • (c) Connor Haindfield, some rights reserved (CC BY) https://www.inaturalist.org/observations/419964228
+https://static.inaturalist.org/sounds/2259506.mp3?1797137576
+42. Phascolarctos cinereus • (c) graeme lunt, some rights reserved (CC BY) https://www.inaturalist.org/observations/398402791
+https://static.inaturalist.org/sounds/2151139.m4a?1788866025
+44. Hamadryas februa • Daniel Duarte (CC BY)
+https://www.inaturalist.org/observations/202706210
+https://static.inaturalist.org/sounds/931848.wav?1710643320

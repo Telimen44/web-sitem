@@ -1,4 +1,4 @@
-import {prepareVoice,settings,tone} from './ses.js';
+import {prepareVoice,settings} from './ses.js';
 import {celebrate} from './sahne.js';
 import {facts} from './bilgiler.js';
 import {cut} from './kesim.js';
@@ -135,7 +135,6 @@ function choose(p){
     if(p){
         p.button.classList.add('selected');
         p.button.setAttribute('aria-pressed','true');
-        tone(430);
     }
     resting();
 }
@@ -193,7 +192,6 @@ function drop(p,x,y){
     choose(null); p.done=true; p.button.classList.add('placed'); p.button.disabled=true;
     paint();
     const count=puzzle.pieces.filter(a=>a.done).length;
-    tone(500+count*35);
     stars(rect.left+p.cx/scale,rect.top+p.cy/scale,6);
     if(count===puzzle.pieces.length) win();
 }
@@ -210,14 +208,26 @@ function stars(x,y,n){
             {duration:n===6?490:1100,easing:'ease-out'}).onfinish=()=>s.remove();
     }
 }
+// Öğrenci çevre sesini hayvanın kendi çağrısından ayırt edebilsin.
+const soundNotes={
+    2:'Yemek yiyen boz ayı',6:'Bambu yiyen panda',7:'Gri sincap',
+    16:'Amerikan aligatörü',20:'Kıyıda yürüyen yengeçler',23:'Palyaço balığının tıkırtıları',24:'Güney deniz fili',
+    25:'Denizde yunus ve balina sesleri',35:'Trompetçi kuğu',44:'Çıtırtı çıkaran kelebek'
+};
+for(const n of [19,22,26,27]) soundNotes[n]='Kıyıya vuran dalgalar';
+for(const n of [41,43]) soundNotes[n]='Yaprak hışırtısı';
+
 function win(){
     completed.add(level); persist(); document.getElementById("look").disabled=true;
     tray.style.display='none';
     const last=level===names.length;
-    $('#game').insertAdjacentHTML('beforeend','<div id="finish"><h2>Harika!</h2><p>'+facts[level-1]+'</p><button id="next">'+(last?'Albümü aç':'Sonraki bölüm →')+'</button></div>');
-    $('#next').onclick=()=>last?album():start(level+1);
+    $('#game').insertAdjacentHTML('beforeend','<div id="finish"><h2>Harika!</h2><p>'+facts[level-1]+'</p></div>');
+    if(sound && soundNotes[level]){
+        const note=document.createElement('small');
+        note.textContent='♪ '+soundNotes[level];
+        $('#finish').append(note);
+    }
     message(completed.size===45?'Tüm hayvanları tamamladın!':'Albümün • '+completed.size+' / 45');
-    [523,659,784].forEach((f,i)=>tone(f,.105*(i+1)));
     stopScene=celebrate(board,level,reduce.matches,()=>{
         stopScene=null;
         if(last) album();
@@ -239,8 +249,6 @@ $('#look').onclick=()=>{
 };
 $('#reset').onclick=()=>start(level);
 function album(page=Math.floor((level-1)/9)){
-    stopScene?.();
-    stopScene=null;
     cancel();
     if(reveal) hideGuide();
     dialog.innerHTML='<h2>'+pages[page]+'</h2><div class="settings"><button id="hint" role="switch" aria-label="Silik görsel">Silik görsel <span></span></button><button id="music" role="switch" aria-label="Müzik">Müzik <span></span></button></div><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div><a class="credit" href="/assets/atolye/ses/kaynaklar.txt" target="_blank" rel="noopener">Ses kaynakları</a>';
@@ -290,7 +298,7 @@ function updateSound(){
     $('#sound').setAttribute('aria-pressed',sound);
     settings(sound,music);
 }
-$('#sound').onclick=()=>{sound=!sound; updateSound();persist();tone(620);};
+$('#sound').onclick=()=>{sound=!sound; updateSound();persist();};
 $('#expand').onclick=async()=>{
     try {
         if(document.fullscreenElement) await document.exitFullscreen();
