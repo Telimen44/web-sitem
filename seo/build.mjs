@@ -318,7 +318,7 @@ function layout(page, parent, body, { lead = '', schema = [], script = '', index
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     ${metadata(page, indexable ? [trail.schema, ...schema] : [], indexable)}
-    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=seo-3">
+    <link rel="stylesheet" href="/css/oyun-vitrini.css?v=parca-atolyesi-1">
     <link rel="stylesheet" href="/css/icerik.css?v=4">
     ${script}
 </head>
@@ -476,6 +476,24 @@ const site = {
     '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: siteName, inLanguage: 'tr'
 };
 const verificationToken = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+const forestPuzzle = gamePages.find(page => page.slug === 'parca-atolyesi');
+const puzzleCover = forestPuzzle.socialImage;
+const forestPuzzleCard = `<article class="card category-memory forest-puzzle-card" data-category="memory">
+  <div class="game-art puzzle-art forest-puzzle-art" aria-hidden="true">
+    <img src="${puzzleCover.path}" alt="" width="${puzzleCover.width}" height="${puzzleCover.height}" loading="lazy">
+    <b>45 bölüm</b>
+  </div>
+  <div class="card-copy">
+    <p class="category">Hayvan yapbozu</p>
+    <h3>${anchor(forestPuzzle.path, forestPuzzle.name)}</h3>
+    <p>Ormanın hayvanlarını parça parça birleştir. Her hayvan tamamlanınca canlanır.</p>
+    <div class="card-foot">
+      <strong>Akıllı tahta uyumlu</strong>
+      <a href="${forestPuzzle.launch}" aria-label="Parça Atölyesi oyununu aç">Oyuna başla <span aria-hidden="true">→</span></a>
+    </div>
+  </div>
+</article>`;
+
 const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
     .replace('<!-- LEGACY FRAGMENTS -->', [
         ['materials', materialsPath], ['special-ed', overview],
@@ -492,6 +510,7 @@ const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
         return card.replace(/<h3>([^<]+)<\/h3>/, (_, name) => `<h3>${anchor(page.path, name)}</h3>`)
             .replace(`href="${launch}"`, `href="${page.launch}"`);
     })
+    .replace('<!-- FEATURED PUZZLE -->', forestPuzzleCard)
     .replace('href="mahalle-marketi/dist/index.html"', 'href="/mahalle-marketi/dist/"');
 write('/', verificationToken && !homeHtml.includes(escape(verificationToken))
     ? homeHtml.replace('</head>', `    <meta name="google-site-verification" content="${escape(verificationToken)}">\n</head>`)
@@ -502,7 +521,8 @@ const gameGroups = Object.entries(topics).map(([key, topic]) => ({
     pages: gamePages.filter(game => game.topic === key)
 }));
 write(gamesIndex.path, layout(gamesIndex, '/', panelFeed('games') + gameGroups.map(group =>
-    `<section class="resource-section"><h2>${escape(group.name)}</h2>${cards(group.pages)}</section>`
+    `<section class="resource-section"><h2>${escape(group.name)}</h2>${group.pages.includes(forestPuzzle) ? forestPuzzleCard : ''}
+      ${cards(group.pages.filter(page => page !== forestPuzzle))}</section>`
 ).join(''), { schema: [collection(gamesIndex, gameGroups.flatMap(group => group.pages))] }));
 
 for (const page of gamePages) {

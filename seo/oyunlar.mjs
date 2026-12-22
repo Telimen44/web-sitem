@@ -5,6 +5,10 @@ export const games = [
         slug: 'parca-atolyesi', path: '/parca-atolyesi/', name: 'Parça Atölyesi',
         topic: 'gorsel', title: 'Parça Atölyesi | 45 Hayvan Yapbozu',
         description: 'Hayvan resimlerini 3 parçadan 14 parçaya ilerleyen 45 bölümde tamamlayın. Akıllı tahtada parçaları sürükleyin veya seçip yerlerine dokunun.',
+        socialImage: {
+            path: '/assets/atolye/kapak.webp', type: 'image/webp', width: 840, height: 420,
+            alt: 'Orman yapbozundaki baykuş, tilki ve sincap'
+        },
         intro: 'Öğrenci parçaların dış çizgilerini ve renklerini karşılaştırarak hayvanı tamamlar. Öğretmen, bölümler menüsünden silik görseli açabilir. Son dokuz bölümde parça sınırları kaybolur. Örneği gör düğmesi tamamlanmış resmi üç saniye gösterir.',
         skills: ['Parça ve bütün ilişkisi kurma', 'Görsel ayrıntıları karşılaştırma', 'El-göz koordinasyonu'],
         level: 'Okul öncesi ve ilkokul öğrencileri ile görsel eşleştirme çalışan öğrenciler.',
