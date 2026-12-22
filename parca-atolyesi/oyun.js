@@ -251,7 +251,7 @@ $('#reset').onclick=()=>start(level);
 function album(page=Math.floor((level-1)/9)){
     cancel();
     if(reveal) hideGuide();
-    dialog.innerHTML='<h2>'+pages[page]+'</h2><div class="settings"><button id="hint" role="switch" aria-label="Silik görsel">Silik görsel <span></span></button><button id="music" role="switch" aria-label="Müzik">Müzik <span></span></button></div><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div><a class="credit" href="/assets/atolye/ses/kaynaklar.txt" target="_blank" rel="noopener">Ses kaynakları</a>';
+    dialog.innerHTML='<h2>'+pages[page]+'</h2><div class="settings"><button id="hint" role="switch" aria-label="Silik görsel">Silik görsel <span></span></button><button id="music" role="switch" aria-label="Müzik">Müzik <span></span></button></div><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div>';
     const musicButton=$('#music');
     function updateMusic(){
         musicButton.setAttribute('aria-checked',String(music));
