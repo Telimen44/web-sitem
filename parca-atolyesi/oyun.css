@@ -94,11 +94,30 @@ dialog p{margin:.5em 0}
 @media(min-width:1200px) and (min-height:700px){
  body{--btn:clamp(80px,10.4vmin,210px)}
 }
-#hint{border-radius:2em;padding:0 .45em 0 1em;gap:.7em;height:clamp(46px,8vmin,120px);font-size:.94em}
-#hint span{background:#574735;color:white;min-width:4.6em;border-radius:2em;padding:.24em}
-#hint[aria-checked=true] span{background:#0d6847}
+.settings button{border-radius:2em;padding:0 .45em 0 1em;gap:.7em;height:clamp(46px,8vmin,120px);font-size:.94em}
+.settings button span{background:#574735;color:white;min-width:4.6em;border-radius:2em;padding:.24em}
+.settings button[aria-checked=true] span{background:#0d6847}
 @media(max-height:500px) and (orientation:landscape){
  dialog{padding:2vmin 5vmin}
  dialog h2{display:inline-block;margin-right:1em;font-size:1.35em}
  .album button{height:13dvh}
+}
+.settings{display:flex;justify-content:center;gap:1.4vmin}
+.settings button{font-size:.82em;padding:0 .7em;gap:.4em}
+.settings button span{min-width:3.9em}
+#board.alive{z-index:2;pointer-events:none}
+.alive canvas{transform-origin:50% 95%;will-change:transform}
+.puff{position:fixed;pointer-events:none;width:2.2vmin;height:1.45vmin;border-radius:50%;background:#ffe0a3;z-index:3}
+@media(max-height:500px) and (orientation:landscape){
+ .settings{display:inline-flex}
+}
+@media(max-width:500px){
+ .settings button{flex-direction:column;gap:.14em;font-size:.86em;min-width:8em;border-radius:1em;height:4.25em}
+}
+#wait[hidden],#look:disabled{display:none}
+#wait{border-radius:2em;min-width:6em}
+#wait[aria-pressed=true]{background:#ffd65d}
+dialog .credit{display:inline;color:#4c3725;background:none;box-shadow:none;font-size:.7em;text-decoration:underline}
+@media(max-height:500px) and (orientation:landscape){
+ dialog .credit{font-size:12px}
 }

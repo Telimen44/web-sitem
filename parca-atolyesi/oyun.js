@@ -1,3 +1,5 @@
+import {prepareVoice,settings,tone} from './ses.js';
+import {celebrate} from './sahne.js';
 import {facts} from './bilgiler.js';
 import {cut} from './kesim.js';
 
@@ -10,25 +12,11 @@ let save={};
 try { save=JSON.parse(localStorage.getItem(key))||{}; } catch {}
 const completed=new Set(save.done);
 let hint=save.hint===true;
-let level, puzzle, art, slots, chosen, gesture, reveal, round=0, sound=save.sound!==false, audio;
+let level, puzzle, art, slots, chosen, gesture, reveal, round=0, sound=save.sound!==false, music=save.music!==false, stopScene;
 const file=n=>'/assets/atolye/'+n+'.webp';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function persist(){
-    try { localStorage.setItem(key,JSON.stringify({level,done:[...completed],sound,hint})); } catch {}
-}
-function tone(freq,delay=0){
-    if(!sound || !window.AudioContext) return;
-    try {
-        audio??=new AudioContext();
-        if(audio.state==='suspended') audio.resume().catch(()=>{});
-        const osc=audio.createOscillator(), gain=audio.createGain(), t=audio.currentTime+delay;
-        osc.frequency.value=freq;
-        gain.gain.setValueAtTime(.001,t);
-        gain.gain.exponentialRampToValueAtTime(.15,t+.012);
-        gain.gain.exponentialRampToValueAtTime(.001,t+.31);
-        osc.connect(gain).connect(audio.destination);
-        osc.start(t); osc.stop(t+.32);
-    } catch {}
+    try { localStorage.setItem(key,JSON.stringify({level,done:[...completed],sound,hint,music})); } catch {}
 }
 function message(s){ $('#message').textContent=s; }
 function resting(){
@@ -97,6 +85,9 @@ function paint(){
     $('#progress').textContent=placed.length+' / '+puzzle.pieces.length;
 }
 async function start(n){
+    stopScene?.();
+    stopScene=null;
+    prepareVoice(n);
     const version=++round;
     cancel(); clearTimeout(reveal); reveal=null; chosen=puzzle=null;
     dialog.close(); $('#finish')?.remove(); tray.replaceChildren();
@@ -135,6 +126,7 @@ async function start(n){
     // Kesim kimliklerini koru, sadece tepsinin sırasını değiştir.
     puzzle.pieces=order;
     paint();resize();resting();persist();
+    if(!reduce.matches) $('#game').animate([{opacity:0,transform:'translateY(1.5vmin)'},{opacity:1,transform:'none'}],{duration:330});
 }
 function choose(p){
     chosen?.button.classList.remove('selected');
@@ -225,7 +217,12 @@ function win(){
     $('#game').insertAdjacentHTML('beforeend','<div id="finish"><h2>Harika!</h2><p>'+facts[level-1]+'</p><button id="next">'+(last?'Albümü aç':'Sonraki bölüm →')+'</button></div>');
     $('#next').onclick=()=>last?album():start(level+1);
     message(completed.size===45?'Tüm hayvanları tamamladın!':'Albümün • '+completed.size+' / 45');
-    [523,659,784,1046].forEach((f,i)=>tone(f,.12*(i+1)));
+    [523,659,784].forEach((f,i)=>tone(f,.105*(i+1)));
+    stopScene=celebrate(board,level,reduce.matches,()=>{
+        stopScene=null;
+        if(last) album();
+        else start(level+1);
+    });
     const r=board.getBoundingClientRect();
     stars(r.left+r.width/2,r.top+r.height/2,22);
 }
@@ -242,9 +239,22 @@ $('#look').onclick=()=>{
 };
 $('#reset').onclick=()=>start(level);
 function album(page=Math.floor((level-1)/9)){
+    stopScene?.();
+    stopScene=null;
     cancel();
     if(reveal) hideGuide();
-    dialog.innerHTML='<h2>'+pages[page]+'</h2><button id="hint" role="switch" aria-label="Silik görsel">Silik görsel <span></span></button><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div>';
+    dialog.innerHTML='<h2>'+pages[page]+'</h2><div class="settings"><button id="hint" role="switch" aria-label="Silik görsel">Silik görsel <span></span></button><button id="music" role="switch" aria-label="Müzik">Müzik <span></span></button></div><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div><a class="credit" href="/assets/atolye/ses/kaynaklar.txt" target="_blank" rel="noopener">Ses kaynakları</a>';
+    const musicButton=$('#music');
+    function updateMusic(){
+        musicButton.setAttribute('aria-checked',String(music));
+        musicButton.querySelector('span').textContent=music?'Açık':'Kapalı';
+    }
+    updateMusic();
+    musicButton.onclick=()=>{
+        music=!music;
+        if(music) sound=true;
+        updateMusic(); updateSound(); persist();
+    };
     const toggle=$('#hint');
     function updateHint(){
         toggle.setAttribute('aria-checked',String(hint));
@@ -276,7 +286,10 @@ levelsButton.onpointerup=e=>{
     if(levelsButton.contains(document.elementFromPoint(e.clientX,e.clientY))) album();
 };
 levelsButton.onclick=()=>{ if(!dialog.open) album(); };
-const updateSound=()=>$('#sound').setAttribute('aria-pressed',sound);
+function updateSound(){
+    $('#sound').setAttribute('aria-pressed',sound);
+    settings(sound,music);
+}
 $('#sound').onclick=()=>{sound=!sound; updateSound();persist();tone(620);};
 $('#expand').onclick=async()=>{
     try {

@@ -1,0 +1,34 @@
+Parça Atölyesi • Ses kaynakları
+
+Orman müziği bu oyun için bestelendi. Aşağıda belirtilmeyen bölüm sesleri
+oyun için sentezlenmiş temsili çağrılar, kanat, su ve hareket efektleridir.
+
+Kayıtlar kırpıldı, ses düzeyleri düzenlendi ve MP3 biçimine dönüştürüldü.
+Uyarlamalar aşağıdaki ilgili kaynakla aynı lisansı taşır.
+
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+1. Aubrey John Williams, © The British Library Board, British Wildlife Recordings
+https://commons.wikimedia.org/wiki/File:Red_Fox_(Vulpes_vulpes)_(W1CDR0001529_BD12).ogg
+9. Richard Huber https://commons.wikimedia.org/wiki/File:Braunigel_Drohgeräusche.ogg
+13. Anton Baotic, Florian Sicks, Angela S. Stoeger https://commons.wikimedia.org/wiki/File:Giraffe_grunt.oga
+29. SanoAK: Alexander Kürthy https://commons.wikimedia.org/wiki/File:DM550170_Pavo_cristatus_call_in_farm_Slovakia.oga
+32. Marie-Lan Taÿ Pamart https://commons.wikimedia.org/wiki/File:Alcedo_atthis_-_Common_Kingfisher_XC476785.mp3
+
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+4. Dan Crosby (Dcrosby) https://commons.wikimedia.org/wiki/File:Meow.ogg
+5. Amada44 https://commons.wikimedia.org/wiki/File:Barking_of_a_dog_2.ogg
+
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+10. Jonathan Growcott, Alex Lobora, Andrew Markham, Charlotte E. Searle,
+Johan Wahlström, Matthew Wijers, Benno I. Simmons
+https://commons.wikimedia.org/wiki/File:Lionroar.wav
+
+Kamu malı veya CC0
+2. NPS & MSU Acoustic Atlas / Jennifer Jerrett https://commons.wikimedia.org/wiki/File:Yellowstone_sound_library_-_Grizzly_Bear_Eating_-_002.mp3
+3. kessir https://commons.wikimedia.org/wiki/File:Rabbit_oinks_and_squeaks.wav (https://creativecommons.org/publicdomain/zero/1.0/)
+21. https://commons.wikimedia.org/wiki/File:Akhumphi1x.ogg
+
+GPL-3.0-only • © 2000, 2008 Bruno Coudoin, GCompris
+https://github.com/KDE/gcompris/tree/master/src/activities/explore_farm_animals/resource/animals
+Lisans ve özgün ses dosyaları bu dizindedir: GPL-3.txt
+8 owl.ogg, 31 duck.ogg, 38 cow.ogg, 39 sheep.ogg, 40 horse.ogg

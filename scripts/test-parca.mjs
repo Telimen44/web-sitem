@@ -70,7 +70,9 @@ try {
             total++;
         }
         await page.waitForSelector('#next');
-        if(n<45) await page.tap('#next');
+        if(n===4){
+            await page.waitForFunction(()=>document.querySelector('h1').textContent==='Köpek',null,{timeout:20000});
+        } else if(n<45) await page.tap('#next');
     }
     assert.deepEqual(errors,[]);
     console.log(total+' parça doğrulandı.');
