@@ -38,6 +38,12 @@ try {
         },n);
         assert.equal(moves.length,3+Math.floor((n-1)/4));
         if(n===1){
+            const colors=()=>page.locator('#picture').evaluate(canvas=>{
+                const data=canvas.getContext('2d').getImageData(0,0,420,420).data;
+                return new Set(new Uint32Array(data.buffer)).size;
+            });
+            // Boş zemin, tek renk dolgu ve parça sınırı.
+            assert.equal(await colors(),3);
             await page.tap('#look');
             await page.tap('#look');
             const {i,x,y}=moves.shift();
@@ -46,6 +52,16 @@ try {
             await send('touchMove',x,y);
             await send('touchEnd');
             await page.waitForSelector('.placed',{state:'attached'});
+            const picture=()=>page.locator('#picture').evaluate(canvas=>canvas.toDataURL());
+            const before=await picture();
+            for(const enabled of [true,false]){
+                await page.tap('#levels');
+                await page.tap('#hint');
+                assert.equal(await page.getAttribute('#hint','aria-checked'),String(enabled));
+                await page.tap('#back');
+                assert.equal(await page.locator('.placed').count(),1);
+                assert.equal((await picture())!==before,enabled);
+            }
             total++;
         }
         for(const {i,x,y} of moves){

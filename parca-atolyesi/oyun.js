@@ -9,11 +9,12 @@ const width=board.width, key='telimen.parcalar1';
 let save={};
 try { save=JSON.parse(localStorage.getItem(key))||{}; } catch {}
 const completed=new Set(save.done);
+let hint=save.hint===true;
 let level, puzzle, art, slots, chosen, gesture, reveal, round=0, sound=save.sound!==false, audio;
 const file=n=>'/assets/atolye/'+n+'.webp';
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
 function persist(){
-    try { localStorage.setItem(key,JSON.stringify({level,done:[...completed],sound})); } catch {}
+    try { localStorage.setItem(key,JSON.stringify({level,done:[...completed],sound,hint})); } catch {}
 }
 function tone(freq,delay=0){
     if(!sound || !window.AudioContext) return;
@@ -57,7 +58,6 @@ new ResizeObserver(()=>{cancel();resize();}).observe(tray);
 
 function prepare(){
     const {pieces,pixels,ids}=puzzle;
-    slots=ctx.createImageData(width,width);
     for(const p of pieces){
         p.canvas=document.createElement('canvas');
         p.canvas.className='tile';
@@ -65,18 +65,29 @@ function prepare(){
         p.ctx=p.canvas.getContext('2d');
         p.data=p.ctx.createImageData(p.w,p.h);
     }
-    const opacity=Math.max(0,.46-(level-1)*.023);
     for(const i of pixels){
         const p=pieces[ids[i]], k=(i%width-p.x+(Math.floor(i/width)-p.y)*p.w)*4;
-        const edge=level<=36 && [1,-1,width,-width].some(d=>ids[i+d]!==ids[i]);
         for(let c=0;c<3;c++){
             const color=art.data[4*i+c];
             p.data.data[k+c]=color;
-            slots.data[4*i+c]=edge?[121,77,40][c]:[253,231,182][c]*(1-opacity)+color*opacity;
         }
-        p.data.data[k+3]=slots.data[4*i+3]=255;
+        p.data.data[k+3]=255;
     }
     for(const p of pieces) p.ctx.putImageData(p.data,0,0);
+}
+function makeSlots(){
+    const {pixels,ids}=puzzle;
+    slots=ctx.createImageData(width,width);
+    const opacity=hint ? .22 : 0;
+    const fill=[253,231,182], stroke=[121,77,40];
+    const offsets=[1,-1,width,-width];
+    for(const i of pixels){
+        const edge=level<=36 && offsets.some(d=>ids[i+d]!==ids[i]);
+        for(let c=0;c<3;c++){
+            slots.data[4*i+c]=edge ? stroke[c] : fill[c]*(1-opacity)+art.data[4*i+c]*opacity;
+        }
+        slots.data[4*i+3]=255;
+    }
 }
 function paint(){
     if(!puzzle) return;
@@ -105,6 +116,7 @@ async function start(n){
     art=ctx.getImageData(0,0,width,width);
     puzzle=cut(art,n,3+Math.floor((n-1)/4));
     prepare();
+    makeSlots();
     const order=[...puzzle.pieces];
     for(let i=order.length-1;i>0;i--){
         const j=Math.floor(Math.random()*(i+1));
@@ -232,7 +244,19 @@ $('#reset').onclick=()=>start(level);
 function album(page=Math.floor((level-1)/9)){
     cancel();
     if(reveal) hideGuide();
-    dialog.innerHTML='<h2>'+pages[page]+'</h2><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div>';
+    dialog.innerHTML='<h2>'+pages[page]+'</h2><button id="hint" role="switch" aria-label="Silik görsel">Silik görsel <span></span></button><div class="album"></div><div class="row"><button id="prev" aria-label="Önceki sayfa">◀</button><span>'+(page+1)+' / 5</span><button id="more" aria-label="Sonraki sayfa">▶</button></div><div class="row"><a href="/#oyunlar">Ana sayfa</a><button class="active" id="back">Oyuna dön</button></div>';
+    const toggle=$('#hint');
+    function updateHint(){
+        toggle.setAttribute('aria-checked',String(hint));
+        toggle.querySelector('span').textContent=hint?'Açık':'Kapalı';
+    }
+    updateHint();
+    toggle.onclick=()=>{
+        hint=!hint;
+        updateHint();
+        persist();
+        if(puzzle){ makeSlots(); paint(); }
+    };
     for(let n=page*9+1;n<=page*9+9;n++){
         const b=document.createElement('button');
         if(n===level) b.className='here';
