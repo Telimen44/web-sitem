@@ -39,6 +39,7 @@ try {
         await tap('#start');
     }
     await open('deney-topu');
+    assert.equal(await page.locator('.timer').isVisible(), false);
     for (let i=0; i<8; i++) {
         await tap('.tube.lit');
         if (i%2) await page.waitForTimeout(530);
@@ -50,6 +51,7 @@ try {
     await page.waitForTimeout(480);
     await tap('#undo');
     assert.equal(await page.locator('.tube:last-child .ball').count(), 0);
+    assert.equal(await page.locator('.timer').isVisible(), false);
     await tap('#pause');
     await tap('#resume');
     for (const [a,b] of [[1,3],[2,1],[2,3],[1,2],[1,3]]) {
@@ -61,6 +63,13 @@ try {
     assert.equal(await page.locator('.cork').count(), 2);
     await tap('#exit');
     assert.equal(await page.locator('#segments .passed').count(), 1);
+    await tap('#options');
+    await tap('#timed');
+    await tap('#symbols');
+    await tap('#back');
+    await tap('#start');
+    await page.waitForSelector('.timer');
+    await page.waitForSelector('.symbols .ball[data-mark]');
     await open('durma-ciz');
     await tap('.skip');
 
