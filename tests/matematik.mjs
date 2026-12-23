@@ -31,6 +31,11 @@ async function draw(strokes, cancel = false) {
         }
     }, {strokes, cancel});
 }
+// Compare the answer area itself, excluding the separate status and score UI.
+const answerPixels = () => page.evaluate(() => {
+    const ctx = document.querySelector('#mainCanvas').getContext('2d');
+    return Array.from(ctx.getImageData(115, 470, 130, 60).data);
+});
 async function recognize(digits) {
     await page.evaluate(digits => {
         window.sent = [];
@@ -76,12 +81,15 @@ try {
         });
         assert.equal((await state())[0].answer,616);
         await draw([...work,...answer]);
+        const before = await answerPixels();
         await recognize('616');
+        assert.deepEqual(await answerPixels(), before);
         const sent = await page.evaluate(() => sent);
         assert.equal(sent.flat().length,3);
         assert.ok(sent.flat().every(([x,y]) => Math.min(...x) === 20 && Math.min(...y) === 20));
         await page.waitForTimeout(900);
         assert.deepEqual((await state())[0].score,{correct:1,wrong:0});
+        assert.deepEqual(await answerPixels(), before);
     }
     await open('op=x&digits=3&mulMode=advanced');
     await page.evaluate(() => {
@@ -123,8 +131,11 @@ try {
         assert.equal(p.strokeCount,10);
         assert.equal(p.score.wrong,0);
     }
+    const beforeWrong = await answerPixels();
     await recognize('000');
-    await page.waitForTimeout(2650);
+    await page.waitForTimeout(950);
+    assert.deepEqual(await answerPixels(), beforeWrong);
+    await page.waitForTimeout(1700);
     const [wrong] = await state();
     assert.equal(wrong.score.wrong,1);
     assert.equal(wrong.strokeCount,work.length);
