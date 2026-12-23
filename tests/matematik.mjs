@@ -111,10 +111,11 @@ try {
     await draw([[[200,400],[200,402]]]);
     assert.equal((await state())[0].strokeCount,0);
     await action('tool');
-    await draw(work);
-    await recognize('55');
+    await draw([work[work.length-1]]);
+    await recognize(null);
     assert.equal(await page.evaluate(() => sent.length),0);
-    await draw(answer);
+    await action('clear');
+    await draw([...work, ...answer]);
     for (const failed of [null,'???']) {
         await recognize(failed);
         const [p] = await state();
@@ -133,8 +134,44 @@ try {
     assert.equal(await page.evaluate(() => sent.length),3);
     await action('clear');
     await draw([digit(120,400), digit(120,426)]);
-    await recognize('2');
-    assert.equal(await page.evaluate(() => sent.length),0);
+    await recognize(null);
+    assert.equal(await page.evaluate(() => sent.length),1);
+    // 55 × 94. The 0 sits 37 pixels higher than the 5 in the reported example.
+    const partials = [
+        [[218,403],[247,384],[229,425],[281,420]], [[280,390],[305,378],[290,413],[330,405]],
+        [[364,361],[330,381],[340,412],[377,395],[346,367]],
+        [[187,461],[165,530],[218,519]], [[274,457],[235,459],[238,488],[270,476],[263,513]],
+        [[348,446],[291,468],[355,488],[296,506]], [[145,553],[161,603]], [[127,582],[193,560]]
+    ];
+    const divider = [[148,595],[285,563],[340,565],[407,553],[453,550]];
+    const result = [
+        [[240,634],[186,630],[190,645],[225,657],[205,680],[178,680]],
+        [[263,644],[286,609],[294,668]], [[324,603],[373,599],[363,642],[367,660]],
+        [[341,633],[394,637]], [[450,595],[423,589],[404,631],[413,648],[455,617],[430,590]]
+    ];
+    for (const extra of [[], [divider], [divider.slice().reverse()], [[[130,707],[470,705]]]]) {
+        const selected = await page.evaluate(({partials,extra,result}) => {
+            const strokes = [...partials,...extra,...result].map(points => ({
+                x:points.map(p=>p[0]), y:points.map(p=>p[1])
+            }));
+            const row = answerRow(strokes);
+            return row.error || row.clusters.map(group => group.map(s => strokes.indexOf(s)-partials.length-extra.length));
+        }, {partials,extra,result});
+        assert.deepEqual(selected,[[0],[1],[2,3],[4]]);
+    }
+    await open('op=x&digits=2&mulMode=advanced');
+    await page.evaluate(() => {
+        const original = Math.random;
+        const values = [45.5/90,84.5/90];
+        Math.random = () => values.shift() ?? original();
+        document.querySelector('.player-panel [data-action="next"]').click();
+        Math.random = original;
+    });
+    assert.equal((await state())[0].answer,5170);
+    await draw([...partials,divider,...result]);
+    await recognize('5170');
+    await page.waitForTimeout(950);
+    assert.equal((await state())[0].score.correct,1);
     await open('op=%2B&digits=1&addTable=ten&carry=nocarry');
     assert.equal((await state())[0].answer,10);
     assert.equal(await page.locator('#addCarryCards [data-val="nocarry"]').getAttribute('aria-disabled'),'true');

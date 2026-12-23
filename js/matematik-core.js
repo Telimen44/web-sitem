@@ -29,31 +29,31 @@ function digitHeight(boxes) {
 function answerRow(strokes) {
     const boxes = strokes.map(inkBox);
     const height = digitHeight(boxes);
-    const lines = boxes.filter(b => b.w > 1.15 * height && b.w > 2.5 * b.h);
-    const line = lines.sort((a, b) => b.y - a.y)[0];
-    // Follow the slope of the divider even when drawn from right to left.
-    function below(b) {
-        if (!line) return true;
-        const { x, y } = line.stroke;
-        const dx = x[x.length - 1] - x[0];
-        const slope = Math.abs(dx) > line.w * 0.7 ? (y[y.length - 1] - y[0]) / dx : 0;
-        const offset = Math.max(-line.w / 2, Math.min(line.w / 2, b.x - line.x));
-        return b.y > line.y + slope * offset;
-    }
-    const ink = boxes.filter(b => !lines.includes(b) && below(b) && Math.max(b.w, b.h) > 3);
-    const size = digitHeight(ink);
-    const bodies = ink.filter(b => b.h >= 0.45 * size).sort((a, b) => b.y - a.y);
-    if (!bodies.length) return { error: 'Sonucu çizginin altına yaz.' };
+    // A rule is just non-digit ink. Its location never determines the answer.
+    const ink = boxes.filter(b => Math.max(b.w, b.h) > 3 &&
+        !(b.w > 1.15 * height && b.w > 2.5 * b.h));
+    const typical = digitHeight(ink);
+    const bodies = ink.filter(b => b.h >= 0.4 * typical)
+        .sort((a, b) => b.bottom - a.bottom);
+    if (!bodies.length) return { error: 'Önce cevabını yaz.' };
 
+    // Start at the lowest digit and follow neighbouring digits in both
+    // directions. Local overlap allows a slanted number without joining rows.
     const row = [bodies[0]];
-    for (const body of bodies.slice(1)) {
-        const distance = (row[0].y - body.y) / size;
-        if (distance > 0.85 && row[row.length - 1].y - body.y > size * 0.55) break;
-        if (distance > 0.5) return { error: 'Sonucun üstüne bir çizgi çiz.' };
-        row.push(body);
+    for (const current of row) {
+        for (const next of bodies) {
+            if (row.includes(next)) continue;
+            const overlap = Math.min(current.bottom, next.bottom) - Math.max(current.top, next.top);
+            const smaller = Math.min(current.h, next.h);
+            const gap = Math.max(current.left - next.right, next.left - current.right);
+            if (overlap >= smaller * 0.5 && (gap <= typical * 2 || overlap >= smaller * 0.8)) {
+                row.push(next);
+            }
+        }
     }
+    const size = digitHeight(row);
     // Keep short crossbars and separate pen strokes of the same digit.
-    const selected = ink.filter(b => row.includes(b) || (b.h < 0.45 * size &&
+    const selected = ink.filter(b => row.includes(b) || (b.h < 0.4 * typical &&
         row.some(r => b.bottom >= r.top - size * 0.16 && b.top <= r.bottom + size * 0.16 &&
             b.right >= r.left - size * 0.25 && b.left <= r.right + size * 0.25)));
     const clusters = [];
