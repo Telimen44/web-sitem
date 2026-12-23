@@ -21,7 +21,6 @@
             overflow: hidden;
             font-family: 'Nunito', sans-serif;
             background: #0f0c29;
-            touch-action: none;
             user-select: none;
             -webkit-user-select: none
         }
@@ -672,7 +671,9 @@
             transition: opacity .3s;
             pointer-events: none;
             box-shadow: 0 4px 16px rgba(0, 0, 0, .15);
-            white-space: nowrap;
+            width: max-content;
+            white-space: normal;
+            text-align: center;
             max-width: calc(100% - 24px);
             overflow: hidden;
             text-overflow: ellipsis
@@ -878,6 +879,46 @@
                 padding: 7px 10px;
                 font-size: .85rem
             }
+        }
+        #entryScreen { touch-action: pan-y; overscroll-behavior: contain }
+        #entryScreen > * { flex-shrink: 0 }
+        #gameScreen { touch-action: none; overscroll-behavior: none }
+        @media (min-width: 1000px) and (orientation: landscape) {
+            .hud-layer .player-top, .hud-layer.split .player-top {
+                width: auto;
+                flex-direction: row;
+                justify-content: center;
+                white-space: nowrap;
+                gap: 16px
+            }
+            .player-name, .score-item { font-size: 1.15rem }
+            .player-side { font-size: .85rem }
+            .hud-layer .controls, .hud-layer.split .controls {
+                width: min(94%, 540px);
+                gap: 12px;
+                padding: 10px 12px;
+                bottom: 12px
+            }
+            .action-btn, .game-home-btn {
+                width: 60px;
+                height: 60px;
+                flex-shrink: 0;
+                font-size: 1.65rem
+            }
+            .hud-layer .check-btn, .hud-layer.split .check-btn {
+                height: 60px;
+                font-size: 1.2rem;
+                white-space: nowrap;
+                padding: 0 18px
+            }
+            .hud-layer .status-indicator, .hud-layer.split .status-indicator {
+                bottom: 102px;
+                font-size: 1.1rem
+            }
+            #entryScreen .table-pill { min-width: 50px; min-height: 48px; font-size: 1rem }
+            .player-sub-options.open { max-height: none }
+            .player-config-card .sel-card .label { font-size: .95rem }
+            .player-config-card .sel-card .desc { font-size: .8rem }
         }
     </style>
 </head>
@@ -1797,6 +1838,7 @@
             };
         })();
     </script>
+    <script src="js/matematik-core.js"></script>
     <script src="js/matematik-game.js"></script>
 <script>
 (function(){
