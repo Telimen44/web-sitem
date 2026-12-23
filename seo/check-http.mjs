@@ -51,6 +51,7 @@ assert.doesNotMatch(robots, /^Disallow:/mi);
 const links = new Set();
 const images = new Set(['/assets/images/vitrin/paylasim.jpg']);
 const pdfs = new Set();
+const textAssets = new Set();
 const { materials, categories } = readMaterialCatalog();
 const materialByPath = new Map(materials.flatMap(material => paginate(material, material.items)).map(page => [page.path, page]));
 for (const path of materialByPath.keys()) assert.ok(indexedPaths.has(path), path);
@@ -125,12 +126,17 @@ await batches(paths, async path => {
     }
     for (const [, url] of html.matchAll(/<a\b[^>]*\bhref="(\/[^"#]*)"/g)) {
         if (/\.pdf$/i.test(url)) pdfs.add(url);
+        else if (/^\/assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.txt$/i.test(url)) textAssets.add(url);
         else if (!/\.(?:jpe?g|webp|png)$/i.test(url)) links.add(url);
     }
 });
 
 const launches = games.map(game => game.path);
 for (const path of links) assert.ok(indexedPaths.has(path) || launches.includes(path), `Katalog dışındaki bağlantı: ${path}`);
+await batches([...textAssets], async url => {
+    const response = await get(url, /text\/plain/);
+    assert.equal(await response.text(), readFileSync(new URL('../.site' + url, import.meta.url), 'utf8'), url);
+});
 await batches([...images], async url => {
     const response = await get(url, /image\//);
     await response.body.cancel();

@@ -1,0 +1,220 @@
+/* The teaching layer belongs to one player. A neighbouring free notebook
+   retains its own canvas, toolbar and pointer handling. */
+.tutor-options [hidden], .player-panel.teaching > :not(.lesson) { display:none !important }
+#singleConfigBlock:not(.two-player-hidden) { width:min(100%, 500px); margin-inline:auto }
+.tutor-options {
+    padding:14px 16px;
+    border:1px solid #b5a3fa55;
+    border-radius:20px;
+    background:linear-gradient(130deg,#ffffff13,#a38aff12);
+    color:#eeeaff;
+    font-size:15px;
+    text-align:left;
+    width:100%;
+}
+.tutor-options label, .tutor-options summary {
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap; min-height:42px; font-weight:800; cursor:pointer
+}
+.tutor-options select {
+    background:#f8f6ff; color:#39206a; border:0; border-radius:12px;
+    font:inherit; padding:10px; max-width:100%; min-height:46px; flex:1 1 180px
+}
+.tutor-options .lesson-desc { margin:6px 0; font-size:.92em; color:#ddd7f8; line-height:1.45 }
+.tutor-options summary { color:#c7baff; display:list-item; line-height:42px }
+.tutor-options fieldset { margin:8px 0; padding:8px 12px; border:1px solid #ffffff40; border-radius:14px; min-width:0 }
+.tutor-options legend { padding:0 6px; font-weight:800; color:#fdd67a }
+.tutor-options input { width:21px; height:21px; accent-color:#9066f6 }
+.tutor-options small { display:block; margin:8px 0; line-height:1.4 }
+.tutor-options button, .lesson button, .lesson-report button {
+    font:inherit; font-weight:800; color:#483077; background:#efeaff;
+    padding:8px 14px; min-height:44px; border:0; border-radius:14px; cursor:pointer;
+}
+.lesson button:disabled { opacity:.5; cursor:default }
+.lesson button:focus-visible, .tutor-options :focus-visible { outline:3px solid #2487ba; outline-offset:2px }
+.lesson button:active:not(:disabled,.digit-cell) { transform:translateY(2px) }
+#gameBackBtn { z-index:12 }
+.lesson {
+    --ink:#193556; --violet:#6340c3; --teal:#007b6d;
+    position:absolute; inset:0; pointer-events:auto; color:var(--ink); container-type:inline-size;
+    display:flex; flex-direction:column; font-weight:700;
+    background:linear-gradient(180deg,#fbf8f1c7,#fbf8f14f);
+    overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y;
+}
+.split .lesson { margin-inline:3px }
+.lesson-top {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+    padding:10px 12px 8px 84px; min-height:80px; flex:none
+}
+.player-panel-right .lesson-top { padding-left:12px }
+.lesson-top strong { font-size:clamp(14px,2.1cqw,20px); line-height:1.15 }
+.lesson-top button, .lesson-score { background:white; box-shadow:0 3px 10px #35466714; min-width:44px }
+.lesson-score { border-radius:18px; padding:8px 14px; color:var(--teal); font-size:18px; white-space:nowrap }
+.lesson-body {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(320px,38%);
+    align-items:center; flex:1 0 auto; gap:clamp(12px,2cqw,32px);
+    width:min(100%,1480px); margin:0 auto; padding:8px 3% 26px;
+}
+.lesson.lefty .coach { order:-1 }
+.lesson-paper { display:grid; place-items:center }
+.sum-grid {
+    --unit:clamp(45px,min(8cqw,10vh),110px);
+    width:min(100%,calc(var(--unit) * (var(--columns) + .72)));
+    font-size:clamp(32px,min(6cqw,7.4vh),90px);
+    font-variant-numeric:tabular-nums;
+}
+.large .sum-grid { --unit:clamp(49px,min(9cqw,11vh),130px); font-size:clamp(34px,min(6.4cqw,8.5vh),110px) }
+.digit-line {
+    display:grid; grid-template-columns:.72fr repeat(var(--columns),minmax(0,1fr));
+    min-height:var(--unit); align-items:stretch; text-align:center; line-height:1.1
+}
+.digit-line > span, .digit-line .digit-cell {
+    display:grid; place-items:center; min-width:0; font-weight:900; position:relative
+}
+.digit-line.headings { min-height:24px; font-size:clamp(12px,.32em,20px); color:#516784; margin-bottom:4px }
+.digit-line.notes { min-height:calc(var(--unit) * .62); font-size:.58em; color:var(--teal) }
+.digit-line .sign { font-weight:800; font-size:.88em; color:#b44d2d }
+.digit-line.notes .sign { font-size:.7em; color:var(--teal) }
+.row-b, .row-second { border-bottom:3px solid #28415e; margin-bottom:6px; padding-bottom:4px }
+.digit-line .digit-cell {
+    background:none; border-radius:0; padding:0; color:#244781;
+    min-height:0; margin:2px 6%; touch-action:none; border-bottom:2px dashed #96a7bc;
+}
+.digit-line .digit-cell:disabled { opacity:1 }
+.digit-line .digit-cell.written { border-color:transparent }
+.notes .digit-cell { color:var(--teal); border-color:#84b7ae }
+.digit-line .digit-cell.current { border-bottom:4px solid var(--violet); color:var(--violet) }
+.digit-line .digit-cell.retry { border-color:#bd5213; color:#9d450a }
+.digit-cell.current:empty:before {
+    content:'↓'; font-size:.68em; font-weight:800; color:inherit
+}
+.digit-line .digit-cell svg { position:absolute; width:100%; height:100%; fill:none; stroke:var(--ink); stroke-linecap:round; stroke-linejoin:round; pointer-events:none }
+.operand.indicated, .digit-cell.indicated:disabled { color:var(--violet); text-decoration:underline; text-decoration-color:#df9815; text-underline-offset:.08em; text-decoration-thickness:.07em }
+.digit-dot {
+    position:absolute; width:.13em; height:.13em; border-radius:50%; background:#d72929;
+    border:1px solid white; transform:translate(-50%,-50%)
+}
+.digit-dot.double { outline:1.5px solid #d72929; box-shadow:inset 0 0 0 1px white }
+.digit-cell.passed::after { content:'✓'; color:#007b6d; position:absolute; top:0; right:-4%; font-size:.38em }
+.dot-group i.counted { background:#f9c74e; box-shadow:0 0 0 1px #754314 }
+.counters button { font-size:16px; min-width:48px }
+
+.coach {
+    display:grid; gap:16px; background:#fff; border-radius:26px; padding:clamp(14px,2.1cqw,30px);
+    border:1px solid #dcd9ed; box-shadow:0 8px 32px #303c6911;
+}
+.lesson-tag, .help-links, .lesson-actions, .ink-choices, .shift-choices {
+    display:flex; flex-wrap:wrap; gap:8px; align-items:center
+}
+.lesson-tag { color:var(--violet); justify-content:space-between; font-size:clamp(15px,1.65cqw,20px) }
+.lesson-tag span { color:#566683; font-size:.82em }
+.coach progress { width:100%; height:9px; accent-color:var(--violet); margin:8px 0 0 }
+.write-tip { display:block; color:#576587; font-size:clamp(13px,1.3cqw,17px); margin:0 0 8px }
+.lesson-message { font-size:clamp(18px,2cqw,26px); line-height:1.32; font-weight:800; margin:12px 0 }
+.fix .lesson-message { color:#98410a }
+.success .lesson-message { color:var(--teal) }
+.help-links button { padding:6px 11px; font-size:clamp(14px,1.35cqw,18px) }
+.help-links [data-lesson="hint"] { background:#fff0ca; color:#794408 }
+.help-links [data-lesson="pass"] { background:none; color:#54627b; margin-left:auto }
+.num-keys { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px }
+.lesson .num-keys button, .lesson .ink-choices button {
+    background:#f2f5fa; font-size:clamp(22px,2.35cqw,32px);
+    min-height:clamp(48px,7vh,80px); padding:0; min-width:0; border:1px solid #dce2f0; color:var(--ink)
+}
+.lesson .ink-choices button { min-width:48px; background:#e1f7f2 }
+.ink-choices { margin-bottom:8px }
+.lesson-actions { margin-top:12px }
+.lesson .primary { flex:1; background:var(--violet); color:white; padding:10px 16px; min-height:50px; font-size:1.12em }
+.lesson-input > .primary { width:100% }
+.lesson .lesson-actions button, .lesson .shift-choices button { min-height:50px }
+.counters { display:flex; gap:5px; flex-wrap:wrap; align-items:center; padding:8px 0 14px }
+.counters b { width:100%; font-size:16px }
+.dot-group { display:flex; gap:3px; flex-wrap:wrap; padding:4px; border:1px solid #ddd8f5; border-radius:7px; max-width:88px }
+.dot-group i { width:12px; height:12px; border-radius:50%; background:#6241c9 }
+.others i, .extra i { background:#068373 }
+.taken i { background:linear-gradient(45deg,#e5d0ab 41%,#883c00 42% 58%,#e5d0ab 59%) }
+.rods i { height:44px; border-radius:2px; background:repeating-linear-gradient(#058574 0 9%,transparent 9% 10%) }
+.lesson-report {
+    margin:auto; width:min(720px,96vw); max-height:90vh; overflow:auto; padding:clamp(14px,3vw,32px);
+    border:0; border-radius:24px; color:#163451; line-height:1.5; touch-action:pan-y
+}
+.lesson-report::backdrop { background:#111a3c88 }
+.lesson-report header,.lesson-report footer,.lesson-history { display:flex; justify-content:space-between; align-items:center; gap:8px }
+.lesson-report table { width:100%; font-size:clamp(11px,2vw,16px); border-collapse:collapse; overflow-wrap:anywhere }
+.lesson-report th,.lesson-report td { text-align:center; padding:7px 3px; border-bottom:1px solid #e4e4f8 }
+.lesson-report th:first-child { text-align:left }
+.lesson-report thead { background:#eeeaff; color:#433079 }
+.lesson-report p, .lesson-report h3,.lesson-report button { margin:10px 0 }
+.lesson-report summary { min-height:40px; font-weight:800; color:#593bb4; cursor:pointer }
+.lesson-history progress { flex:1; accent-color:#147a77 }
+.lesson-report footer button { color:#fff; background:#5735af; margin-left:auto }
+@container (max-width: 820px) {
+    .lesson-body { grid-template-columns:1fr; padding:4px 3% 14px; gap:12px; align-content:start }
+    .lesson.lefty .coach { order:0 }
+    .lesson.lefty .lesson-actions { flex-direction:row-reverse }
+    .lesson .sum-grid { --unit:clamp(40px,min(13cqw,7vh),78px); font-size:calc(var(--unit) * .75) }
+    .lesson.large .sum-grid { --unit:clamp(45px,min(15cqw,8vh),90px); font-size:calc(var(--unit) * .8) }
+    .lesson-top { gap:6px; min-height:64px; padding-left:68px }
+    .lesson-top button { padding:4px 8px }
+    .lesson-score { padding:5px 7px; font-size:15px }
+    .coach { padding:12px; gap:10px; border-radius:20px; width:100%; max-width:560px; justify-self:center }
+    .lesson-message { margin:6px 0; font-size:17px }
+    .lesson-actions { margin-top:8px }
+    .lesson-actions button { padding:6px 12px }
+    .lesson-tag { font-size:15px }
+    .coach progress { display:block; margin:4px 0 }
+}
+@container (min-width: 475px) and (max-width: 820px) {
+    .coach { max-width:720px; grid-template-columns:1fr 1fr; gap:14px; align-items:center }
+    .lesson-top { min-height:76px; padding-left:82px }
+    .lesson-input .num-keys { gap:5px }
+    .lesson-input .lesson-actions button { padding:6px 9px; font-size:15px }
+}
+@container (max-width: 285px) {
+    .lesson-top { padding:68px 5px 0; flex-wrap:wrap }
+    .lesson-score { display:none }
+    .lesson-top strong { font-size:13px; text-align:center }
+    .coach { padding:7px; gap:6px }
+    .lesson-input .num-keys { grid-template-columns:repeat(3,1fr); gap:4px }
+    .lesson-input .num-keys button { min-height:40px }
+    .lesson .sum-grid { font-size:min(12cqw,26px) }
+    .help-links button { padding:4px }
+}
+@container (min-width:286px) and (max-width:474px) {
+    .lesson .lesson-top { gap:4px }
+    .lesson-top strong { white-space:normal; font-size:13px }
+    .lesson-score { display:none }
+    .lesson-body { padding-top:6px }
+}
+@media(max-width:720px) {
+    .two-player-configs.show { grid-template-columns:minmax(0,1fr) }
+}
+@media print {
+    body:has(.lesson-report[open]) #app { display:none }
+    html:has(.lesson-report[open]),body:has(.lesson-report[open]) { overflow:visible; height:auto; background:white }
+    .lesson-report[open] { display:block; position:static; width:100%; max-height:none; overflow:visible; padding:0 }
+    .lesson-report button { display:none }
+}
+/* Fit all three carry rows and a reachable keypad on shorter boards. */
+@media (max-height: 760px) {
+    .lesson .write-tip { display:none }
+    @container (min-width:475px) and (max-width:820px) {
+        .lesson .sum-grid { --unit:clamp(34px,6.35vh,47px) }
+        .lesson-body { gap:6px; padding-block:0 6px }
+        .lesson-top { min-height:68px; padding-block:4px }
+        .coach { padding:8px; gap:8px }
+        .lesson-input .lesson-actions { gap:4px; margin-top:5px }
+        .lesson-input .lesson-actions button { min-height:44px; padding:4px 6px; font-size:14px }
+        .lesson .help-links { gap:3px }
+        .lesson .help-links button { padding:4px 6px; font-size:13px }
+        .lesson .lesson-message { font-size:16px }
+    }
+    @container (min-width:286px) and (max-width:474px) {
+        .lesson .sum-grid { --unit:clamp(31px,5.6vh,43px) }
+        .lesson-body { padding-block:0 4px; gap:6px }
+        .coach { padding:8px; gap:6px }
+        .lesson-message { font-size:16px; margin:4px 0 }
+        .lesson-input .num-keys { gap:4px }
+        .lesson .num-keys button, .lesson .lesson-actions button { min-height:42px }
+        .lesson-top { padding-right:4px }
+    }
+}

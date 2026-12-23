@@ -379,7 +379,7 @@ function applyQueryConfigFromUrl() {
         const playerMulTable = params.get(prefix + 'mulTable');
         const playerMulMode = params.get(prefix + 'mulMode');
 
-        if (playerOp) config.playerConfigs[i].op = playerOp;
+        if (['+','-','x'].includes(playerOp)) config.playerConfigs[i].op = playerOp;
         if (['1', '2', '3'].includes(playerDigits)) config.playerConfigs[i].digits = Number(playerDigits);
         if (playerCarry) config.playerConfigs[i].carry = playerCarry;
         if (playerBorrow) config.playerConfigs[i].borrow = playerBorrow;
@@ -482,7 +482,16 @@ const Game = (function () {
         player.feedbackTimer = null;
     }
 
+    function stopLessons() {
+        if (players.some(p => p.lesson) && window.speechSynthesis) window.speechSynthesis.cancel();
+        players.forEach(p => {
+            if (p.lesson) p.lesson.destroy();
+            p.lesson = null;
+        });
+    }
+
     function resetPlayers() {
+        stopLessons();
         lastWriter = 0;
         players.forEach(clearPlayerTimers);
         players = [createPlayer(0), createPlayer(1)];
@@ -969,6 +978,7 @@ const Game = (function () {
     }
 
     function drawPlayerScene(player) {
+        if (player.lesson) return;
         ctx.save();
         ctx.beginPath();
         ctx.rect(player.area.panelLeft + 1, 0, player.area.panelRight - player.area.panelLeft - 2, window.innerHeight);
@@ -1015,7 +1025,8 @@ const Game = (function () {
         player.revision++;
         player.retained.clear();
         player.resizeOrigin = null;
-        Object.assign(player, generateQuestion(questionConfig));
+        Object.assign(player, player.lesson ? player.lesson.nextQuestion() : generateQuestion(questionConfig));
+        if (player.lesson) player.lesson.start();
 
         if (render) {
             updateHud();
@@ -1080,7 +1091,7 @@ const Game = (function () {
         const point = getPos(e);
         const playerIndex = resolvePlayerIndex(point.x);
         const player = players[playerIndex];
-        if (!player || player.busy) return;
+        if (!player || player.lesson || player.busy) return;
         // A second contact on this side may be the writer's resting hand.
         // Give a pen priority over touch without blocking the other player.
         for (const [key, active] of activePointers) {
@@ -1395,6 +1406,7 @@ const Game = (function () {
     }
 
     function backToEntry() {
+        stopLessons();
         activePointers.clear();
         players.forEach(player => {
             player.revision++;
@@ -1510,6 +1522,10 @@ const Game = (function () {
                     busy: player.busy,
                     touchPoints: Boolean(player.touchPoints),
                     strokeCount: getVisibleStrokes(player).length,
+                    teaching: player.lesson ? {
+                        mode: player.lesson.mode, step: player.lesson.pos, active: player.lesson.key,
+                        help: player.lesson.level, done: player.lesson.done
+                    } : null,
                     questionConfig: questionConfig,
                     area: player.area ? {
                         left: Math.round(player.area.panelLeft),
@@ -1538,6 +1554,15 @@ const Game = (function () {
             ctx = canvas.getContext('2d');
             bindEvents();
             resetPlayers();
+            syncHudLayout();
+            eachActivePlayer((player, i) => {
+                const opt = NotebookTutor.options(i, getActivePlayerCount());
+                if (!opt) return;
+                player.lesson = new NotebookTutor.Lesson(player, getQuestionConfig(i), opt, getPlayerPanel(i), {
+                    next: () => genQ(i), good: playOk, bad: playBad, celebrate: () => particles(player, 20),
+                    points: TOUCH_POINTS
+                });
+            });
             updatePlayerAreas();
             for (let i = 0; i < getActivePlayerCount(); i++) {
                 genQ(i, false);
@@ -1549,6 +1574,7 @@ const Game = (function () {
     };
 })();
 
+NotebookTutor.install();
 renderModeState();
 applyQueryConfigFromUrl();
 if (new URLSearchParams(window.location.search).get('autostart') === '1') {
