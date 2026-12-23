@@ -164,7 +164,27 @@ function updateStartButtonState() {
     document.getElementById('startBtn').disabled = !canStart;
 }
 
+function syncOptions(q, add, sub) {
+    const ten = q.digits === 1 && q.addTable === 'ten';
+    const single = q.digits === 1;
+    if (ten && q.carry === 'nocarry') q.carry = 'carry';
+    if (single && ['borrow', 'zero'].includes(q.borrow)) q.borrow = 'noborrow';
+    for (const [group, value, disabled] of [
+        [add, 'nocarry', ten], [sub, 'borrow', single], [sub, 'zero', single]
+    ]) {
+        const card = group.querySelector('[data-val="' + value + '"]');
+        card.setAttribute('aria-disabled', String(disabled));
+        card.style.pointerEvents = disabled ? 'none' : '';
+        card.style.opacity = disabled ? '0.4' : '';
+    }
+}
+
 function renderModeState() {
+    syncOptions(config, document.getElementById('addOptions'), document.getElementById('subOptions'));
+    config.playerConfigs.forEach((q, index) => {
+        const card = getPlayerConfigCard(index);
+        syncOptions(q, card.querySelector('[data-role="addOptions"]'), card.querySelector('[data-role="subOptions"]'));
+    });
     const singleBlock = document.getElementById('singleConfigBlock');
     const twoPlayerConfigs = document.getElementById('twoPlayerConfigs');
     const isTwoPlayer = config.players === 2;
@@ -360,7 +380,7 @@ function applyQueryConfigFromUrl() {
         const playerMulMode = params.get(prefix + 'mulMode');
 
         if (playerOp) config.playerConfigs[i].op = playerOp;
-        if (playerDigits) config.playerConfigs[i].digits = parseInt(playerDigits, 10);
+        if (['1', '2', '3'].includes(playerDigits)) config.playerConfigs[i].digits = Number(playerDigits);
         if (playerCarry) config.playerConfigs[i].carry = playerCarry;
         if (playerBorrow) config.playerConfigs[i].borrow = playerBorrow;
         if (playerSubMode) config.playerConfigs[i].subMode = playerSubMode;
@@ -395,8 +415,8 @@ const Game = (function () {
     const GRID_C = '#c8dbe6';
     const GRID_BG = '#f5f0e8';
     const PEN_C = '#1e3a5f';
-    const PEN_W = 5;
-    const GAP = 40;
+    const boardLayout = window.matchMedia('(min-width: 1000px) and (orientation: landscape)');
+    let lastWriter = 0;
 
     let canvas = null;
     let ctx = null;
@@ -422,7 +442,11 @@ const Game = (function () {
             strokes: [],
             tool: 'pen',
             touchPoints: false,
-            qBottom: 0,
+            lineY: 0,
+            highlight: null,
+            retained: new Set(),
+            resizeOrigin: null,
+            revision: 0,
             statusTimer: null,
             feedbackTimer: null
         };
@@ -460,6 +484,8 @@ const Game = (function () {
     }
 
     function resetPlayers() {
+        lastWriter = 0;
+        players.forEach(clearPlayerTimers);
         players = [createPlayer(0), createPlayer(1)];
         players.forEach((p, idx) => {
             const qc = getQuestionConfig(idx);
@@ -627,7 +653,26 @@ const Game = (function () {
         canvas.style.width = w + 'px';
         canvas.style.height = h + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        activePointers.clear();
+        const previous = players.map(p => ({ area: p.area, line: p.lineY }));
         updatePlayerAreas();
+        eachActivePlayer((player, i) => {
+            if (!player.strokes.length) return;
+            // Always project from the last edit, including after rotating back.
+            if (!player.resizeOrigin) player.resizeOrigin = {
+                ...previous[i],
+                points: new Map(player.strokes.map(s => [s, { x: s.x, y: s.y }]))
+            };
+            const { area, line, points } = player.resizeOrigin;
+            drawQuestion(player);
+            const scaleX = (player.area.panelRight - player.area.panelLeft) / (area.panelRight - area.panelLeft);
+            const scaleY = Math.max(1, h - player.lineY) / Math.max(1, area.height - line);
+            const scale = Math.min(scaleX, scaleY);
+            for (const stroke of player.strokes) {
+                stroke.x = points.get(stroke).x.map(x => player.area.center + (x - area.center) * scale);
+                stroke.y = points.get(stroke).y.map(y => player.lineY + (y - line) * scale);
+            }
+        });
         scene();
     }
 
@@ -732,9 +777,11 @@ const Game = (function () {
         const panelWidth = player.area.panelRight - player.area.panelLeft;
         const compact = getActivePlayerCount() === 2;
         const mob = panelWidth < 420;
-        const fs = compact ? (mob ? 34 : 46) : (window.innerWidth < 500 ? 44 : 60);
-        const lh = compact ? (mob ? 42 : 54) : (window.innerWidth < 500 ? 56 : 72);
-        const startY = compact ? (mob ? 232 : 214) : (window.innerWidth < 500 ? 188 : 174);
+        const board = boardLayout.matches;
+        const boardFont = Math.min(84, Math.max(48, Math.round(window.innerHeight * 0.075)));
+        const fs = board ? boardFont : compact ? (mob ? 34 : 46) : (window.innerWidth < 500 ? 44 : 60);
+        const lh = board ? Math.round(fs * 1.15) : compact ? (mob ? 42 : 54) : (window.innerWidth < 500 ? 56 : 72);
+        const startY = board ? 112 : compact ? (mob ? 232 : 214) : (window.innerWidth < 500 ? 188 : 174);
         const op = getOpSymbol(questionConfig);
         const s1 = String(player.num1);
         const s2 = String(player.num2);
@@ -890,7 +937,7 @@ const Game = (function () {
         ctx.textAlign = 'center';
         ctx.fillStyle = 'rgba(0,0,0,.18)';
         ctx.fillText(compact ? 'Cevabı yaz ve kontrol et' : '✍️ Cevabını yaz, sonra "✓ Kontrol" bas', player.area.center, hintY);
-        player.qBottom = hintY + 30;
+        player.lineY = lineY;
     }
 
     function getVisibleStrokes(player) {
@@ -905,7 +952,7 @@ const Game = (function () {
 
     function drawStrokeList(list) {
         ctx.strokeStyle = PEN_C;
-        ctx.lineWidth = PEN_W;
+        ctx.lineWidth = boardLayout.matches ? Math.max(5, Math.round(window.innerHeight / 160)) : 5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         list.forEach(stroke => {
@@ -928,6 +975,11 @@ const Game = (function () {
         ctx.rect(player.area.panelLeft + 1, 0, player.area.panelRight - player.area.panelLeft - 2, window.innerHeight);
         ctx.clip();
         drawQuestion(player);
+        if (player.highlight) {
+            const { left, right, top, bottom } = inkBounds(player.highlight.strokes);
+            ctx.fillStyle = player.highlight.color;
+            ctx.fillRect(left - 7, top - 7, right - left + 14, bottom - top + 14);
+        }
         drawStrokeList(getVisibleStrokes(player));
         ctx.restore();
     }
@@ -938,59 +990,6 @@ const Game = (function () {
         updatePlayerAreas();
         drawGrid();
         eachActivePlayer(player => drawPlayerScene(player));
-    }
-
-    function randInt(a, b) {
-        return Math.floor(Math.random() * (b - a + 1)) + a;
-    }
-
-    function hasCarry(a, b) {
-        const s1 = String(a);
-        const s2 = String(b);
-        const m = Math.max(s1.length, s2.length);
-        for (let i = 0; i < m; i++) {
-            const d1 = parseInt(s1[s1.length - 1 - i] || '0', 10);
-            const d2 = parseInt(s2[s2.length - 1 - i] || '0', 10);
-            if (d1 + d2 >= 10) return true;
-        }
-        return false;
-    }
-
-    function hasBorrow(a, b) {
-        const s1 = String(a);
-        const s2 = String(b);
-        const m = Math.max(s1.length, s2.length);
-        for (let i = 0; i < m; i++) {
-            const d1 = parseInt(s1[s1.length - 1 - i] || '0', 10);
-            const d2 = parseInt(s2[s2.length - 1 - i] || '0', 10);
-            if (d1 < d2) return true;
-        }
-        return false;
-    }
-
-    function hasZeroBorrow(a, b) {
-        if (!hasBorrow(a, b)) return false;
-        const s1 = String(a);
-        if (s1.length === 2 && s1[1] === '0') return true;
-        if (s1.length === 3 && s1[1] === '0') return true;
-        return false;
-    }
-
-    function hasCarryMul(a, b) {
-        const top = Math.max(a, b);
-        const bottom = Math.min(a, b);
-        const s = String(top);
-        if (bottom < 10) {
-            let carry = 0;
-            for (let i = s.length - 1; i >= 0; i--) {
-                const digit = parseInt(s[i], 10);
-                const prod = digit * bottom + carry;
-                if (prod >= 10) return true;
-                carry = Math.floor(prod / 10);
-            }
-            return false;
-        }
-        return true;
     }
 
     function removePlayerPointers(index) {
@@ -1019,119 +1018,11 @@ const Game = (function () {
             player.touchPoints = (!qc || qc === 'off') ? false : qc;
         }
 
-        const d = questionConfig.digits;
-        const lo = d === 1 ? 1 : d === 2 ? 10 : 100;
-        const hi = d === 1 ? 9 : d === 2 ? 99 : 999;
-
-        if (questionConfig.op === '+') {
-            const isStepDown = questionConfig.addMode === 'stepdown';
-            const targetTable = questionConfig.addTable || 'all';
-            for (let tries = 0; tries < 200; tries++) {
-                if (d === 1) {
-                    if (targetTable === 'ten') {
-                        player.num1 = randInt(1, 9);
-                        player.num2 = 10 - player.num1;
-                    } else if (targetTable === 'doubles') {
-                        player.num1 = randInt(1, 9);
-                        player.num2 = player.num1;
-                    } else {
-                        player.num1 = randInt(1, 9);
-                        player.num2 = randInt(1, 9);
-                    }
-                } else if (d === 2) {
-                    player.num1 = randInt(10, 99);
-                    player.num2 = isStepDown ? randInt(2, 9) : randInt(10, 99);
-                } else {
-                    player.num1 = randInt(100, 999);
-                    player.num2 = isStepDown ? randInt(10, 99) : randInt(100, 999);
-                }
-                player.ans = player.num1 + player.num2;
-                if (questionConfig.carry === 'nocarry' && hasCarry(player.num1, player.num2)) continue;
-                if (questionConfig.carry === 'carry' && !hasCarry(player.num1, player.num2)) continue;
-                break;
-            }
-        } else if (questionConfig.op === '-') {
-            const isStepDown = questionConfig.subMode === 'stepdown';
-            for (let tries = 0; tries < 200; tries++) {
-                if (d === 1) {
-                    player.num1 = randInt(1, 9);
-                    player.num2 = randInt(1, player.num1);
-                } else if (d === 2) {
-                    if (isStepDown) {
-                        player.num1 = randInt(10, 99);
-                        player.num2 = randInt(2, Math.min(9, player.num1));
-                    } else {
-                        player.num1 = randInt(10, 99);
-                        player.num2 = randInt(10, player.num1);
-                    }
-                } else {
-                    if (isStepDown) {
-                        player.num1 = randInt(100, 999);
-                        player.num2 = randInt(10, Math.min(99, player.num1));
-                    } else {
-                        player.num1 = randInt(100, 999);
-                        player.num2 = randInt(100, player.num1);
-                    }
-                }
-                player.ans = player.num1 - player.num2;
-                if (questionConfig.borrow === 'noborrow' && hasBorrow(player.num1, player.num2)) continue;
-                if (questionConfig.borrow === 'borrow' && !hasBorrow(player.num1, player.num2)) continue;
-                if (questionConfig.borrow === 'zero' && !hasZeroBorrow(player.num1, player.num2)) continue;
-                break;
-            }
-        } else {
-            const tableVal = questionConfig.mulTable && questionConfig.mulTable !== 'all'
-                ? parseInt(questionConfig.mulTable, 10)
-                : null;
-            const isAdv = questionConfig.mulMode === 'advanced';
-            const carryPref = questionConfig.mulCarry || 'mixed';
-
-            for (let tries = 0; tries < 200; tries++) {
-                if (d === 1) {
-                    if (tableVal != null) {
-                        const other = randInt(1, 9);
-                        if (Math.random() < 0.5) {
-                            player.num1 = tableVal;
-                            player.num2 = other;
-                        } else {
-                            player.num1 = other;
-                            player.num2 = tableVal;
-                        }
-                    } else {
-                        player.num1 = randInt(1, 9);
-                        player.num2 = randInt(1, 9);
-                    }
-                    player.ans = player.num1 * player.num2;
-                    if (carryPref === 'nocarry' && player.ans >= 10) continue;
-                    if (carryPref === 'carry' && player.ans < 10) continue;
-                    break;
-                } else if (d === 2) {
-                    if (isAdv) {
-                        player.num1 = randInt(10, 99);
-                        player.num2 = randInt(10, 99);
-                    } else {
-                        player.num1 = randInt(10, 99);
-                        player.num2 = randInt(2, 9);
-                    }
-                    player.ans = player.num1 * player.num2;
-                    if (carryPref === 'nocarry' && hasCarryMul(player.num1, player.num2)) continue;
-                    if (carryPref === 'carry' && !hasCarryMul(player.num1, player.num2)) continue;
-                    break;
-                } else {
-                    if (isAdv) {
-                        player.num1 = randInt(100, 999);
-                        player.num2 = randInt(10, 99);
-                    } else {
-                        player.num1 = randInt(100, 999);
-                        player.num2 = randInt(2, 9);
-                    }
-                    player.ans = player.num1 * player.num2;
-                    if (carryPref === 'nocarry' && hasCarryMul(player.num1, player.num2)) continue;
-                    if (carryPref === 'carry' && !hasCarryMul(player.num1, player.num2)) continue;
-                    break;
-                }
-            }
-        }
+        player.revision++;
+        player.highlight = null;
+        player.retained.clear();
+        player.resizeOrigin = null;
+        Object.assign(player, generateQuestion(questionConfig));
 
         if (render) {
             updateHud();
@@ -1139,8 +1030,7 @@ const Game = (function () {
         }
     }
 
-    function getPos(e) {
-        const rect = canvas.getBoundingClientRect();
+    function getPos(e, rect = canvas.getBoundingClientRect()) {
         let clientX;
         let clientY;
         if (e.touches && e.touches.length > 0) {
@@ -1172,8 +1062,18 @@ const Game = (function () {
         const radius = getActivePlayerCount() === 2 ? 26 : 30;
         let hit = false;
         const remaining = player.strokes.filter(stroke => {
-            const touching = stroke.x.some((sx, i) => Math.hypot(sx - point.x, stroke.y[i] - point.y) < radius);
-            if (touching) hit = true;
+            const touching = stroke.x.some((x, i) => {
+                if (!i) return Math.hypot(x - point.x, stroke.y[i] - point.y) < radius;
+                const y = stroke.y[i];
+                const dx = stroke.x[i - 1] - x, dy = stroke.y[i - 1] - y;
+                const t = Math.max(0, Math.min(1, ((point.x - x) * dx + (point.y - y) * dy) /
+                    (dx * dx + dy * dy || 1)));
+                return Math.hypot(x + t * dx - point.x, y + t * dy - point.y) < radius;
+            });
+            if (touching) {
+                player.retained.delete(stroke);
+                hit = true;
+            }
             return !touching;
         });
         if (hit) player.strokes = remaining;
@@ -1188,9 +1088,17 @@ const Game = (function () {
         const playerIndex = resolvePlayerIndex(point.x);
         const player = players[playerIndex];
         if (!player || player.busy) return;
+        // A second contact on this side may be the writer's resting hand.
+        // Give a pen priority over touch without blocking the other player.
+        for (const [key, active] of activePointers) {
+            if (active.playerIndex !== playerIndex) continue;
+            if (e.pointerType !== 'pen' || active.pointerType !== 'touch') return;
+            activePointers.delete(key);
+        }
 
         const key = getPointerKey(e);
-        const record = { playerIndex, mode: player.tool, stroke: null };
+        player.resizeOrigin = null;
+        const record = { playerIndex, pointerType: e.pointerType, mode: player.tool, stroke: null };
 
         if (player.tool === 'eraser') {
             checkErase(player, point);
@@ -1206,6 +1114,16 @@ const Game = (function () {
         scene();
     }
 
+    let paintPending = false;
+    function schedulePaint() {
+        if (paintPending) return;
+        paintPending = true;
+        requestAnimationFrame(() => {
+            paintPending = false;
+            scene();
+        });
+    }
+
     function pMove(e) {
         const key = getPointerKey(e);
         const record = activePointers.get(key);
@@ -1219,14 +1137,19 @@ const Game = (function () {
             return;
         }
 
-        const point = getPos(e);
-        if (record.mode === 'eraser') {
-            checkErase(player, point);
-        } else if (record.stroke) {
-            record.stroke.x.push(point.x);
-            record.stroke.y.push(point.y);
+        const samples = e.getCoalescedEvents && e.getCoalescedEvents();
+        const rect = canvas.getBoundingClientRect();
+        for (const sample of samples && samples.length ? samples : [e]) {
+            const point = getPos(sample, rect);
+            point.x = Math.max(player.area.panelLeft, Math.min(player.area.panelRight, point.x));
+            if (record.mode === 'eraser') {
+                checkErase(player, point);
+            } else {
+                record.stroke.x.push(point.x);
+                record.stroke.y.push(point.y);
+            }
         }
-        scene();
+        schedulePaint();
     }
 
     function pUp(e) {
@@ -1236,8 +1159,15 @@ const Game = (function () {
         e.preventDefault();
 
         const player = players[record.playerIndex];
-        if (player && record.mode === 'pen' && record.stroke && record.stroke.x.length > 1) {
-            player.strokes.push(record.stroke);
+        if (e.type === 'pointerup' || e.type === 'mouseup' || e.type === 'touchend') {
+            pMove(e);
+        }
+        if (!e.type.endsWith('cancel') && player && record.mode === 'pen' && record.stroke && record.stroke.x.length > 1) {
+            const box = inkBox(record.stroke);
+            if (Math.max(box.w, box.h) > 3) {
+                lastWriter = record.playerIndex;
+                player.strokes.push(record.stroke);
+            }
         }
         activePointers.delete(key);
         if (canvas.releasePointerCapture && e.pointerId != null) {
@@ -1246,104 +1176,27 @@ const Game = (function () {
         scene();
     }
 
-    function getBottomStrokes(player) {
-        if (!player.strokes.length) return [];
-
-        const validStrokes = player.strokes.filter(stroke => {
-            const minX = Math.min(...stroke.x);
-            const maxX = Math.max(...stroke.x);
-            const minY = Math.min(...stroke.y);
-            const maxY = Math.max(...stroke.y);
-            const w = maxX - minX;
-            const h = maxY - minY;
-            if (w > 50 && w > h * 2.5) return false;
-            return true;
-        });
-
-        if (!validStrokes.length) return [];
-
-        const rows = validStrokes
-            .map(stroke => ({
-                stroke,
-                y: stroke.y.reduce((sum, value) => sum + value, 0) / stroke.y.length,
-                min: Math.min(...stroke.y),
-                max: Math.max(...stroke.y)
-            }))
-            .sort((a, b) => a.y - b.y);
-
-        const groups = [];
-        let current = [rows[0]];
-        for (let i = 1; i < rows.length; i++) {
-            const prev = rows[i - 1];
-            const cur = rows[i];
-            if (cur.min > prev.max + 30 || cur.y - prev.y > 90) {
-                groups.push(current);
-                current = [cur];
-            } else {
-                current.push(cur);
-            }
-        }
-        groups.push(current);
-        return groups[groups.length - 1].map(item => item.stroke);
-    }
-
-    function clusterStrokes(list) {
-        if (!list || !list.length) return [];
-        const indexed = list.map((stroke, i) => ({
-            stroke,
-            cx: stroke.x.reduce((sum, value) => sum + value, 0) / stroke.x.length,
-            i
-        }));
-        indexed.sort((a, b) => a.cx - b.cx);
-        const clusters = [];
-        let current = [indexed[0]];
-        for (let i = 1; i < indexed.length; i++) {
-            if (indexed[i].cx - indexed[i - 1].cx > GAP) {
-                clusters.push(current);
-                current = [indexed[i]];
-            } else {
-                current.push(indexed[i]);
-            }
-        }
-        clusters.push(current);
-        return clusters;
-    }
-
-    function recCluster(cluster) {
+    function recCluster(strokes) {
         return new Promise(resolve => {
-            const traces = cluster.map(item => [item.stroke.x.map(Math.round), item.stroke.y.map(Math.round)]);
-            let minX = 1e9;
-            let maxX = -1e9;
-            let minY = 1e9;
-            let maxY = -1e9;
-
-            cluster.forEach(item => {
-                item.stroke.x.forEach(x => { minX = Math.min(minX, x); maxX = Math.max(maxX, x); });
-                item.stroke.y.forEach(y => { minY = Math.min(minY, y); maxY = Math.max(maxY, y); });
-            });
-
+            const { left, right, top, bottom } = inkBounds(strokes);
+            const traces = strokes.map(s => [
+                s.x.map(x => Math.round(x - left + 20)),
+                s.y.map(y => Math.round(y - top + 20))
+            ]);
             try {
                 handwriting.recognize(traces, {
-                    width: Math.max(maxX - minX + 40, 80),
-                    height: Math.max(maxY - minY + 40, 80),
+                    width: Math.max(Math.ceil(right - left) + 40, 80),
+                    height: Math.max(Math.ceil(bottom - top) + 40, 80),
                     language: 'en',
                     numOfReturn: 5
-                }, function (result, error) {
-                    if (error || !result || !result.length) {
-                        resolve(null);
-                        return;
-                    }
-                    for (const item of result) {
-                        const digits = item.replace(/[^0-9]/g, '');
-                        if (digits.length > 0) {
-                            resolve(digits);
-                            return;
-                        }
-                    }
-                    resolve(null);
+                }, (results, error) => {
+                    if (error) return resolve({ error: true });
+                    const digits = Array.isArray(results) && results.find(item =>
+                        typeof item === 'string' && /^[0-9]+$/.test(item.trim()));
+                    resolve({ digits: digits ? digits.trim() : null });
                 });
-            } catch (e) {
-                resolve(null);
+            } catch {
+                resolve({ error: true });
             }
         });
     }
@@ -1426,41 +1279,42 @@ const Game = (function () {
     async function doCheck(index) {
         const player = players[index];
         if (!player || player.busy) return;
-        if (!player.strokes.length) {
+        if ([...activePointers.values()].some(record => record.playerIndex === index)) return;
+        const ink = player.strokes.filter(stroke => inkBox(stroke).y > player.lineY);
+        if (!ink.length || ink.every(s => player.retained.has(s))) {
             showStatus(index, '✏️ Önce cevabını yaz!', 'error', 1500);
             return;
         }
-
-        player.busy = true;
-        updateHud();
-        showStatus(index, '✍️ Tanınıyor...', 'info');
-
-        const relevantStrokes = getBottomStrokes(player);
-        const clusters = clusterStrokes(relevantStrokes);
-        const results = await Promise.all(clusters.map(cluster => recCluster(cluster)));
-
-        let value = '';
-        let recognized = true;
-        for (const item of results) {
-            if (item === null) {
-                recognized = false;
-                break;
-            }
-            value += item;
-        }
-
-        if (!recognized || value === '') {
-            player.busy = false;
-            updateHud();
-            showStatus(index, '🤔 Tanınamadı, tekrar yaz', 'error', 2000);
+        const row = answerRow(ink);
+        if (row.error || row.strokes.some(s => player.retained.has(s))) {
+            showStatus(index, row.error || 'Sonucu tekrar yaz.', 'error', 2400);
             return;
         }
-
-        const answer = parseInt(value, 10);
-        showStatus(index, 'Yazdığın: ' + answer, 'info');
+        const revision = player.revision;
+        player.busy = true;
+        player.highlight = { strokes: row.strokes, color: 'rgba(59,130,246,0.22)' };
+        scene();
+        updateHud();
+        showStatus(index, '✍️ Tanınıyor...', 'info');
+        const results = await Promise.all(row.clusters.map(recCluster));
+        if (players[index] !== player || player.revision !== revision) return;
+        if (results.some(result => !result.digits)) {
+            player.busy = false;
+            player.highlight = null;
+            scene();
+            updateHud();
+            const failed = results.some(result => result.error);
+            showStatus(index, failed ? 'Bağlantıyı kontrol edip tekrar dene.' : '🤔 Tanınamadı, tekrar dene.', 'error', 2400);
+            return;
+        }
+        const value = results.map(result => result.digits).join('');
+        const answer = Number(value);
+        showStatus(index, 'Yazdığın: ' + value, 'info');
         clearTimeout(player.statusTimer);
         player.statusTimer = setTimeout(() => {
             hideStatus(index);
+            player.highlight.color = answer === player.ans ? 'rgba(34,197,94,0.26)' : 'rgba(239,68,68,0.24)';
+            scene();
             if (answer === player.ans) {
                 onOk(player);
             } else {
@@ -1502,7 +1356,10 @@ const Game = (function () {
             hideFeedback(player.index);
             hideStatus(player.index);
             player.busy = false;
-            player.strokes = [];
+            const rejected = new Set(player.highlight.strokes);
+            player.strokes = player.strokes.filter(s => !rejected.has(s));
+            player.retained = new Set(player.strokes);
+            player.highlight = null;
             updateHud();
             scene();
         }, 1700);
@@ -1512,7 +1369,7 @@ const Game = (function () {
         const player = players[index];
         if (!player || player.busy) return;
         if (player.strokes.length > 0) {
-            player.strokes.pop();
+            player.retained.delete(player.strokes.pop());
             hideStatus(index);
             scene();
         }
@@ -1521,7 +1378,10 @@ const Game = (function () {
     function clearPlayer(index) {
         const player = players[index];
         if (!player || player.busy) return;
+        removePlayerPointers(index);
         player.strokes = [];
+        player.retained.clear();
+        player.resizeOrigin = null;
         hideStatus(index);
         scene();
     }
@@ -1550,7 +1410,12 @@ const Game = (function () {
 
     function backToEntry() {
         activePointers.clear();
-        players.forEach(player => clearPlayerTimers(player));
+        players.forEach(player => {
+            player.revision++;
+            clearPlayerTimers(player);
+            hideStatus(player.index);
+            hideFeedback(player.index);
+        });
         document.getElementById('gameScreen').classList.remove('active');
         document.getElementById('entryScreen').classList.remove('hidden');
     }
@@ -1577,10 +1442,10 @@ const Game = (function () {
 
         window.addEventListener('resize', resize);
         window.addEventListener('keydown', function (e) {
+            if (!document.getElementById('gameScreen').classList.contains('active')) return;
             if ((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')) {
                 e.preventDefault();
-                undoPlayer(0);
-                if (getActivePlayerCount() === 2) undoPlayer(1);
+                undoPlayer(lastWriter);
             }
         });
 
@@ -1595,10 +1460,17 @@ const Game = (function () {
             canvas.addEventListener('mousemove', pMove);
             canvas.addEventListener('mouseup', pUp);
             canvas.addEventListener('mouseleave', pUp);
-            canvas.addEventListener('touchstart', pDown, { passive: false });
-            canvas.addEventListener('touchmove', pMove, { passive: false });
-            canvas.addEventListener('touchend', pUp, { passive: false });
-            canvas.addEventListener('touchcancel', pUp, { passive: false });
+            for (const [event, handler] of Object.entries({
+                touchstart: pDown, touchmove: pMove, touchend: pUp, touchcancel: pUp
+            })) {
+                canvas.addEventListener(event, e => {
+                    e.preventDefault();
+                    for (const touch of e.changedTouches) {
+                        handler({ type: event, pointerType: 'touch', identifier: touch.identifier, clientX: touch.clientX,
+                            clientY: touch.clientY, preventDefault() {} });
+                    }
+                }, { passive: false });
+            }
         }
 
         document.querySelectorAll('.player-panel [data-action]').forEach(button => {
