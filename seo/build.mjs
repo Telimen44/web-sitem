@@ -478,8 +478,9 @@ const site = {
 const verificationToken = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 const forestPuzzle = gamePages.find(page => page.slug === 'parca-atolyesi');
 const puzzleCover = forestPuzzle.socialImage;
-const forestPuzzleCard = `<article class="card category-memory forest-puzzle-card" data-category="memory">
-  <div class="game-art puzzle-art forest-puzzle-art" aria-hidden="true">
+function forestPuzzleCard({ wide = false } = {}) {
+    return `<article class="card category-memory${wide ? ' forest-puzzle-card' : ''}" data-category="memory">
+  <div class="game-art puzzle-art${wide ? ' forest-puzzle-art' : ''}" aria-hidden="true">
     <img src="${puzzleCover.path}" alt="" width="${puzzleCover.width}" height="${puzzleCover.height}" loading="lazy">
     <b>45 bölüm</b>
   </div>
@@ -493,6 +494,7 @@ const forestPuzzleCard = `<article class="card category-memory forest-puzzle-car
     </div>
   </div>
 </article>`;
+}
 
 const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
     .replace('<!-- LEGACY FRAGMENTS -->', [
@@ -510,7 +512,7 @@ const homeHtml = read('/').replace('<!-- SEO -->', metadata(home, [site]))
         return card.replace(/<h3>([^<]+)<\/h3>/, (_, name) => `<h3>${anchor(page.path, name)}</h3>`)
             .replace(`href="${launch}"`, `href="${page.launch}"`);
     })
-    .replace('<!-- FEATURED PUZZLE -->', forestPuzzleCard)
+    .replace('<!-- FEATURED PUZZLE -->', forestPuzzleCard())
     .replace('href="mahalle-marketi/dist/index.html"', 'href="/mahalle-marketi/dist/"');
 write('/', verificationToken && !homeHtml.includes(escape(verificationToken))
     ? homeHtml.replace('</head>', `    <meta name="google-site-verification" content="${escape(verificationToken)}">\n</head>`)
@@ -521,7 +523,7 @@ const gameGroups = Object.entries(topics).map(([key, topic]) => ({
     pages: gamePages.filter(game => game.topic === key)
 }));
 write(gamesIndex.path, layout(gamesIndex, '/', panelFeed('games') + gameGroups.map(group =>
-    `<section class="resource-section"><h2>${escape(group.name)}</h2>${group.pages.includes(forestPuzzle) ? forestPuzzleCard : ''}
+    `<section class="resource-section"><h2>${escape(group.name)}</h2>${group.pages.includes(forestPuzzle) ? forestPuzzleCard({ wide: true }) : ''}
       ${cards(group.pages.filter(page => page !== forestPuzzle))}</section>`
 ).join(''), { schema: [collection(gamesIndex, gameGroups.flatMap(group => group.pages))] }));
 
