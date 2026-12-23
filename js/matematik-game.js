@@ -443,7 +443,6 @@ const Game = (function () {
             tool: 'pen',
             touchPoints: false,
             lineY: 0,
-            highlight: null,
             retained: new Set(),
             resizeOrigin: null,
             revision: 0,
@@ -975,11 +974,6 @@ const Game = (function () {
         ctx.rect(player.area.panelLeft + 1, 0, player.area.panelRight - player.area.panelLeft - 2, window.innerHeight);
         ctx.clip();
         drawQuestion(player);
-        if (player.highlight) {
-            const { left, right, top, bottom } = inkBounds(player.highlight.strokes);
-            ctx.fillStyle = player.highlight.color;
-            ctx.fillRect(left - 7, top - 7, right - left + 14, bottom - top + 14);
-        }
         drawStrokeList(getVisibleStrokes(player));
         ctx.restore();
     }
@@ -1019,7 +1013,6 @@ const Game = (function () {
         }
 
         player.revision++;
-        player.highlight = null;
         player.retained.clear();
         player.resizeOrigin = null;
         Object.assign(player, generateQuestion(questionConfig));
@@ -1292,16 +1285,12 @@ const Game = (function () {
         }
         const revision = player.revision;
         player.busy = true;
-        player.highlight = { strokes: row.strokes, color: 'rgba(59,130,246,0.22)' };
-        scene();
         updateHud();
         showStatus(index, '✍️ Tanınıyor...', 'info');
         const results = await Promise.all(row.clusters.map(recCluster));
         if (players[index] !== player || player.revision !== revision) return;
         if (results.some(result => !result.digits)) {
             player.busy = false;
-            player.highlight = null;
-            scene();
             updateHud();
             const failed = results.some(result => result.error);
             showStatus(index, failed ? 'Bağlantıyı kontrol edip tekrar dene.' : '🤔 Tanınamadı, tekrar dene.', 'error', 2400);
@@ -1313,12 +1302,10 @@ const Game = (function () {
         clearTimeout(player.statusTimer);
         player.statusTimer = setTimeout(() => {
             hideStatus(index);
-            player.highlight.color = answer === player.ans ? 'rgba(34,197,94,0.26)' : 'rgba(239,68,68,0.24)';
-            scene();
             if (answer === player.ans) {
                 onOk(player);
             } else {
-                onBad(player, answer);
+                onBad(player, answer, row.strokes);
             }
         }, 800);
     }
@@ -1345,7 +1332,7 @@ const Game = (function () {
         }, isMilestone ? 2400 : 1800);
     }
 
-    function onBad(player, value) {
+    function onBad(player, value, strokes) {
         player.busy = true;
         player.cntBad++;
         updateHud();
@@ -1356,10 +1343,9 @@ const Game = (function () {
             hideFeedback(player.index);
             hideStatus(player.index);
             player.busy = false;
-            const rejected = new Set(player.highlight.strokes);
+            const rejected = new Set(strokes);
             player.strokes = player.strokes.filter(s => !rejected.has(s));
             player.retained = new Set(player.strokes);
-            player.highlight = null;
             updateHud();
             scene();
         }, 1700);
