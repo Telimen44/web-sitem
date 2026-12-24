@@ -1,6 +1,6 @@
 function makeQuestionConfig(overrides = {}) {
     return {
-        op: null,
+        op: '+',
         digits: 1,
         carry: 'nocarry',
         borrow: 'noborrow',
@@ -195,6 +195,9 @@ function renderModeState() {
     renderSingleConfig();
     renderPlayerConfigCard(0);
     renderPlayerConfigCard(1);
+    document.querySelectorAll('.sel-card').forEach(card=>{
+        card.setAttribute('aria-pressed',String(card.classList.contains('selected')));
+    });
     updateStartButtonState();
 }
 
@@ -238,39 +241,22 @@ function selectPlayerDigit(index, el) {
     renderModeState();
 }
 
+let configuredPair = false;
 function selectMode(el) {
     document.querySelectorAll('#modeCards .sel-card').forEach(card => card.classList.remove('selected'));
     el.classList.add('selected');
     const nextPlayers = parseInt(el.dataset.players, 10);
-    if (nextPlayers === 2 && config.players !== 2) {
-        config.playerConfigs = [
-            makeQuestionConfig({
-                op: config.op,
-                digits: config.digits,
-                carry: config.carry,
-                borrow: config.borrow,
-                subMode: config.subMode,
-                addMode: config.addMode,
-                addTable: config.addTable,
-                touchPoints: config.touchPoints,
-                mulCarry: config.mulCarry,
-                mulTable: config.mulTable,
-                mulMode: config.mulMode
-            }),
-            makeQuestionConfig({
-                op: config.op,
-                digits: config.digits,
-                carry: config.carry,
-                borrow: config.borrow,
-                subMode: config.subMode,
-                addMode: config.addMode,
-                addTable: config.addTable,
-                touchPoints: config.touchPoints,
-                mulCarry: config.mulCarry,
-                mulTable: config.mulTable,
-                mulMode: config.mulMode
-            })
-        ];
+    if (nextPlayers === 2 && !configuredPair) {
+        const {players,playerConfigs,...question}=config;
+        config.playerConfigs=[makeQuestionConfig(question), makeQuestionConfig(question)];
+        const guide=document.querySelector('#singleConfigBlock [name=lesson]');
+        for (const select of document.querySelectorAll('#twoPlayerConfigs [name=lesson]')) {
+            if (select.value==='free' && guide.value!=='free') {
+                select.value=guide.value;
+                select.dispatchEvent(new Event('change',{bubbles:true}));
+            }
+        }
+        configuredPair=true;
     }
     config.players = nextPlayers;
     renderModeState();
@@ -335,7 +321,7 @@ function applyQueryConfigFromUrl() {
     if (!params.toString()) return;
 
     const playersCount = params.get('players');
-    if (playersCount) {
+    if (['1','2'].includes(playersCount)) {
         const modeCard = document.querySelector(`#modeCards .sel-card[data-players="${playersCount}"]`);
         if (modeCard) selectMode(modeCard);
     }
@@ -346,19 +332,19 @@ function applyQueryConfigFromUrl() {
     const carry = params.get('carry');
     const borrow = params.get('borrow');
 
-    if (op) {
+    if (['+','-','x'].includes(op)) {
         const opCard = document.querySelector(`#opCards .sel-card[data-op="${op}"]`);
         if (opCard) selectOp(opCard);
     }
-    if (digits) {
+    if (['1','2','3'].includes(digits)) {
         const digitCard = document.querySelector(`#digitCards .sel-card[data-val="${digits}"]`);
         if (digitCard) selectDigit(digitCard);
     }
-    if (carry) {
+    if (['nocarry','carry','mixed'].includes(carry)) {
         const carryCard = document.querySelector(`#addOptions .sel-card[data-val="${carry}"]`);
         if (carryCard) selectOpt('carry', carryCard);
     }
-    if (borrow) {
+    if (['noborrow','borrow','zero','mixed'].includes(borrow)) {
         const borrowCard = document.querySelector(`#subOptions .sel-card[data-val="${borrow}"]`);
         if (borrowCard) selectOpt('borrow', borrowCard);
     }
@@ -379,7 +365,7 @@ function applyQueryConfigFromUrl() {
         const playerMulTable = params.get(prefix + 'mulTable');
         const playerMulMode = params.get(prefix + 'mulMode');
 
-        if (playerOp) config.playerConfigs[i].op = playerOp;
+        if (['+','-','x'].includes(playerOp)) config.playerConfigs[i].op = playerOp;
         if (['1', '2', '3'].includes(playerDigits)) config.playerConfigs[i].digits = Number(playerDigits);
         if (playerCarry) config.playerConfigs[i].carry = playerCarry;
         if (playerBorrow) config.playerConfigs[i].borrow = playerBorrow;
@@ -444,6 +430,7 @@ const Game = (function () {
             touchPoints: false,
             lineY: 0,
             retained: new Set(),
+            inkColors: new Map(),
             resizeOrigin: null,
             revision: 0,
             statusTimer: null,
@@ -482,7 +469,16 @@ const Game = (function () {
         player.feedbackTimer = null;
     }
 
+    function stopLessons() {
+        if (players.some(p => p.lesson) && window.speechSynthesis) window.speechSynthesis.cancel();
+        players.forEach(p => {
+            if (p.lesson) p.lesson.destroy();
+            p.lesson = null;
+        });
+    }
+
     function resetPlayers() {
+        stopLessons();
         lastWriter = 0;
         players.forEach(clearPlayerTimers);
         players = [createPlayer(0), createPlayer(1)];
@@ -618,8 +614,9 @@ const Game = (function () {
             if (correctEl) correctEl.textContent = player.cntOk;
             if (wrongEl) wrongEl.textContent = player.cntBad;
             if (toolBtn) {
-                toolBtn.textContent = player.tool === 'eraser' ? '✏️' : '🧼';
+                toolBtn.innerHTML = NotebookUI.icon(player.tool === 'eraser' ? 'write' : 'eraser');
                 toolBtn.title = player.tool === 'eraser' ? 'Kalem moduna geç' : 'Silgi';
+                toolBtn.setAttribute('aria-label',toolBtn.title);
                 toolBtn.style.background = player.tool === 'eraser' ? '#eab308' : '';
             }
             const tmBtn = panel.querySelector('[data-action="touchmath"]');
@@ -931,11 +928,12 @@ const Game = (function () {
             ctx.restore();
         }
 
-        const hintY = lineY + 22;
-        ctx.font = `600 ${compact ? (mob ? 11 : 13) : (window.innerWidth < 500 ? 13 : 15)}px 'Nunito', sans-serif`;
-        ctx.textAlign = 'center';
-        ctx.fillStyle = 'rgba(0,0,0,.18)';
-        ctx.fillText(compact ? 'Cevabı yaz ve kontrol et' : '✍️ Cevabını yaz, sonra "✓ Kontrol" bas', player.area.center, hintY);
+        if (!player.strokes.length && ![...activePointers.values()].some(record=>record.playerIndex===player.index)) {
+            ctx.font = 'bold 26px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#5942b4';
+            ctx.fillText('↓', rightEdge - colW / 2, lineY + 28);
+        }
         player.lineY = lineY;
     }
 
@@ -949,13 +947,13 @@ const Game = (function () {
         return visible;
     }
 
-    function drawStrokeList(list) {
-        ctx.strokeStyle = PEN_C;
+    function drawStrokeList(list, inkColors) {
         ctx.lineWidth = boardLayout.matches ? Math.max(5, Math.round(window.innerHeight / 160)) : 5;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         list.forEach(stroke => {
             if (!stroke || stroke.x.length < 2) return;
+            ctx.strokeStyle = inkColors.get(stroke) || PEN_C;
             ctx.beginPath();
             ctx.moveTo(stroke.x[0], stroke.y[0]);
             for (let i = 1; i < stroke.x.length; i++) {
@@ -969,12 +967,13 @@ const Game = (function () {
     }
 
     function drawPlayerScene(player) {
+        if (player.lesson) return;
         ctx.save();
         ctx.beginPath();
         ctx.rect(player.area.panelLeft + 1, 0, player.area.panelRight - player.area.panelLeft - 2, window.innerHeight);
         ctx.clip();
         drawQuestion(player);
-        drawStrokeList(getVisibleStrokes(player));
+        drawStrokeList(getVisibleStrokes(player), player.inkColors);
         ctx.restore();
     }
 
@@ -1000,7 +999,6 @@ const Game = (function () {
 
         clearPlayerTimers(player);
         hideStatus(index);
-        hideFeedback(index);
         removePlayerPointers(index);
         player.busy = false;
         player.strokes = [];
@@ -1014,8 +1012,10 @@ const Game = (function () {
 
         player.revision++;
         player.retained.clear();
+        player.inkColors.clear();
         player.resizeOrigin = null;
-        Object.assign(player, generateQuestion(questionConfig));
+        Object.assign(player, player.lesson ? player.lesson.nextQuestion() : generateQuestion(questionConfig));
+        if (player.lesson) player.lesson.start();
 
         if (render) {
             updateHud();
@@ -1080,7 +1080,7 @@ const Game = (function () {
         const point = getPos(e);
         const playerIndex = resolvePlayerIndex(point.x);
         const player = players[playerIndex];
-        if (!player || player.busy) return;
+        if (!player || player.lesson || player.busy) return;
         // A second contact on this side may be the writer's resting hand.
         // Give a pen priority over touch without blocking the other player.
         for (const [key, active] of activePointers) {
@@ -1221,32 +1221,6 @@ const Game = (function () {
         if (indicator) indicator.className = 'status-indicator';
     }
 
-    function showFeedback(index, icon, color) {
-        const panel = getPlayerPanel(index);
-        if (!panel) return;
-        const badge = panel.querySelector('[data-role="feedback"]');
-        const iconEl = panel.querySelector('[data-role="feedback-icon"]');
-        if (!badge || !iconEl) return;
-        badge.style.backgroundColor = `${color}20`;
-        iconEl.textContent = icon;
-        iconEl.style.animation = 'none';
-        void iconEl.offsetHeight;
-        iconEl.style.animation = 'feedbackPop .6s cubic-bezier(.34,1.56,.64,1)';
-        badge.classList.add('show');
-    }
-
-    function hideFeedback(index) {
-        const panel = getPlayerPanel(index);
-        const player = players[index];
-        if (player) {
-            clearTimeout(player.feedbackTimer);
-            player.feedbackTimer = null;
-        }
-        if (!panel) return;
-        const badge = panel.querySelector('[data-role="feedback"]');
-        if (badge) badge.classList.remove('show');
-    }
-
     function particles(player, count = 20) {
         const colors = ['#22c55e', '#facc15', '#3b82f6', '#ec4899', '#f97316', '#a855f7'];
         const cx = player.area.center;
@@ -1275,37 +1249,50 @@ const Game = (function () {
         if ([...activePointers.values()].some(record => record.playerIndex === index)) return;
         const ink = player.strokes.filter(stroke => inkBox(stroke).y > player.lineY);
         if (!ink.length || ink.every(s => player.retained.has(s))) {
-            showStatus(index, '✏️ Önce cevabını yaz!', 'error', 1500);
+            showStatus(index, '✎ ↓', 'info', 1500);
             return;
         }
         const row = answerRow(ink);
         if (row.error || row.strokes.some(s => player.retained.has(s))) {
-            showStatus(index, row.error || 'Sonucu tekrar yaz.', 'error', 2400);
+            showStatus(index, '↺ ✎', 'error', 2400);
             return;
         }
         const revision = player.revision;
         player.busy = true;
         updateHud();
-        showStatus(index, '✍️ Tanınıyor...', 'info');
+        showStatus(index, '…', 'info');
         const results = await Promise.all(row.clusters.map(recCluster));
         if (players[index] !== player || player.revision !== revision) return;
         if (results.some(result => !result.digits)) {
             player.busy = false;
             updateHud();
             const failed = results.some(result => result.error);
-            showStatus(index, failed ? 'Bağlantıyı kontrol edip tekrar dene.' : '🤔 Tanınamadı, tekrar dene.', 'error', 2400);
+            showStatus(index, failed ? '⚠ Bağlantıyı kontrol et.' : '↺ ✎', 'error', 2400);
             return;
         }
         const value = results.map(result => result.digits).join('');
         const answer = Number(value);
-        showStatus(index, 'Yazdığın: ' + value, 'info');
+        showStatus(index, value, 'info');
         clearTimeout(player.statusTimer);
         player.statusTimer = setTimeout(() => {
             hideStatus(index);
+            // Compare from the units column. Only recolour the original ink.
+            // A joined group has no reliable per-digit stroke boundary.
+            const expected = String(player.ans).padStart(value.length, '0');
+            let end = expected.length;
+            for (let i = results.length - 1; i >= 0; i--) {
+                const start = end - results[i].digits.length;
+                const match = results[i].digits === expected.slice(start, end);
+                for (const stroke of row.clusters[i]) {
+                    player.inkColors.set(stroke, match ? '#087748' : '#c42d37');
+                }
+                end = start;
+            }
+            scene();
             if (answer === player.ans) {
                 onOk(player);
             } else {
-                onBad(player, answer, row.strokes);
+                onBad(player, value.padStart(expected.length, '□'), row.strokes);
             }
         }, 800);
     }
@@ -1315,19 +1302,12 @@ const Game = (function () {
         player.cntOk++;
         updateHud();
         const isMilestone = player.cntOk % 10 === 0 && player.cntOk > 0;
+        showStatus(player.index, isMilestone ? '★ ' + player.cntOk : '✓', 'success', 1500);
         if (isMilestone) {
-            showFeedback(player.index, '🏆', '#f59e0b');
-            showStatus(player.index, '🎉 ' + player.cntOk + '. DOĞRU! TEBRİKLER!', 'info', 2400);
             playFanfare();
-            particles(player, 40);
-        } else {
-            showFeedback(player.index, '✅', '#22c55e');
-            showStatus(player.index, 'Harika, doğru cevap!', 'info', 1200);
-            playOk();
-            particles(player, 20);
-        }
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) particles(player, 12);
+        } else playOk();
         player.feedbackTimer = setTimeout(() => {
-            hideFeedback(player.index);
             genQ(player.index);
         }, isMilestone ? 2400 : 1800);
     }
@@ -1336,13 +1316,12 @@ const Game = (function () {
         player.busy = true;
         player.cntBad++;
         updateHud();
-        showFeedback(player.index, '❌', '#ef4444');
         playBad();
-        showStatus(player.index, value + ' değil, tekrar dene!', 'error');
+        showStatus(player.index, '↺  ' + value, 'error');
         player.feedbackTimer = setTimeout(() => {
-            hideFeedback(player.index);
             hideStatus(player.index);
             player.busy = false;
+            player.inkColors.clear();
             const rejected = new Set(strokes);
             player.strokes = player.strokes.filter(s => !rejected.has(s));
             player.retained = new Set(player.strokes);
@@ -1367,6 +1346,7 @@ const Game = (function () {
         removePlayerPointers(index);
         player.strokes = [];
         player.retained.clear();
+        player.inkColors.clear();
         player.resizeOrigin = null;
         hideStatus(index);
         scene();
@@ -1395,12 +1375,12 @@ const Game = (function () {
     }
 
     function backToEntry() {
+        stopLessons();
         activePointers.clear();
         players.forEach(player => {
             player.revision++;
             clearPlayerTimers(player);
             hideStatus(player.index);
-            hideFeedback(player.index);
         });
         document.getElementById('gameScreen').classList.remove('active');
         document.getElementById('entryScreen').classList.remove('hidden');
@@ -1439,7 +1419,9 @@ const Game = (function () {
             canvas.addEventListener('pointerdown', pDown);
             canvas.addEventListener('pointermove', pMove);
             canvas.addEventListener('pointerup', pUp);
-            canvas.addEventListener('pointerleave', pUp);
+            canvas.addEventListener('pointerleave', e => {
+                if (!canvas.hasPointerCapture(e.pointerId)) pUp(e);
+            });
             canvas.addEventListener('pointercancel', pUp);
         } else {
             canvas.addEventListener('mousedown', pDown);
@@ -1510,6 +1492,10 @@ const Game = (function () {
                     busy: player.busy,
                     touchPoints: Boolean(player.touchPoints),
                     strokeCount: getVisibleStrokes(player).length,
+                    teaching: player.lesson ? {
+                        mode: player.lesson.mode, step: player.lesson.pos, active: player.lesson.key,
+                        help: player.lesson.level, done: player.lesson.done
+                    } : null,
                     questionConfig: questionConfig,
                     area: player.area ? {
                         left: Math.round(player.area.panelLeft),
@@ -1538,6 +1524,15 @@ const Game = (function () {
             ctx = canvas.getContext('2d');
             bindEvents();
             resetPlayers();
+            syncHudLayout();
+            eachActivePlayer((player, i) => {
+                const opt = NotebookTutor.options(i, getActivePlayerCount());
+                if (!opt) return;
+                player.lesson = new NotebookTutor.Lesson(player, getQuestionConfig(i), opt, getPlayerPanel(i), {
+                    next: () => genQ(i), good: playOk, bad: playBad, celebrate: () => particles(player, 20),
+                    points: TOUCH_POINTS
+                });
+            });
             updatePlayerAreas();
             for (let i = 0; i < getActivePlayerCount(); i++) {
                 genQ(i, false);
@@ -1549,6 +1544,8 @@ const Game = (function () {
     };
 })();
 
+NotebookTutor.install();
+NotebookUI.setup();
 renderModeState();
 applyQueryConfigFromUrl();
 if (new URLSearchParams(window.location.search).get('autostart') === '1') {
