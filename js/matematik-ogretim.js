@@ -12,30 +12,45 @@ const NotebookTutor = (() => {
         Object.entries(items).map(([id,text]) => '<option value="'+id+'">'+text+'</option>').join('')+'</select></label>';
     const toggle = (name,text,checked=false) => '<label><input type="checkbox" name="'+name+'" '+(checked?'checked':'')+'>'+text+'</label>';
     const settings = [];
+    const icon = NotebookUI.icon;
+    const tool = (action, name, symbol=action, attr='') =>
+        button(action,icon(symbol),'aria-label="'+name+'" title="'+name+'" '+attr);
+
     function install() {
         const anchors = document.querySelectorAll('.entry-subtitle,.player-config-title');
         for (const anchor of anchors) {
             const form = document.createElement('section');
             form.className = 'tutor-options';
-            form.innerHTML = choice('lesson','Öğretim desteği', Object.fromEntries(Object.entries(modes).map(([k,v])=>[k,v[0]]))) +
-                '<p class="lesson-desc"></p><details><summary>Öğretmen ayarları</summary><div class="tutor-settings">'+
-                '<fieldset class="help-options"><legend>İpuçları</legend>'+
+            form.innerHTML = '<button type="button" class="guide-toggle" role="switch">'+icon('hint')+
+                '<span>Adım adım</span><i></i></button>'+
+                '<details class="teacher-options"><summary>'+icon('settings')+' Öğretmen</summary><div class="teacher-sheet">'+
+                choice('lesson','Çalışma', Object.fromEntries(Object.entries(modes).map(([k,v])=>[k,v[0]]))) +
+                '<p class="lesson-desc"></p><details class="teacher-group"><summary>Sorular</summary><div class="question-options"></div></details><div class="tutor-settings">'+
+                '<details class="teacher-group help-options"><summary>İpuçları</summary>'+
                 choice('when','Otomatik ipucu',{first:'İlk hatada',second:'İkinci hatada',wait:'20 saniye bekleyince',manual:'Sadece isteyince'})+
                 choice('limit','En fazla',{model:'Çözümü göster',objects:'Somut örnek',ask:'Yönlendirici soru',tell:'Sözel ipucu',look:'Görsel işaret'})+
                 toggle('voice','Sesli yönerge') + toggle('focus','İlgili rakamı işaretle',true)+
                 toggle('material','Nesnelerle göster',true)+toggle('adapt','Zorluğu ve tekrarları performansa göre ayarla')+
-                '</fieldset><fieldset><legend>Defter</legend>'+
-                toggle('notes','Elde ve bozma alanları',true)+toggle('guides','Basamak başlıkları',true)+
+                '</details><details class="teacher-group"><summary>Defter</summary>'+
+                toggle('notes','Elde ve bozma alanları',true)+toggle('guides','Basamak başlıkları')+
                 toggle('large','Büyük rakamlar')+toggle('left','Sol el düzeni')+
                 toggle('quiet','Sade ekran · puanı ve efektleri gizle')+
                 toggle('sound','Doğru sesi')+toggle('badSound','Tekrar deneme sesi')+toggle('party','Kutlama')+
                 choice('pen','Kalem',{medium:'Orta',thin:'İnce',bold:'Kalın'})+
-                '</fieldset><fieldset><legend>Öğrenci takibi</legend>'+
+                '</details><details class="teacher-group"><summary>Öğrenci takibi</summary>'+
                 toggle('track','Beceri özetini oluştur',true)+
                 choice('slot','Özetleri sakla', {'':'Sadece bu oturum',...Object.fromEntries(Array.from({length:12},(_,i)=>[i+1,'Bu cihazda · Profil '+(i+1)]))})+
                 '<small>Profil seçerseniz tamamlanan çalışmaların son 12 ders özeti bu tarayıcıda kalır. Cihazı kullananlar erişebilir. El yazısı saklanmaz.</small>'+
-                '</fieldset></div></details><div class="past-lessons"></div>';
-            anchor.after(form);
+                '</details></div><div class="past-lessons"></div></div></details>';
+            const block=anchor.closest('.player-config-card') || document.getElementById('singleConfigBlock');
+            const drawer=form.querySelector('.question-options');
+            block.querySelectorAll('.sub-options,.player-sub-options').forEach(group=>drawer.append(group));
+            block.append(form);
+            const toggleGuide=form.querySelector('.guide-toggle');
+            toggleGuide.onclick=()=>{
+                field('lesson').value=field('lesson').value==='free'?'step':'free';
+                update();
+            };
             settings.push(form);
             const field = key => form.querySelector('[name="'+key+'"]');
             // Numeric profile keys enumerate first in JS. Explicitly start with
@@ -45,7 +60,9 @@ const NotebookTutor = (() => {
             const update = () => {
                 const mode = field('lesson').value;
                 form.querySelector('.lesson-desc').textContent = modes[mode][1];
-                form.querySelector('details').hidden = mode === 'free';
+                toggleGuide.setAttribute('aria-checked',String(mode!=='free'));
+                toggleGuide.querySelector('span').textContent=({hint:'İpucu',model:'Birlikte',exam:'Değerlendirme'})[mode]||'Adım adım';
+                form.querySelector('.tutor-settings').hidden = mode==='free';
                 form.querySelector('.help-options').hidden = mode === 'exam';
                 field('track').disabled = mode === 'exam';
                 if (mode === 'exam') field('track').checked = true;
@@ -65,7 +82,7 @@ const NotebookTutor = (() => {
             form.onchange = update;
             update();
         }
-        document.getElementById('singleConfigBlock').prepend(settings[0]);
+
     }
     function options(index, count) {
         const data = {};
@@ -169,14 +186,27 @@ const NotebookTutor = (() => {
     function material(m) {
         const dots = (n,style='') => '<span class="dot-group '+style+'">'+
             Array.from({length:n},()=>'<i></i>').join('')+'</span>';
-        if (m.op==='exchange') return '<b>1 '+m.unit+' → 10 '+m.small+'</b>'+dots(10);
-        if (m.op==='shift') return '<b>'+m.u+' onluk</b>'+dots(m.u,'rods');
-        if (m.op==='-') return '<b>'+m.u+' içinden '+m.v+' çıkar.</b>'+dots(m.u-m.v)+dots(m.v,'taken');
-        if (m.op==='x' && !m.v) return '<b>Hiç grup yok. Nesne sayısı sıfır.</b>';
-        const base = m.op==='+' ? dots(m.u)+dots(m.v,'others') :
+        if (m.op==='exchange') return dots(1,'rods')+' → '+dots(10);
+        if (m.op==='shift') return dots(m.u,'rods');
+        if (m.op==='-') return dots(m.u-m.v)+dots(m.v,'taken');
+        if (m.op==='x' && (!m.v || !m.u)) return '<b>0</b>'+(m.carry?' + '+dots(m.carry,'extra'):'');
+        const base = m.op==='+' ? dots(m.u)+' + '+dots(m.v,'others') :
             Array.from({length:m.v},()=>dots(m.u)).join('');
-        return '<b>'+(m.op==='+' ? m.u+' + '+m.v : m.v+' grup × '+m.u)+(m.carry ? ' + '+m.carry+' elde':'')+'</b>'+
-            base+(m.carry?dots(m.carry,'extra'):'');
+        return base+(m.carry?' + '+dots(m.carry,'extra'):'');
+    }
+
+    function equation(s,level) {
+        const m=s.material;
+        if (s.kind==='shift') return m.u+' × 10 = '+(level===5 ? m.u*10 : m.u+' _');
+        const exp=m.op==='exchange' ? m.u+' − 1' : m.op==='x' ? m.v+' × '+m.u :
+            m.u+(m.op==='+'?' + ':' − ')+m.v;
+        const total=m.op==='exchange'?m.u-1:m.op==='x'?m.u*m.v+(m.carry||0):
+            m.op==='+'?m.u+m.v+m.carry:m.u-m.v;
+        const show=level===5;
+        const upper=s.kind==='carry'||s.kind==='leading';
+        const solution=upper?'<b>'+(show?Math.floor(total/10):'?')+'</b>'+total%10:
+            (total>9 ? (show?Math.floor(total/10):'□') : '')+'<b>'+(show?total%10:'?')+'</b>';
+        return exp+(m.carry?' + <em>'+m.carry+'</em>':'')+' = '+solution;
     }
 
     class Lesson {
@@ -195,7 +225,7 @@ const NotebookTutor = (() => {
             this.panel = panel;
             panel.classList.add('teaching');
             this.root = document.createElement('section');
-            this.root.className = 'lesson'+(opt.left?' lefty':'')+(opt.large?' large':'');
+            this.root.className = 'lesson'+(opt.quiet?' quiet':'')+(opt.left?' lefty':'')+(opt.large?' large':'');
             panel.append(this.root);
             // Browsers may omit the synthetic click after a drawn gesture or
             // for the second student on a touch board. Handle physical taps
@@ -205,6 +235,7 @@ const NotebookTutor = (() => {
                 this.click(e.target);
             };
             this.root.onpointerdown = e=>{
+                if (e.button!==0) return;
                 const chooseShift=this.guided && this.step?.kind==='shift';
                 const command=e.target.closest(chooseShift ? 'button' : 'button[data-lesson]');
                 if (e.pointerType==='touch' && command && !command.disabled && !this.tap && this.pointer==null) {
@@ -222,11 +253,15 @@ const NotebookTutor = (() => {
                 if (this.tap?.id===e.pointerId) this.tap=null;
                 if (e.pointerId!==this.pointer) return;
                 this.pointer=null;
-                this.render();
+                if (this.reading) this.scheduleRead();
+                else this.render();
                 this.armTimer();
             };
+            this.root.onlostpointercapture = e=>{
+                if (this.pointer===e.pointerId) this.root.onpointercancel(e);
+            };
             this.root.onkeydown = e=>{
-                if (e.altKey || e.ctrlKey || e.metaKey) return;
+                if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
                 if (e.key==='Enter' && e.target===this.root) {
                     e.preventDefault();
                     this.root.querySelector('[data-lesson=check]:enabled')?.click();
@@ -262,7 +297,10 @@ const NotebookTutor = (() => {
             this.log = new Map();
             this.done = false;
             this.lastCorrect = null;
-            this.showInputTip=true;
+            this.pad=false;
+            this.more=false;
+            this.checked=new Set();
+            this.marked=null;
             this.pos = 0;
             this.startStep(this.guided ? this.steps[0].key : 'result:0');
         }
@@ -287,6 +325,14 @@ const NotebookTutor = (() => {
         }
         armTimer() {
             clearTimeout(this.timer);
+            clearTimeout(this.cueTimer);
+            if (this.guided && !this.done && !this.ink.length && !this.opt.quiet && this.opt.when!=='manual') {
+                this.cueTimer=setTimeout(()=>{
+                    if (!this.ink.length && this.pointer==null && !document.hidden) {
+                        this.root.querySelector('.current')?.classList.add('nudge');
+                    }
+                },6500);
+            }
             if (this.step && !this.done && !this.exam && this.opt.when==='wait' && this.level<this.cap) {
                 this.timer=setTimeout(()=>{
                     if (!this.ink.length && !document.hidden && !document.querySelector('dialog[open]')) this.hint();
@@ -314,7 +360,9 @@ const NotebookTutor = (() => {
                 this.key=missing.key;
                 this.level=this.entry(missing).level;
             }
-            this.level=Math.min(this.cap,this.level+1);
+            // Skip speech-only prompts when advancing visual hints.
+            const next=!this.opt.voice && this.level>0 && this.level<4 ? 4 : this.level+1;
+            this.level=Math.min(this.cap,next);
             if (this.level===4 && !this.opt.material) this.level=this.cap===5 ? 5 : 3;
             this.entry(this.step).level=this.level;
             this.message='';
@@ -326,11 +374,14 @@ const NotebookTutor = (() => {
             const entry=this.entry(step);
             entry.errors++;
             this.key=step.key;
+            this.checked.delete(step.key);
+            this.marked=step.key;
             this.level=entry.level;
             this.mistake=true;
             const show = this.opt.when==='first' || (this.opt.when==='second' && entry.errors>=2);
             if (show && this.level<this.cap) {
-                this.level=Math.min(this.cap,Math.max(2,this.level+1));
+                const next=entry.errors>=2 ? 4 : 2;
+                this.level=Math.min(this.cap, Math.max(next,this.level+1));
                 if (!this.opt.material && this.level===4) this.level=this.cap===5 ? 5 : 3;
                 entry.level=this.level;
             }
@@ -342,15 +393,17 @@ const NotebookTutor = (() => {
             if (this.opt.voice) this.speak();
         }
         enter(n) {
-            if (this.done || this.pointer!=null) return;
+            if (this.done || this.pointer!=null || (this.guided && this.step?.kind==='shift') || !Number.isInteger(n) || n<0 || n>9) return;
             const key=this.key;
             const retry=this.mistake;
             this.clearInk();
-            this.showInputTip=false;
+            this.checked.delete(key);
+            this.marked=null;
             this.values.set(key,n);
             this.message='';
             this.mistake=false;
-            if (!this.guided && !retry) {
+            if (this.guided) return this.advance();
+            if (!retry) {
                 const [row,col]=key.split(':');
                 if (+col+1<this.sheet.columns) this.key=address(row,+col+1);
                 this.level=this.step ? this.entry(this.step).level : 0;
@@ -359,7 +412,7 @@ const NotebookTutor = (() => {
             this.armTimer();
         }
         erase() {
-            if (this.done) return;
+            if (this.done || this.pointer!=null) return;
             if (this.ink.length) this.clearInk();
             else {
                 if (!this.guided && !this.values.has(this.key)) {
@@ -367,6 +420,8 @@ const NotebookTutor = (() => {
                     if (+col>0 && this.values.has(address(row,+col-1))) this.key=address(row,+col-1);
                 }
                 this.values.delete(this.key);
+                this.checked.delete(this.key);
+                this.marked=null;
             }
             this.message='';
             this.level=this.step ? this.entry(this.step).level : 0;
@@ -385,6 +440,8 @@ const NotebookTutor = (() => {
                 if (value!==s.value) return this.wrong(s);
                 this.practised.set(s.kind,(this.practised.get(s.kind)||0)+1);
             }
+            if (!skip) this.checked.add(s.key);
+            this.marked=null;
             this.lastCorrect = skip || s.kind==='shift' ? null : s.key;
             if (++this.pos===this.steps.length) this.finish();
             else this.startStep(this.steps[this.pos].key);
@@ -404,6 +461,8 @@ const NotebookTutor = (() => {
         }
         checkSheet() {
             if (!this.participating('result')) {
+                this.key='result:0';
+                this.level=0;
                 this.message='Önce sonucunu yaz.';
                 this.render();
                 return;
@@ -422,6 +481,7 @@ const NotebookTutor = (() => {
                     const key=address(row,i);
                     if (!this.exam && !this.cells.has(key) && this.values.get(key)) {
                         this.key=key;
+                        this.marked=key;
                         this.mistake=true;
                         this.level=0;
                         this.message=label[row]+' satırında '+places[i]+' basamağına tekrar bak.';
@@ -442,6 +502,7 @@ const NotebookTutor = (() => {
                 const mark=input==null?'Boş':input;
                 if (entry.entries[entry.entries.length-1]!==mark) entry.entries.push(mark);
                 if (!this.exam && input!==s.value) return this.wrong(s);
+                if (!this.exam) this.checked.add(s.key);
             }
             this.finish();
         }
@@ -454,7 +515,10 @@ const NotebookTutor = (() => {
         }
         finish() {
             clearTimeout(this.timer);
+            clearTimeout(this.cueTimer);
             this.done=true;
+            this.pad=false;
+            this.marked=null;
             const items=this.steps.map(s=>{
                 const e=this.entry(s);
                 const shiftError=s.kind==='shift' && this.number('second')===this.sheet.a*Math.floor(this.sheet.b/10);
@@ -479,7 +543,7 @@ const NotebookTutor = (() => {
             else this.player.cntBad++;
             if (ok && !this.exam && !this.opt.quiet) {
                 if (this.opt.sound) this.actions.good();
-                if (this.opt.party) this.actions.celebrate();
+                if (this.opt.party && this.player.cntOk%5===0) this.actions.celebrate();
             }
             this.mistake=false;
             this.message=this.exam ? 'Çalışman kaydedildi.' :
@@ -503,8 +567,13 @@ const NotebookTutor = (() => {
         grid() {
             const {op,a,b,rows,columns}=this.sheet;
             const parts=[];
+            let lines=this.opt.guides ? .43 : 0;
             const focus=(!this.done && this.opt.focus && !this.exam && (this.guided || this.level)) ? this.step?.focus : [];
-            const activeShift=this.guided && this.step?.kind==='shift' && !this.done;
+            const shift=this.guided && this.step?.kind==='shift' && !this.done;
+            const notes=['carry','carry1','carry2','sumCarry','regroup'];
+            const currentRow=this.step?.row;
+            const indent=columns-Math.max(String(a).length,String(b).length);
+            const visibleRows=new Set(this.steps.slice(0,this.pos+1).map(s=>s.row));
             const headings=['B','O','Y','Bİ','OB','YB'];
             if (this.opt.guides) {
                 parts.push('<div class="digit-line headings"><span></span>');
@@ -514,12 +583,15 @@ const NotebookTutor = (() => {
                 parts.push('</div>');
             }
             for (const row of rows) {
-                const note=row.startsWith('carry')||row==='regroup'||row==='sumCarry';
-                if (note && (!this.opt.notes || (this.guided && !this.steps.some(s=>s.row===row)))) continue;
+                const note=notes.includes(row);
+                if (note && (!this.opt.notes || this.guided && !this.steps.some(s=>s.row===row))) continue;
+                lines+=note ? .64 : 1;
                 const operand=row==='a' || row==='b';
+                const waiting=this.guided && !operand && !visibleRows.has(row);
                 const sign=row==='b' ? {x:'×','-':'−','+':'+'}[op] : row==='second' ? '+' :
-                    ({carry1:'E1',carry2:'E2',sumCarry:'E+',regroup:'Bz',carry:'E'}[row]||'');
-                parts.push('<div class="digit-line row-'+row+(note?' notes':'')+'"><span class="sign">'+sign+'</span>');
+                    this.guided ? '' : ({carry1:'1',carry2:'2',sumCarry:'+',regroup:'−',carry:'+'}[row]||'');
+                parts.push('<div class="digit-line row-'+row+(note?' notes':'')+(waiting?' waiting':'')+
+                    (row===currentRow?' active-row':'')+'"><span class="sign">'+sign+'</span>');
                 for (let col=columns-1; col>=0; col--) {
                     const key=address(row,col);
                     if (operand) {
@@ -530,93 +602,135 @@ const NotebookTutor = (() => {
                             (this.q.touchPoints!=='bottom' || (row==='a'?a<b:b<=a));
                         const marks = points && value ? this.actions.points[value].map(pt=>
                             '<i class="digit-dot'+(pt.d?' double':'')+'" style="top:'+pt.y*100+'%;left:'+pt.x*100+'%"></i>').join('') : '';
-                        parts.push('<span class="operand'+(highlighted?' indicated':'')+'">'+value+marks+'</span>');
+                        const adjusted=row==='a' && this.checked.has(address('regroup',col));
+                        const extra=row==='a' && !adjusted && this.checked.has(address('regroup',col+1));
+                        parts.push('<span class="operand'+(highlighted?' indicated':'')+(adjusted?' adjusted':'')+'">'+(extra?'<small class="borrowed">1</small>':'')+value+marks+'</span>');
                         continue;
                     }
-                    const chosen=!this.done && (this.key===key || activeShift && row==='second' && col===1);
-                    const visible=!this.guided || this.cells.has(key) || chosen;
-                    if (!visible || (note && col===0)) { parts.push('<span></span>'); continue; }
+                    const chosen=!this.done && (this.key===key || shift && row==='second' && col===1);
                     const value=this.values.get(key);
+                    if ((this.guided && !chosen && value==null) || (note && col===0)) {
+                        parts.push('<span></span>');
+                        continue;
+                    }
                     const name=label[row]+' '+places[col];
                     const contents=chosen && this.ink.length && this.key===key ? '' : (value??'');
-                    parts.push('<button type="button" aria-label="'+name+' '+contents+'" class="digit-cell'+
-                        (chosen?' current':'')+(chosen && this.mistake?' retry':'')+
-                        (this.lastCorrect===key && !this.opt.quiet?' passed':'')+
-                        (focus && focus.includes(key) && value!=null?' indicated':'')+
-                        (value!=null?' written':'')+'" data-cell="'+key+'" '+
-                        (this.done || this.guided && !chosen ? 'disabled':'')+'>'+contents+'</button>');
+                    const bad=!this.exam && this.marked===key && !this.ink.length;
+                    const passed=!this.exam && this.checked.has(key) && contents!=='';
+                    const live=chosen && !(this.ink.length && this.key===key);
+                    const choose=chosen && shift;
+                    const sym=choose ? (col===1 ? 'tens' : 'units') : '';
+                    const classes=['digit-cell',live?'current':'',bad?'retry':'',passed?'correct':'',
+                        this.lastCorrect===key && passed && !this.opt.quiet?'passed':'',
+                        focus?.includes(key) && value!=null?'indicated':'',value!=null?'written':'',
+                        choose && col===1 && this.level?'shift-target':''].join(' ');
+                    parts.push('<button type="button" aria-label="'+name+' '+contents+
+                        (bad?' tekrar dene':passed?' doğru':'')+'" class="'+classes+'" data-cell="'+key+'" '+
+                        (sym?'data-lesson="'+sym+'" ':'')+(this.done || this.guided && !chosen ? 'disabled':'')+'>'+
+                        contents+'</button>');
                 }
                 parts.push('</div>');
             }
-            return '<div class="sum-grid" style="--columns:'+columns+'">'+parts.join('')+'</div>';
+            this.root.style.setProperty('--rows',lines.toFixed(2));
+            this.root.style.setProperty('--cols',columns+0.85);
+            return '<div class="sum-grid" style="--columns:'+columns+';--indent:'+indent+'">'+parts.join('')+'</div>';
+        }
+
+        cue() {
+            if (this.done || this.exam || !this.step || (this.ink.length && !this.reading)) return '';
+            const s=this.step;
+            if (this.level===0) return '';
+            const groups=this.level>=4 && this.opt.material;
+            const visual=s.kind==='shift' && this.level<5 ? '←' : equation(s,this.level);
+            return '<div class="cue-formula">'+visual+'</div>'+
+                (groups?'<div class="counters">'+material(s.material)+
+                button('count','+','aria-label="Noktaları say" aria-live="polite"')+'</div>':'');
         }
 
         controls() {
-            if (this.done) return button('next','Sonraki soru →','class="primary"');
+            if (this.done) return tool('next','Sonraki soru','next','class="primary"');
             const shift=this.guided && this.step?.kind==='shift';
-            if (shift) return '<div class="shift-choices">'+button('units','Birler')+
-                button('tens','Onlar')+button('zero','Birliğe 0 yazıp kaydır')+'</div>';
-            const keys=Array.from({length:10},(_,i)=>{
-                const n=(i+1)%10;
-                return button('num',String(n),'data-n="'+n+'"');
-            }).join('');
-            const approval=this.ink.length ? '<div class="ink-choices">Okunan'+
-                this.choices.map(n=>button('num',n,'data-n="'+n+'"')).join('')+'</div>' : '';
-            const submit=this.exam?'Teslim et':this.guided?'Kontrol':'Kontrol et';
-            const align=this.mode==='hint' && this.mistake && this.step?.kind==='shift' &&
-                !this.values.get(address('second',this.sheet.columns-1)) ?
-                button('align','Bir basamak sola taşı'):'';
-            return align+approval+'<div class="num-keys">'+keys+'</div><div class="lesson-actions">'+
-                button('erase','⌫ Sil','aria-label="Seçili rakamı sil"')+
-                (this.guided && this.step.note ? button('skip','Aklımda'):'')+
-                button('check',submit,'class="primary" '+(this.ink.length || this.guided && !this.values.has(this.key)?'disabled':''))+
-                '</div>';
+            if (shift) return button('zero','0 ←','aria-label="Birliğe sıfır yaz ve bir basamak kaydır"');
+            const align=this.mode==='hint' && this.marked==='second:0' &&
+                !this.values.get(address('second',this.sheet.columns-1)) ? tool('align','Bir basamak sola taşı'):'';
+            const submit=!this.guided && !this.ink.length ? tool('check',this.exam?'Teslim et':'Kontrol et','check',
+                'class="primary" '+(!this.participating('result')?'disabled':'')):'';
+            const help=!this.exam && !this.ink.length ? tool('hint','İpucu','hint',this.level>=this.cap?'disabled':''):'';
+            return align+help+tool('pad',this.pad?'Kalem':'Sayı tuşları',this.pad?'write':'keys',
+                'aria-pressed="'+this.pad+'"')+
+                tool('erase','Sil')+(this.guided && this.step.note ? tool('skip','Aklımdan yaptım'):'')+submit;
         }
+
         render() {
-            const title = this.done ? (this.exam ? 'Teslim edildi':'İşlem tamam') :
-                this.ink.length ? 'El yazısı' : this.guided && this.step ? this.step.title :
-                label[this.key.split(':')[0]]+' · '+places[this.key.split(':')[1]];
-            const progress=this.guided && !this.done ? 'Adım '+(this.pos+1)+' / '+this.steps.length : '';
             const split=this.panel.parentElement.classList.contains('split');
-            const player=split ? this.player.name+' · ' : '';
-            const score=!this.opt.quiet&&!this.exam ? '<span class="lesson-score">✓ '+this.player.cntOk+'</span>' : '';
-            const help = !this.exam&&!this.done&&!this.ink.length;
-            const nextHint = ['İpucu','Yönlendir','Soru sor',this.opt.material?'Nesneler':'Çözümü gör','Çözümü gör'][this.level];
-            const helpLabel=this.level>=this.cap ? 'İpucu sınırı' : nextHint;
-            const controls = (this.opt.track && (!this.exam || this.done) ? button('report','Özet','aria-label="Ders özeti"'):'')+
-                (document.fullscreenEnabled && !this.player.index ? button('full','⛶','aria-label="Tam ekran" title="Tam ekran"'):'');
-            const illustrate=help && this.level>=4 && this.opt.material && this.step?.material;
-            const tip=help && this.guided && this.showInputTip && !this.level && !this.mistake
-                ? '<small class="write-tip">Okun gösterdiği yere yaz veya tuşlardan seç.</small>' : '';
+            const score=!this.opt.quiet && !this.exam && this.player.cntOk ?
+                '<span class="lesson-score">'+icon('star')+this.player.cntOk+'</span>' : '';
+            const menu=this.more ? '<div class="teacher-menu">'+
+                (this.opt.track && (!this.exam || this.done) ? button('report',icon('report')+'Özet'):'')+
+                (document.fullscreenEnabled && !this.player.index ? button('full',icon('full')+'Tam ekran'):'')+
+                (!this.done ? button('pass',icon('pass')+'Soruyu geç'):'')+'</div>' : '';
+            const keys=this.pad && !this.done && !(this.guided && this.step?.kind==='shift') ?
+                '<div class="num-keys">'+Array.from({length:10},(_,i)=>{
+                    const n=(i+1)%10;
+                    return button('num',String(n),'data-n="'+n+'"');
+                }).join('')+'</div>':'';
+            const choices=this.ink.length && this.choices.length && !this.reading ? '<div class="ink-choices">'+
+                this.choices.map(n=>button('num',n,'data-n="'+n+'"')).join('')+
+                '</div>':'';
+            const reward=this.done && !this.exam && !this.opt.quiet ?
+                '<div class="reward" aria-label="Başardın">'+icon(this.player.cntOk%3===0?'star':'check')+'</div>':'';
             const hadFocus = this.root.contains(document.activeElement);
             this.root.innerHTML =
-                '<header class="lesson-top"><strong>'+player+modes[this.mode][0]+'</strong>'+score+controls+'</header>'+
+                '<header class="lesson-top">'+(split?'<span class="student-id">'+(this.player.index+1)+'</span>':'')+
+                score+(!this.exam && window.speechSynthesis?tool('listen','Dinle'):'')+
+                tool('more','Öğretmen menüsü','more','aria-expanded="'+!!this.more+'"')+menu+'</header>'+
                 '<div class="lesson-body"><div class="lesson-paper">'+this.grid()+'</div>'+
-                '<div class="coach">'+
-                '<div class="coach-copy'+(this.mistake?' fix':'')+(this.done?' success':'')+'">'+
-                '<div class="lesson-tag"><strong>'+title+'</strong><span>'+progress+'</span></div>'+
-                (progress?'<progress max="'+this.steps.length+'" value="'+this.pos+'"></progress>':'')+
-                '<div class="lesson-message" role="status">'+this.instruction()+'</div>'+tip+
-                (illustrate?'<div class="counters">'+material(illustrate)+
-                    button('count',illustrate.op==='shift'?'Onar say':'Say','aria-live="polite"')+'</div>':'')+
-                '<div class="help-links">'+(help ? button('hint',helpLabel,
-                    this.level>=this.cap?'disabled':''):'')+
-                (!this.exam && window.speechSynthesis && !this.ink.length ? button('listen','Dinle'):'')+
-                (!this.done && !this.ink.length ? button('pass','Soruyu geç'):'')+'</div></div>'+
-                '<div class="lesson-input">'+this.controls()+'</div></div></div>';
+                '<div class="cue">'+reward+this.cue()+choices+'</div></div>'+
+                '<div class="lesson-footer">'+keys+'<div class="lesson-actions">'+this.controls()+'</div></div>'+
+                '<span class="lesson-message" role="status">'+this.instruction()+'</span>';
             if (this.ink.length) this.paint();
             if (hadFocus) this.root.focus({preventScroll:true});
         }
         click(node) {
             const target=node.closest('button');
-            if (!target || target.disabled || this.pointer!=null) return;
+            if (this.pointer!=null) return;
+            if (!target || target.disabled) {
+                if (this.more) { this.more=false; this.render(); }
+                return;
+            }
             const action=target.dataset.lesson;
+            if (action) {
+                const tag=action+(target.dataset.n || '');
+                const now=performance.now();
+                if (action!=='count' && this.lastTap===tag && now-this.tapAt<310) {
+                    this.tapAt=now;
+                    return;
+                }
+                this.lastTap=tag;
+                this.tapAt=now;
+            }
+            if (action==='more') { this.more=!this.more; this.render(); return; }
+            if (action==='pad') {
+                this.pad=!this.pad;
+                this.more=false;
+                this.clearInk();
+                this.render();
+                this.armTimer();
+                return;
+            }
+            if (this.more) {
+                this.more=false;
+                this.root.querySelector('.teacher-menu')?.remove();
+                this.root.querySelector('[data-lesson=more]').setAttribute('aria-expanded','false');
+            }
+
             if (action==='count') {
-                const dots=Array.from(this.root.querySelectorAll('.dot-group:not(.taken) i'));
+                const dots=Array.from(this.root.querySelectorAll(this.step.material.op==='exchange' ?
+                    '.dot-group:not(.rods) i' : '.dot-group:not(.taken) i'));
                 const index=dots.findIndex(dot=>!dot.classList.contains('counted'));
                 if (index<0 && dots.length) {
                     dots.forEach(dot=>dot.classList.remove('counted'));
-                    target.textContent='Tekrar say';
+                    target.textContent='+';
                 } else {
                     if (dots[index]) dots[index].classList.add('counted');
                     const value=String((index+1)*(this.step.material.op==='shift'?10:1));
@@ -643,13 +757,13 @@ const NotebookTutor = (() => {
                     else this.values.delete(address('second',i));
                 }
                 this.values.delete('second:0');
+                this.marked=null;
                 this.startStep('result:0');
             } else if (action==='hint') this.hint();
             else if (action==='erase') this.erase();
             else if (action==='num') this.enter(Number(target.dataset.n));
             else if (action==='check') {
-                if (this.guided) this.advance();
-                else this.checkSheet();
+                if (!this.guided) this.checkSheet();
             } else if (action==='skip') this.advance(true);
             else if (this.guided && this.step.kind==='shift') {
                 const units=action==='units'||target.dataset.cell==='second:0';
@@ -664,16 +778,28 @@ const NotebookTutor = (() => {
         }
 
         clearInk() {
+            clearTimeout(this.readTimer);
+            this.reading=false;
             this.pointer=null;
             this.ink=[];
             this.choices=[];
         }
         down(e) {
-            const cell=e.target.closest('[data-cell]');
+            let cell=e.target.closest('[data-cell]');
+            // Let a stroke begin just outside a small carry cell on a board.
+            if (!cell && this.guided && e.target.closest('.lesson-paper')) {
+                const current=this.root.querySelector('.digit-cell.current');
+                const r=current?.getBoundingClientRect();
+                if (r && e.clientX>=r.left-10 && e.clientX<=r.right+10 &&
+                    e.clientY>=r.top-10 && e.clientY<=r.bottom+10) cell=current;
+            }
             if (!cell || cell.disabled || this.done || this.pointer!=null ||
                 e.button!==0 || (this.guided && this.step.kind==='shift')) return;
             if (this.ink.length && cell.dataset.cell!==this.key) return;
             e.preventDefault();
+            this.more=false;
+            clearTimeout(this.readTimer);
+            clearTimeout(this.cueTimer);
             this.pointer=e.pointerId;
             this.rect=cell.getBoundingClientRect();
             this.cell=cell.dataset.cell;
@@ -686,6 +812,7 @@ const NotebookTutor = (() => {
             if (this.pointer!==e.pointerId) return;
             const r=this.rect;
             const clamp=t=>Math.max(0,Math.min(100,t));
+            if (this.path.length>=1500) return;
             this.path.push([clamp(100*(e.clientX-r.left)/r.width),clamp(100*(e.clientY-r.top)/r.height)]);
             if (this.path.length>1) this.paint(this.path);
         }
@@ -702,18 +829,43 @@ const NotebookTutor = (() => {
             this.move(e);
             this.pointer=null;
             const [x,y]=this.path[0];
-            if (!this.path.some(([u,v])=>Math.hypot(x-u,y-v)>9)) {
-                if (!this.guided && !this.ink.length) this.startStep(this.cell);
+            if (!this.path.some(([u,v])=>Math.hypot(x-u,y-v)>12)) {
+                if (!this.ink.length) {
+                    this.pad=true;
+                    if (!this.guided) this.startStep(this.cell);
+                    else this.render();
+                } else if (this.reading) this.scheduleRead();
                 else this.render();
+                this.armTimer();
                 return;
             }
             this.key=this.cell;
+            this.level=this.step ? this.entry(this.step).level : 0;
             this.ink.push(this.path);
-            this.choices=NotebookPen.candidates(this.ink);
+            this.scheduleRead();
+        }
+        scheduleRead() {
+            clearTimeout(this.readTimer);
+            this.reading=true;
             this.render();
+            // Wait for separate strokes (e.g. the bar of a 7). A score is
+            // never consulted when selecting a digit. Ambiguous ink stays editable.
+            this.readTimer=setTimeout(()=>{
+                const match=NotebookPen.read(this.ink);
+                this.reading=false;
+                this.choices=match.choices;
+                if (match.certain && this.guided) {
+                    this.enter(match.choices[0]);
+                } else {
+                    if (!this.choices.length) this.pad=true;
+                    this.render();
+                }
+            },850);
         }
         destroy() {
             clearTimeout(this.timer);
+            clearTimeout(this.cueTimer);
+            this.clearInk();
             this.panel.classList.remove('teaching');
             this.root.remove();
             settings.forEach(s=>s.onchange());

@@ -36,6 +36,19 @@ const answerPixels = () => page.evaluate(() => {
     const ctx = document.querySelector('#mainCanvas').getContext('2d');
     return Array.from(ctx.getImageData(115, 470, 130, 60).data);
 });
+async function checkInk(before,wrong,paper) {
+    const after=await answerPixels();
+    let red=0, green=0;
+    for(let i=0;i<after.length;i+=4) {
+        if(after[i]===before[i] && after[i+1]===before[i+1] && after[i+2]===before[i+2]) continue;
+        // No highlight on the paper, only previously drawn ink may change.
+        assert.ok([0,1,2].some(k=>before[i+k]!==paper[i+k]), 'Feedback covered the paper');
+        if(after[i]>after[i+1]*2) red++;
+        if(after[i+1]>after[i]*2) green++;
+    }
+    assert.ok(green>0);
+    assert.ok(wrong ? red>0 : red===0);
+}
 async function recognize(digits) {
     await page.evaluate(digits => {
         window.sent = [];
@@ -80,6 +93,7 @@ try {
             Math.random = random;
         });
         assert.equal((await state())[0].answer,616);
+        const paper = await answerPixels();
         await draw([...work,...answer]);
         const before = await answerPixels();
         await recognize('616');
@@ -89,7 +103,7 @@ try {
         assert.ok(sent.flat().every(([x,y]) => Math.min(...x) === 20 && Math.min(...y) === 20));
         await page.waitForTimeout(900);
         assert.deepEqual((await state())[0].score,{correct:1,wrong:0});
-        assert.deepEqual(await answerPixels(), before);
+        await checkInk(before,false,paper);
     }
     await open('op=x&digits=3&mulMode=advanced');
     await page.evaluate(() => {
@@ -123,8 +137,10 @@ try {
     await recognize(null);
     assert.equal(await page.evaluate(() => sent.length),0);
     await action('clear');
+    const paper = await answerPixels();
     await draw([...work, ...answer]);
     for (const failed of [null,'???']) {
+        if (failed) await page.waitForTimeout(360);
         await recognize(failed);
         const [p] = await state();
         assert.equal(p.busy,false);
@@ -132,9 +148,11 @@ try {
         assert.equal(p.score.wrong,0);
     }
     const beforeWrong = await answerPixels();
-    await recognize('000');
+    await page.waitForTimeout(360);
+    const suffix=String((await state())[0].answer).slice(-3);
+    await recognize(suffix[0]+((Number(suffix[1])+1)%10)+suffix[2]);
     await page.waitForTimeout(950);
-    assert.deepEqual(await answerPixels(), beforeWrong);
+    await checkInk(beforeWrong,true,paper);
     await page.waitForTimeout(1700);
     const [wrong] = await state();
     assert.equal(wrong.score.wrong,1);
@@ -194,6 +212,7 @@ try {
     await page.setViewportSize({width:768,height:1024});
     await recognize(null);
     assert.equal(await page.evaluate(() => sent.length),1);
+    await page.waitForTimeout(360);
     await page.evaluate(() => { handwriting.recognize = (_,o,cb) => { window.finish = cb; }; });
     await action('check');
     await page.locator('#gameBackBtn').click();
@@ -247,6 +266,11 @@ try {
         await page.locator('[data-player="0"] [data-action="clear"]').tap();
         assert.deepEqual((await state()).map(p=>p.strokeCount),[0,1]);
         await page.locator('#gameBackBtn').tap();
+        assert.ok(await page.locator('#startBtn').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+        await page.locator('[data-player-config="0"] .guide-toggle').tap();
+        await page.locator('[data-player-config="0"] .teacher-options > summary').tap();
+        for(const group of await page.locator('[data-player-config="0"] .teacher-group > summary').all()) await group.tap();
+        await page.locator('#entryScreen').evaluate(e=>e.scrollTop=0);
         await touch('touchStart',[{x:90,y:height-80}]);
         await touch('touchMove',[{x:90,y:height-160}]);
         await touch('touchMove',[{x:90,y:height-320}]);

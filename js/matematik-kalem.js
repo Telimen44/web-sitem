@@ -44,12 +44,18 @@ const NotebookPen = (() => {
         }
         return score/a.length;
     }
-    function candidates(paths) {
+    function read(paths) {
+        // Tiny marks and palm noise have no useful shape after scaling.
+        const ys=paths.flat().map(p=>p[1]);
+        if (!ys.length || Math.max(...ys)-Math.min(...ys)<18) return {choices:[],certain:false};
         const ink = sample(paths);
-        if (ink.length < 8) return [];
-        return shapes.map((variants,n) => ({
+        if (ink.length < 8) return {choices:[], certain:false};
+        const ranked=shapes.map((variants,n) => ({
             n, cost:Math.min(...variants.map(v => distance(v,ink)+distance(ink,v)))
-        })).filter(entry=>entry.cost < 8).sort((a,b)=>a.cost-b.cost).slice(0,3).map(entry=>entry.n);
+        })).sort((a,b)=>a.cost-b.cost);
+        const choices=ranked.filter(entry=>entry.cost<8).slice(0,3).map(entry=>entry.n);
+        const certain=ranked[0].cost<2.6 && ranked[1].cost-ranked[0].cost>1.5;
+        return {choices,certain};
     }
-    return {candidates};
+    return {read,candidates:paths=>read(paths).choices};
 })();

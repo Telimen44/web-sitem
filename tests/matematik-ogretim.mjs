@@ -17,13 +17,19 @@ const state=()=>page.evaluate(()=>JSON.parse(window.render_game_to_text()).playe
 const view=(i=0)=>page.locator('.player-panel[data-player="'+i+'"] .lesson');
 const action=(name,i=0)=>view(i).locator('[data-lesson="'+name+'"]');
 const cell=(key,i=0)=>view(i).locator('[data-cell="'+key+'"]');
-const num=(n,i=0)=>view(i).locator('.num-keys [data-n="'+n+'"]').tap();
+const num=async(n,i=0)=>{
+    if(!await view(i).locator('.num-keys').count()) await action('pad',i).tap();
+    if(String(num.last)===String(n)) await page.waitForTimeout(325);
+    await view(i).locator('.num-keys [data-n="'+n+'"]').tap();
+    num.last=n;
+};
 const check=(i=0)=>action('check',i).tap();
-const step=async(n,i=0)=>{ await num(n,i); await check(i); };
+const step=async(n,i=0)=>{ await num(n,i); if(await action('check',i).count()) await check(i); };
 const text=(i=0)=>view(i).locator('.lesson-message').innerText();
 async function open(mode,op,a,b,opt={}) {
     await page.goto(base+'/matematik.html?op='+encodeURIComponent(op)+'&digits='+String(a).length+'&mulMode=advanced');
     const form=page.locator('#singleConfigBlock .tutor-options');
+    await form.locator('.teacher-options > summary').tap();
     await form.locator('[name=lesson]').selectOption(mode);
     assert.equal(await form.locator('[name=slot]').inputValue(),'');
     await form.evaluate((form,opt)=>{
@@ -34,6 +40,7 @@ async function open(mode,op,a,b,opt={}) {
         }
         form.dispatchEvent(new Event('change'));
     },opt);
+    await form.locator('.teacher-options').evaluate(el=>el.open=false);
     await page.evaluate(([a,b,op])=>{
         const generate=generateQuestion;
         let first=true;
@@ -52,6 +59,7 @@ async function fill(row,digits,offset=0) {
     for(const digit of String(digits).split('').reverse()) await num(digit);
 }
 async function summary() {
+    await action('more').tap();
     await action('report').tap();
     const detail=page.locator('.lesson-report');
     const content=await detail.textContent();
@@ -61,10 +69,14 @@ async function summary() {
 try {
     await open('step','+',47,28);
     assert.equal((await state())[0].teaching.active,'result:0');
+    assert.equal(await view().locator('.coach,.num-keys').count(),0);
     await step(5);
+    assert.equal(await cell('result:0').evaluate(el=>getComputedStyle(el).color),'rgb(8, 119, 72)');
     await step(1);
     await step(6);
     assert.match(await text(),/Eldeyi/);
+    assert.equal(await cell('result:1').evaluate(el=>getComputedStyle(el).color),'rgb(196, 45, 55)');
+    assert.match(await view().locator('.cue-formula').innerText(),/4 .* 2 .* 1/);
     assert.equal(await cell('result:0').innerText(),'5');
     assert.equal((await state())[0].score.wrong,0);
     await step(7);
@@ -80,22 +92,30 @@ try {
     await open('step','-',402,175,{when:'manual',slot:3,large:true});
     await action('hint').tap();
     assert.equal((await state())[0].teaching.help,1);
-    for(let k=0;k<3;k++) await action('hint').tap();
-    assert.match(await view().locator('.counters').innerText(),/10 onluk/);
+    await page.waitForTimeout(325);
+    await action('hint').tap();
+    assert.equal((await state())[0].teaching.help,4);
+    assert.equal(await view().locator('.counters .rods i').count(),1);
+    assert.equal(await view().locator('.counters .dot-group:not(.rods) i').count(),10);
     await action('count').tap();
     assert.equal(await view().locator('i.counted').count(),1);
     await action('hint').tap();
     assert.match(await text(),/4 − 1 = 3/);
-    for(const n of [3,9,7,2,2]) await step(n);
+    for(const n of [3,9]) await step(n);
+    assert.equal(await view().locator('.operand.adjusted').count(),2);
+    assert.equal(await view().locator('.borrowed').innerText(),'1');
+    for(const n of [7,2,2]) await step(n);
     assert.equal((await state())[0].score.correct,1);
     assert.match(await summary(),/402 − 175 = 227/);
     assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('matematik.ders.v1.3')).length),1);
+    await action('more').tap();
     await action('report').tap();
     await page.evaluate(()=>{window.print=()=>{};});
     await page.locator('[data-lesson=print]').tap();
     assert.ok((await page.pdf({format:'A4'})).length>5000);
     await page.locator('.lesson-report [data-lesson=close]').tap();
     await page.locator('#gameBackBtn').tap();
+    await page.locator('#singleConfigBlock .teacher-options > summary').tap();
     await page.locator('#singleConfigBlock [data-lesson=history]').tap();
     page.once('dialog',d=>d.accept());
     await page.locator('.lesson-report [data-lesson=delete]').tap();
@@ -174,23 +194,88 @@ try {
     await send('touchMove',.9,.1);
     await send('touchMove',.33,.9);
     await send('touchEnd');
-    assert.equal(await action('check').isDisabled(),true);
+    // A stray tap while ink is pending must not cancel recognition.
+    await send('touchStart',.4,.4);
+    await send('touchEnd');
+    assert.equal(await action('check').count(),0);
     assert.equal((await state())[0].score.wrong,0);
-    await view().locator('.ink-choices [data-n="7"]').tap();
-    await check();
+    await view().locator('.reward').waitFor();
+    assert.ok(await cell('result:0').evaluate(el=>el.classList.contains('correct')));
     assert.equal((await state())[0].score.correct,1);
     assert.equal(await action('report').count(),0);
+
+    // Ambiguous writing neither loses a point nor guesses using the solution.
+    await open('step','+',4,3,{notes:false});
+    await send('touchStart',.1,.5);
+    await send('touchMove',.9,.5);
+    await send('touchEnd');
+    await view().locator('.num-keys').waitFor();
+    assert.equal(await view().locator('.retry,.correct').count(),0);
+    assert.deepEqual((await state())[0].score,{correct:0,wrong:0});
+    await num(7);
+    assert.equal((await state())[0].score.correct,1);
+
+    await open('step','+',5,5);
+    await cell('result:0').tap();
+    const key=await view().locator('[data-n="0"]').boundingBox();
+    for(let k=0;k<3;k++) await page.touchscreen.tap(key.x+key.width/2,key.y+key.height/2);
+    assert.equal((await state())[0].teaching.active,'result:1');
+    assert.equal(await cell('result:1').innerText(),'');
+    assert.equal(await view().locator('.retry').count(),0);
+    await num(1);
+    assert.equal((await state())[0].score.correct,1);
+    assert.equal(await page.evaluate(()=>visualViewport.scale),1);
+
+    await page.locator('#gameBackBtn').tap();
+    const home=page.locator('.home-link');
+    await home.tap();
+    assert.ok(page.url().includes('matematik.html'));
+    for(const eventName of ['contextmenu','dblclick','gesturestart','gesturechange','dragstart','wheel']) {
+        assert.ok(await page.evaluate(type=>{
+            const target=document.querySelector('#startBtn');
+            const event=type==='wheel'?new WheelEvent(type,{ctrlKey:true,bubbles:true,cancelable:true}):
+                new Event(type,{bubbles:true,cancelable:true});
+            return !target.dispatchEvent(event);
+        },eventName),eventName);
+    }
+    await page.setViewportSize({width:1366,height:768});
+    await page.goto(base+'/matematik.html');
+    assert.ok(await page.locator('#startBtn').isEnabled());
+    assert.equal(await page.locator('.teacher-sheet:visible').count(),0);
+    await page.locator('#singleConfigBlock .guide-toggle').tap();
+    await page.locator('[data-players="2"]').tap();
+    await page.locator('[data-player-config="1"] [data-op="x"]').tap();
+    await page.locator('[data-player-config="1"] .digit-card[data-val="3"]').tap();
+    await page.locator('[data-players="1"]').tap();
+    await page.locator('[data-players="2"]').tap();
+    await page.locator('#startBtn').tap();
+    assert.deepEqual((await state()).map(s=>s.teaching.mode),['step','step']);
+    assert.deepEqual((await state()).map(s=>s.questionConfig.op),['+','x']);
+    assert.equal((await state())[1].questionConfig.digits,3);
 
     for(const [width,height] of [[1024,600],[1366,768],[1920,1080]]) {
         await page.setViewportSize({width,height});
         await page.goto(base+'/matematik.html?players=2&p1_op=x&p1_digits=3&p1_mulMode=advanced&p2_op=-&p2_digits=3&p2_borrow=zero');
         const select=i=>page.locator('[data-player-config="'+i+'"] [name=lesson]');
-        await select(0).selectOption('step');
-        await select(1).selectOption('model');
+        await page.evaluate(()=>{
+            generateQuestion=q=>q.op==='x'?{num1:999,num2:99,ans:98901}:{num1:402,num2:175,ans:227};
+        });
+        const choose=async(i,mode)=>{
+            const details=page.locator('[data-player-config="'+i+'"] .teacher-options');
+            await details.locator(':scope > summary').tap();
+            await select(i).selectOption(mode);
+            await details.evaluate(el=>el.open=false);
+        };
+        await choose(0,'step');
+        await choose(1,'model');
         await page.locator('#startBtn').tap();
         const before=await state();
         assert.deepEqual(before.map(s=>s.teaching.mode),['step','model']);
-        for(let i=0;i<2;i++) assert.ok(await view(i).evaluate(r=>r.scrollWidth<=r.clientWidth));
+        for(let i=0;i<2;i++) {
+            assert.ok(await view(i).evaluate(r=>r.scrollWidth<=r.clientWidth && r.scrollHeight<=r.clientHeight));
+            await action('pad',i).tap();
+            assert.ok(await view(i).evaluate(r=>r.scrollWidth<=r.clientWidth && r.scrollHeight<=r.clientHeight));
+        }
         const touchPoints=[];
         for(let i=0;i<2;i++) {
             const r=await view(i).locator('.num-keys [data-n="2"]').boundingBox();
@@ -205,7 +290,7 @@ try {
         await action('hint',0).tap();
         assert.equal((await state())[1].teaching.help,5);
         await page.locator('#gameBackBtn').tap();
-        await select(1).selectOption('free');
+        await choose(1,'free');
         await page.locator('#startBtn').tap();
         assert.equal((await state())[1].teaching,null);
         await page.mouse.move(width*.8,350);
@@ -215,6 +300,19 @@ try {
         assert.equal((await state())[1].strokeCount,1);
         await page.locator('#gameBackBtn').tap();
         assert.equal(await page.locator('.lesson').count(),0);
+    }
+    for(const [width,height] of [[320,640],[390,844],[768,1024],[1024,600],[1366,768],[1920,1080]]) {
+        await page.setViewportSize({width,height});
+        await open('step','x',999,99,{large:true,guides:true});
+        for(const keyboard of [false,true]) {
+            if(keyboard) await action('pad').tap();
+            assert.ok(await view().evaluate(r=>{
+                const grid=r.querySelector('.sum-grid').getBoundingClientRect();
+                const bottom=r.querySelector('.lesson-footer').getBoundingClientRect();
+                return r.scrollWidth<=r.clientWidth && r.scrollHeight<=r.clientHeight &&
+                    grid.top>=0 && grid.bottom<=bottom.top && bottom.bottom<=innerHeight;
+            }),width+'x'+height+' keyboard='+keyboard);
+        }
     }
     await page.goto(base+'/matematik.html?destek=adim&op=x&digits=2&mulMode=advanced&autostart=1');
     assert.equal((await state())[0].teaching.mode,'step');
